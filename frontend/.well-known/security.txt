@@ -1,0 +1,7 @@
+Contact: mailto:skouras@infosphereco.com
+Contact: mailto:security@tendersense.gr
+Expires: 2027-12-31T23:59:59.000Z
+Encryption: https://tendersense.gr/contact
+Preferred-Languages: el, en
+Policy: https://tendersense.gr/privacy
+Canonical: https://tendersense.gr/.well-known/security.txt

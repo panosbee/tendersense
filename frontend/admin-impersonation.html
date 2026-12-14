@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense Admin — Audited Impersonation</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <link rel="stylesheet" href="/static/css/custom.css?v=8" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/admin_impersonation.js?v=20261021-imp1"></script>
+</head>
+<body class="bg-slate-100 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <a href="/admin" class="text-sm text-slate-600 hover:text-slate-900">← Admin</a>
+            <span class="text-sm font-bold text-slate-900">Audited Impersonation</span>
+        </div>
+        <button id="imp-logout" type="button"
+                class="text-sm bg-white border border-slate-300 hover:border-red-500 hover:text-red-600 px-3 py-1.5 rounded-lg">
+            Έξοδος
+        </button>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto p-6 space-y-5">
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
+        <b>Audited admin impersonation.</b> Το token ζει <b>15 λεπτά</b>, είναι
+        revocable και κάθε χρήση καταγράφεται (admin, target, reason, IP, UA).
+        Χρησιμοποίησέ το <b>μόνο</b> για support και ποτέ μην το κοινοποιείς.
+        Αλλαγή κωδικού του target μέσω impersonation είναι blocked.
+    </div>
+
+    <div id="imp-status" class="hidden text-sm rounded-lg p-3"></div>
+
+    <section class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div class="font-semibold text-slate-900">1. Βρες τον χρήστη</div>
+        <div class="flex gap-2 flex-wrap">
+            <input id="imp-q" placeholder="email / εταιρεία / ΑΦΜ"
+                   class="flex-1 min-w-[240px] border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <button id="imp-search" type="button"
+                    class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                Αναζήτηση
+            </button>
+        </div>
+        <div id="imp-users" class="text-sm text-slate-500">Κάνε αναζήτηση.</div>
+    </section>
+
+    <section class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div class="font-semibold text-slate-900">2. Αιτιολόγησε &amp; δημιούργησε</div>
+        <div id="imp-selected" class="text-sm text-slate-500">Κανένας χρήστης επιλεγμένος.</div>
+        <label class="block text-xs text-slate-600">Reason (υποχρεωτικό, min 10 χαρακτήρες)
+            <textarea id="imp-reason" rows="2" maxlength="500"
+                      class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mt-1"
+                      placeholder="π.χ. Support ticket #123 — έλεγχος λανθασμένου match"></textarea>
+        </label>
+        <button id="imp-create" type="button" disabled
+                class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+            Δημιουργία impersonation (15′)
+        </button>
+        <div id="imp-result" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+            <div class="text-sm font-semibold text-slate-900">Token (εμφανίζεται μία φορά)</div>
+            <div class="text-xs text-slate-600" id="imp-result-meta"></div>
+            <textarea id="imp-token" readonly rows="3"
+                      class="w-full border border-slate-300 rounded-lg px-3 py-2 text-[11px] font-mono bg-white"></textarea>
+            <div class="flex gap-2 flex-wrap">
+                <button id="imp-copy" type="button"
+                        class="bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Copy token</button>
+                <button id="imp-copy-cmd" type="button"
+                        class="bg-slate-100 text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-lg">
+                    Copy setItem command
+                </button>
+                <a id="imp-open-host" href="#" target="_blank" rel="noopener"
+                   class="hidden bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                    Άνοιγμα target host ↗
+                </a>
+            </div>
+            <div class="text-[11px] text-slate-500">
+                Στο target host: DevTools → Console → επικόλλησε το setItem command → reload.
+                Ή χρησιμοποίησε το token ως <code>Authorization: Bearer</code> σε API calls.
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-slate-900">Πρόσφατα impersonations</div>
+            <button id="imp-refresh" type="button"
+                    class="text-xs border border-slate-300 rounded-lg px-2 py-1">↻ Ανανέωση</button>
+        </div>
+        <div id="imp-list" class="space-y-2 text-sm text-slate-500">Φόρτωση…</div>
+    </section>
+</main>
+</body>
+</html>

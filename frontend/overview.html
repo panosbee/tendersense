@@ -1,0 +1,181 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Overview</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/overview.js?v=20260815-kpi"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/overview" class="text-indigo-600 font-medium">Overview</a>
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+            <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="overviewPage()" x-init="init()" class="max-w-7xl mx-auto p-6">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold">Overview</h1>
+        <p class="text-sm text-slate-500">Το bid pipeline σου σε αριθμούς — τελευταίο 90ήμερο</p>
+    </div>
+
+    <p x-show="loading" class="text-slate-500">Φόρτωση…</p>
+    <p x-show="error" x-text="error" class="text-red-600"></p>
+
+    <div x-show="!loading && !error && !hasAnyData"
+         class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+        <p class="text-lg font-semibold text-slate-700 mb-2">Ακόμα δεν έχεις δεδομένα — και αυτό είναι φυσιολογικό.</p>
+        <p class="text-slate-500 mb-6">Το TenderSense μαθαίνει τι πουλάς και βρίσκει διαγωνισμούς που ταιριάζουν.
+            Ξεκίνα με τον κατάλογό σου και σε λίγα λεπτά θα δεις εδώ το pipeline σου.</p>
+        <a href="/onboarding" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-lg">
+            Ξεκίνα onboarding →
+        </a>
+    </div>
+
+    <div x-show="!loading && !error && hasAnyData">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+                <div class="text-3xl font-bold text-slate-800" x-text="stageCount('total_matched')"></div>
+                <div class="text-xs text-slate-500 mt-1" x-text="stageLabel('total_matched')"></div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+                <div class="text-3xl font-bold text-indigo-600" x-text="stageCount('interested')"></div>
+                <div class="text-xs text-slate-500 mt-1" x-text="stageLabel('interested')"></div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+                <div class="text-3xl font-bold text-indigo-600" x-text="stageCount('drafted')"></div>
+                <div class="text-xs text-slate-500 mt-1" x-text="stageLabel('drafted')"></div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+                <div class="text-3xl font-bold text-amber-600" x-text="stageCount('submitted')"></div>
+                <div class="text-xs text-slate-500 mt-1" x-text="stageLabel('submitted')"></div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+                <div class="text-3xl font-bold text-emerald-600" x-text="stageCount('won')"></div>
+                <div class="text-xs text-slate-500 mt-1" x-text="stageLabel('won')"></div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 text-center">
+                <div class="text-3xl font-bold text-rose-600" x-text="stageCount('lost')"></div>
+                <div class="text-xs text-slate-500 mt-1" x-text="stageLabel('lost')"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 md:col-span-2">
+                <h2 class="font-semibold text-slate-700 mb-4">Μηνιαία τάση (12 μήνες)</h2>
+                <div class="flex items-end gap-2 h-40">
+                    <template x-for="m in trend" :key="m.label">
+                        <div class="flex-1 flex flex-col items-center justify-end h-full" :title="`${m.label}: ${m.matched} matches, ${m.submitted} υποβολές, ${m.won} νίκες`">
+                            <div class="flex items-end gap-0.5 w-full justify-center h-32">
+                                <div class="w-2 bg-indigo-200 rounded-t" :style="`height: ${barHeight(m.matched)}%`"></div>
+                                <div class="w-2 bg-amber-300 rounded-t" :style="`height: ${barHeight(m.submitted)}%`"></div>
+                                <div class="w-2 bg-emerald-400 rounded-t" :style="`height: ${barHeight(m.won)}%`"></div>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-1" x-text="monthLabel(m)"></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="flex gap-4 text-xs text-slate-500 mt-3">
+                    <span><span class="inline-block w-2 h-2 bg-indigo-200 rounded-sm mr-1"></span>Matches</span>
+                    <span><span class="inline-block w-2 h-2 bg-amber-300 rounded-sm mr-1"></span>Υποβολές</span>
+                    <span><span class="inline-block w-2 h-2 bg-emerald-400 rounded-sm mr-1"></span>Νίκες</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-5">
+                <h2 class="font-semibold text-slate-700 mb-4">Μετατροπές</h2>
+                <div class="space-y-3">
+                    <template x-for="(v, k) in conversions" :key="k">
+                        <div>
+                            <div class="text-xs text-slate-500" x-text="conversionLabel(k)"></div>
+                            <div class="flex items-center gap-2">
+                                <div class="flex-1 bg-slate-100 rounded-full h-2.5">
+                                    <div class="bg-indigo-500 h-2.5 rounded-full" :style="`width: ${Math.min(100, v)}%`"></div>
+                                </div>
+                                <span class="text-sm font-semibold text-slate-700 w-12 text-right" x-text="pct(v)"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-100">
+                    <div class="text-xs text-slate-500">Συνολική αξία κερδισμένων</div>
+                    <div class="text-2xl font-bold text-emerald-600" x-text="formatEuro(wonValue)"></div>
+                    <div class="text-xs text-slate-400" x-text="`${wonCount} κερδισμένοι διαγωνισμοί`"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5" x-show="authorities.length">
+            <h2 class="font-semibold text-slate-700 mb-4">Κορυφαίοι φορείς</h2>
+            <table class="w-full text-sm">
+                <thead>
+                <tr class="text-left text-xs text-slate-400 border-b border-slate-100">
+                    <th class="py-2">Φορέας</th>
+                    <th class="py-2 text-right">Matches</th>
+                    <th class="py-2 text-right">Νίκες</th>
+                </tr>
+                </thead>
+                <tbody>
+                <template x-for="a in authorities" :key="a.name">
+                    <tr class="border-b border-slate-50">
+                        <td class="py-2 text-slate-700" x-text="a.name"></td>
+                        <td class="py-2 text-right text-slate-600" x-text="a.total"></td>
+                        <td class="py-2 text-right">
+                            <span :class="a.won > 0 ? 'text-emerald-600 font-semibold' : 'text-slate-400'" x-text="a.won"></span>
+                        </td>
+                    </tr>
+                </template>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+<script src="/static/js/home_hub.js?v=20261006-ia3"></script>
+</body>
+</html>

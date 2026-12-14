@@ -1,0 +1,121 @@
+/* TenderSense supplement.css — utilities που λείπουν από το αρχικό
+   compiled tailwind.css (χτίστηκε πριν τις σκούρες/νέες σελίδες).
+   Τιμές Tailwind v3 — φορτώνεται ΜΕΤΑ το tailwind.css (override). */
+
+/* ── slate ── */
+.bg-slate-800\/60{background-color:rgba(30,41,59,.6)}
+.bg-slate-900\/40{background-color:rgba(15,23,42,.4)}
+.bg-slate-900\/60{background-color:rgba(15,23,42,.6)}
+.bg-slate-900\/70{background-color:rgba(15,23,42,.7)}
+.bg-slate-950{background-color:#020617}
+.bg-slate-950\/60{background-color:rgba(2,6,23,.6)}
+.bg-slate-950\/90{background-color:rgba(2,6,23,.9)}
+.border-slate-800{border-color:#1e293b}
+.border-slate-800\/60{border-color:rgba(30,41,59,.6)}
+.divide-slate-800 > * + *{border-color:#1e293b}
+.text-slate-200{color:#e2e8f0}
+.hover\:text-slate-800:hover{color:#1e293b}
+.hover\:text-slate-900:hover{color:#0f172a}
+.hover\:bg-slate-200:hover{background-color:#e2e8f0}
+.hover\:bg-slate-700:hover{background-color:#334155}
+
+/* ── indigo ── */
+.bg-indigo-500\/20{background-color:rgba(99,102,241,.2)}
+.bg-indigo-950\/60{background-color:rgba(30,27,75,.6)}
+.border-indigo-800{border-color:#3730a3}
+.text-indigo-300{color:#a5b4fc}
+.text-indigo-400{color:#818cf8}
+.hover\:bg-indigo-500:hover{background-color:#6366f1}
+.hover\:bg-indigo-700:hover{background-color:#4338ca}
+.hover\:text-indigo-300:hover{color:#a5b4fc}
+.focus\:border-indigo-500:focus{border-color:#6366f1}
+.focus\:ring-indigo-500:focus{--tw-ring-color:rgba(99,102,241,.5)}
+
+/* ── emerald / amber ── */
+.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}
+.bg-amber-500\/20{background-color:rgba(245,158,11,.2)}
+.bg-amber-950\/50{background-color:rgba(69,26,3,.5)}
+.border-amber-900{border-color:#78350f}
+.text-amber-200{color:#fde68a}
+.text-amber-300{color:#fcd34d}
+.hover\:bg-emerald-500:hover{background-color:#10b981}
+.hover\:bg-emerald-600:hover{background-color:#059669}
+
+/* ── violet / white ── */
+.hover\:bg-violet-700:hover{background-color:#6d28d9}
+.hover\:bg-violet-800:hover{background-color:#5b21b6}
+.bg-white\/10{background-color:rgba(255,255,255,.1)}
+.bg-white\/80{background-color:rgba(255,255,255,.8)}
+.border-white\/20{border-color:rgba(255,255,255,.2)}
+.hover\:text-white:hover{color:#fff}
+
+/* ── gradients (λείπουν από το παλιό compiled tailwind) ── */
+.from-emerald-700{--tw-gradient-from:#047857 var(--tw-gradient-from-position);--tw-gradient-to:rgba(4,120,87,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+.from-violet-600{--tw-gradient-from:#7c3aed var(--tw-gradient-from-position);--tw-gradient-to:rgba(124,58,237,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgba(15,23,42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+.to-emerald-600{--tw-gradient-to:#059669 var(--tw-gradient-to-position)}
+.to-indigo-700{--tw-gradient-to:#4338ca var(--tw-gradient-to-position)}
+.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}
+
+/* ── layout ── */
+.gap-5{gap:1.25rem}
+.h-6{height:1.5rem}
+.w-auto{width:auto}
+.mb-16{margin-bottom:4rem}
+.mr-3{margin-right:.75rem}
+.pb-4{padding-bottom:1rem}
+.pt-10{padding-top:2.5rem}
+.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}
+.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
+.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}
+.space-y-0\.5 > * + *{margin-top:.125rem}
+.space-y-2 > * + *{margin-top:.5rem}
+.space-y-3 > * + *{margin-top:.75rem}
+.space-y-4 > * + *{margin-top:1rem}
+.space-y-6 > * + *{margin-top:1.5rem}
+.space-y-10 > * + *{margin-top:2.5rem}
+.space-y-14 > * + *{margin-top:3.5rem}
+.divide-y > * + *{border-top-width:1px}
+.left-1\/2{left:50%}
+.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}
+.opacity-90{opacity:.9}
+.hover\:underline:hover{text-decoration:underline}
+.disabled\:opacity-60:disabled{opacity:.6}
+.hover\:border-indigo-400:hover{border-color:#818cf8}
+.hover\:border-slate-400:hover{border-color:#94a3b8}
+.md\:p-10{padding:2.5rem}
+.lg\:block{display:block}
+.lg\:hidden{display:none}
+.md\:flex{display:flex}
+.md\:flex-row{flex-direction:row}
+.sm\:flex-row{flex-direction:row}
+
+/* ── typography ── */
+.text-\[10px\]{font-size:10px}
+.text-\[11px\]{font-size:11px}
+.text-\[15px\]{font-size:15px}
+.md\:text-xl{font-size:1.25rem}
+.md\:text-3xl{font-size:1.875rem}
+.md\:text-4xl{font-size:2.25rem}
+.md\:text-5xl{font-size:3rem}
+.md\:text-6xl{font-size:3.75rem}
+
+/* ── responsive grids ── */
+@media (min-width:640px){
+.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:768px){
+.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.md\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.md\:w-44{width:11rem}
+.md\:items-start{align-items:flex-start}
+}
+@media (min-width:1024px){
+.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* ── max-height calc (guide sidebar) ── */
+.max-h-\[calc\(100vh-6rem\)\]{max-height:calc(100vh - 6rem)}
+.max-h-\[calc\(100vh-16rem\)\]{max-height:calc(100vh - 16rem)}

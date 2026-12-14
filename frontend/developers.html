@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Developers — Συνδεθείτε στο TenderSense OS (API v1, Action Protocol, Webhooks)</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <meta name="description" content="Συνδεθείτε με το TenderSense OS: Public API v1, MCP server για AI agents (Claude/Cursor), Action Protocol 1.0, webhooks με HMAC, API keys, module marketplace, Python SDK — πλήρης τεκμηρίωση για developers." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://tendersense.gr/developers" />
+    <link rel="alternate" hreflang="el" href="https://tendersense.gr/developers" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Developers — TenderSense OS" />
+    <meta property="og:description" content="Public API v1, Action Protocol 1.0, webhooks με HMAC, API keys, modules, Python SDK." />
+    <meta property="og:url" content="https://tendersense.gr/developers" />
+    <meta property="og:image" content="https://tendersense.gr/static/og-image.png?v=1" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen">
+<header class="border-b border-slate-800 sticky top-0 bg-slate-950/90 backdrop-blur z-10">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434-white.png?v=1" alt="TenderSense OS" class="h-8 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">Developers</span>
+        </div>
+        <nav class="flex gap-5 text-sm">
+            <a href="/" class="text-slate-400 hover:text-white">Αρχική</a>
+            <a href="/docs" class="text-slate-400 hover:text-white">Docs</a>
+            <a href="/modules" class="text-slate-400 hover:text-white">Modules</a>
+            <a href="/login" class="text-indigo-400 font-medium hover:text-indigo-300">Είσοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-6 py-12">
+    <section class="text-center mb-12">
+        <h1 class="text-4xl font-extrabold text-white leading-tight">Συνδεθείτε με το <span class="text-indigo-400">OS</span></h1>
+        <p class="text-slate-400 text-lg mt-4 max-w-2xl mx-auto">
+            Το TenderSense OS δεν είναι κουτί — είναι σύστημα στο οποίο συνδέεστε. Αυτά είναι τα
+            εργαλεία σύνδεσης:
+        </p>
+    </section>
+
+    <section class="mb-12">
+        <div class="grid md:grid-cols-2 gap-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-bold text-white mb-1">🔑 API Keys</h3>
+                <p class="text-sm text-slate-400">ΕΝΑ κλειδί <span class="font-mono text-xs text-indigo-300">ts_…</span>
+                για όλο το API (REST + MCP + events) — header <span class="font-mono text-xs">X-API-Key</span>
+                (το <span class="font-mono text-xs">X-TenderSense-Key</span> παραμένει συμβατό).
+                Μόνο hash αποθηκεύεται, ανάκληση ανά πάσα στιγμή.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-bold text-white mb-1">📡 Public API v1</h3>
+                <p class="text-sm text-slate-400">REST, versioned: <span class="font-mono text-xs text-indigo-300">/api/v1/events</span>
+                (τι άλλαξε), <span class="font-mono text-xs text-indigo-300">/api/v1/projects/{key}</span> (χρονολόγιο),
+                <span class="font-mono text-xs text-indigo-300">/api/v1/external/…</span> (για εξωτερικά συστήματα).</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-bold text-white mb-1">🔔 Webhooks</h3>
+                <p class="text-sm text-slate-400">Push γεγονότων του πυρήνα — υπογεγραμμένα με
+                HMAC-SHA256 (timestamp + delivery-id + body), replay-safe.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-bold text-white mb-1">🗣️ Action Protocol 1.0</h3>
+                <p class="text-sm text-slate-400">Η κοινή γλώσσα: δομημένες προτάσεις με
+                <span class="font-mono text-xs text-indigo-300">action / entity / reason / evidence</span> —
+                ο άνθρωπος εγκρίνει, όλα στο ledger.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-bold text-white mb-1">🤖 MCP Server</h3>
+                <p class="text-sm text-slate-400">Οι AI agents σας (Claude, Cursor, …) ρωτούν κατευθείαν
+                τον γράφο — Model Context Protocol στο <span class="font-mono text-xs text-indigo-300">/mcp</span>
+                με header <span class="font-mono text-xs">X-API-Key</span>. 3 tools:
+                <span class="font-mono text-xs">search_companies</span>,
+                <span class="font-mono text-xs">get_company</span>,
+                <span class="font-mono text-xs">get_company_llm</span>.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-bold text-white mb-1">🧩 Modules</h3>
+                <p class="text-sm text-slate-400">Καταχωρείτε module με manifest — τρέχει στο δικό σας
+                σύστημα, συνδέεται με key + webhook, μπαίνει στο marketplace.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <h3 class="font-bold text-white mb-1">🐍 Python SDK</h3>
+                <p class="text-sm text-slate-400">Stdlib-only client + webhook verification —
+                <span class="font-mono text-xs text-indigo-300">tendersense_sdk.py</span>, έτοιμο για χρήση.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-12">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+                <h2 class="text-lg font-bold text-white">🤖 MCP Quickstart — ο agent σας, στα δεδομένα</h2>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">default σε κάθε enterprise+++ κόμβο</span>
+            </div>
+            <div class="grid md:grid-cols-2 gap-5 text-xs">
+                <div>
+                    <p class="text-slate-400 mb-2"><b class="text-white">1.</b> Πάρτε key από το tab
+                    «🔌 API» (ή Ρυθμίσεις → API &amp; MCP). <b class="text-white">2.</b> Δηλώστε τον server:</p>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-emerald-300 overflow-x-auto">// Claude Desktop (claude_desktop_config.json)
+{
+  "mcpServers": {
+    "tendersense": {
+      "command": "npx",
+      "args": ["mcp-remote",
+        "https://&lt;org&gt;.tendersense.gr/mcp",
+        "--header", "X-API-Key: ts_…"]
+    }
+  }
+}</pre>
+                </div>
+                <div>
+                    <p class="text-slate-400 mb-2"><b class="text-white">Cursor / Windsurf:</b> remote MCP server με
+                    URL + header.</p>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-emerald-300 overflow-x-auto">URL:    https://&lt;org&gt;.tendersense.gr/mcp
+Header: X-API-Key: ts_…
+
+Discovery:
+  /.well-known/mcp/server-card.json
+  /.well-known/ai-catalog.json</pre>
+                    <p class="text-slate-500 mt-2">Transport: streamable HTTP (JSON-RPC 2.0) ·
+                    Χρέωση: <b class="text-slate-300">1 credit/κλήση</b> · 5.000 starter credits.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="text-center mb-12">
+        <div class="flex flex-wrap justify-center gap-3">
+            <a href="/developer" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-xl">🚀 Μπες στο Developer Hub →</a>
+            <a href="/docs" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-3 rounded-xl">Η πλήρης τεκμηρίωση →</a>
+            <a href="/api/openapi.json" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-6 py-3 rounded-xl">OpenAPI JSON</a>
+            <a href="/api/docs" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-6 py-3 rounded-xl">Swagger UI</a>
+            <a href="/.well-known/mcp/server-card.json" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-6 py-3 rounded-xl">MCP Server Card</a>
+            <a href="/static/sdk/tendersense_sdk.py" download class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-6 py-3 rounded-xl">↓ Python SDK</a>
+        </div>
+        <p class="text-slate-500 text-sm mt-6">Quickstart 3 βημάτων, authentication, scopes, όρια —
+        όλα στο <a href="/docs" class="text-indigo-400 hover:underline">Documentation</a>.</p>
+    </section>
+</main>
+</body>
+</html>

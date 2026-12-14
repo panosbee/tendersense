@@ -1,0 +1,209 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Draft Editor</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/draft.js"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/overview" class="text-slate-600 hover:text-slate-900">Overview</a>
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+                <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+                <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+                <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()"
+               class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="draftPage()" x-init="init()" class="max-w-6xl mx-auto p-6 space-y-4">
+    <!-- DRAFT WARNING BANNER -->
+    <div class="bg-amber-50 border-l-4 border-amber-500 px-4 py-3 rounded-r flex gap-3 items-start">
+        <span class="text-amber-600 text-xl">⚠</span>
+        <div>
+            <div class="font-bold text-amber-900">DRAFT — Απαιτείται έλεγχος ανθρώπου</div>
+            <div class="text-sm text-amber-800">
+                Το AI έχει παράγει σχέδιο πρότασης. Ελέγξτε όλα τα τμήματα,
+                διορθώστε ό,τι χρειάζεται, και επιβεβαιώστε τιμή πριν την υποβολή.
+                <strong>Ποτέ δεν υποβάλλεται αυτόματα.</strong>
+            </div>
+        </div>
+    </div>
+
+    <div x-show="loading" class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
+        Φόρτωση…
+    </div>
+    <div x-show="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded" x-text="error"></div>
+
+    <template x-if="draft">
+        <div class="space-y-4">
+            <!-- HEADER -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5">
+                <div class="flex justify-between items-start gap-4 flex-wrap">
+                    <div>
+                        <div class="text-xs uppercase text-slate-400" x-text="draft.tender_authority_name"></div>
+                        <h1 class="text-xl font-bold text-slate-900" x-text="draft.tender_title"></h1>
+                        <div class="text-sm text-slate-600 mt-1">
+                            Προϊόν: <span class="font-medium" x-text="draft.product_name"></span>
+                            <span class="text-slate-400" x-text="'(' + draft.product_sku + ')'"></span>
+                        </div>
+                        <div class="text-sm text-slate-600">
+                            Λήξη: <span x-text="formatDate(draft.tender_deadline)"></span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        <select x-model="draft.status" @change="saveStatus()"
+                                class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+                            <option value="draft">draft</option>
+                            <option value="edited">edited</option>
+                            <option value="approved">approved</option>
+                            <option value="submitted">submitted</option>
+                            <option value="discarded">discarded</option>
+                        </select>
+                        <button @click="regenerate()" :disabled="busy"
+                                class="bg-violet-600 hover:bg-violet-700 text-white text-sm px-3 py-1.5 rounded-lg disabled:opacity-50">
+                            <span x-show="!busy">↻ Re-generate (force)</span>
+                            <span x-show="busy">Δημιουργία…</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI SUMMARY -->
+            <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-5">
+                <div class="text-xs uppercase font-bold text-indigo-700 mb-2">Εκτίμηση ευκαιρίας</div>
+                <div class="text-sm text-slate-800 whitespace-pre-wrap" x-text="draft.summary"></div>
+            </div>
+
+            <!-- GAPS -->
+            <template x-if="draft.gaps && draft.gaps.length">
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-5">
+                    <div class="text-xs uppercase font-bold text-rose-700 mb-2">⚠ Πιθανές ελλείψεις προϊόντος</div>
+                    <ul class="list-disc list-inside text-sm text-rose-900 space-y-1">
+                        <template x-for="(g, idx) in draft.gaps" :key="idx">
+                            <li x-text="g"></li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+
+            <!-- PRICE -->
+            <template x-if="draft.price">
+                <div class="bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="text-xs uppercase font-bold text-slate-500 mb-2">Πρόταση τιμής</div>
+                    <div class="flex items-baseline gap-3">
+                        <div class="text-3xl font-bold text-slate-900"
+                             x-text="formatEuro(draft.user_price_eur ?? draft.price.suggested_price_eur)"></div>
+                        <input type="number" step="0.01" min="0"
+                               :value="draft.user_price_eur ?? draft.price.suggested_price_eur"
+                               @change="setPrice($event.target.value)"
+                               class="border border-slate-300 rounded px-3 py-1 w-40 text-sm" />
+                        <button @click="setPrice(draft.price.suggested_price_eur)"
+                                class="text-xs text-indigo-600 hover:underline">Επαναφορά AI</button>
+                    </div>
+                    <div class="text-sm text-slate-600 mt-2 whitespace-pre-wrap" x-text="draft.price.rationale"></div>
+                    <div class="text-xs text-slate-400 mt-1" x-show="draft.price.floor_price_eur">
+                        Floor: <span x-text="formatEuro(draft.price.floor_price_eur)"></span>
+                    </div>
+                </div>
+            </template>
+
+            <!-- SECTIONS -->
+            <template x-for="sec in draft.sections" :key="sec.key">
+                <div class="bg-white rounded-xl border border-slate-200 p-5">
+                    <div class="flex justify-between items-center mb-2">
+                        <h2 class="font-bold text-slate-900" x-text="sec.title"></h2>
+                        <span class="text-xs text-slate-400" x-text="sec.key"></span>
+                    </div>
+                    <textarea
+                        @input.debounce.600ms="setSection(sec.key, $event.target.value)"
+                        :value="(draft.user_edited_content && draft.user_edited_content[sec.key]) ?? sec.content"
+                        rows="10"
+                        class="w-full border border-slate-200 rounded p-3 font-mono text-xs leading-relaxed"></textarea>
+                </div>
+            </template>
+
+            <!-- CHECKLIST -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5">
+                <h2 class="font-bold text-slate-900 mb-3">Δικαιολογητικά</h2>
+                <template x-if="!draft.checklist || !draft.checklist.length">
+                    <div class="text-sm text-slate-400">— κανένα στοιχείο —</div>
+                </template>
+                <ul class="space-y-2">
+                    <template x-for="(item, idx) in draft.checklist" :key="idx">
+                        <li class="flex items-start gap-2 text-sm">
+                            <input type="checkbox" :checked="item.done"
+                                   @change="toggleChecklist(idx, $event.target.checked)"
+                                   class="mt-1" />
+                            <div class="flex-1">
+                                <span x-text="item.label"></span>
+                                <span x-show="item.required" class="text-xs text-rose-600 ml-1">*</span>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+
+            <!-- USER NOTES -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5">
+                <h2 class="font-bold text-slate-900 mb-2">Σημειώσεις χρήστη</h2>
+                <textarea x-model.debounce.600ms="draft.user_notes"
+                          @input.debounce.800ms="saveNotes()"
+                          rows="4" class="w-full border border-slate-200 rounded p-3 text-sm"
+                          placeholder="Ιδιωτικές σημειώσεις, TODOs, ερωτήσεις προς νομικό…"></textarea>
+            </div>
+
+            <div class="text-xs text-slate-400 text-center py-4">
+                Οι αλλαγές αποθηκεύονται αυτόματα. <span x-show="saving" class="text-indigo-600">αποθήκευση…</span>
+                <span x-show="lastSaved && !saving">αποθηκεύτηκε</span>
+            </div>
+        </div>
+    </template>
+</main>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+</body>
+</html>

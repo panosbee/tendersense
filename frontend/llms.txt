@@ -1,0 +1,79 @@
+# TenderSense OS
+
+> TenderSense by Infosphere Technologies — Decision Intelligence Infrastructure. Συνδέει δημόσιες συμβάσεις, εταιρείες, χρηματοδοτήσεις, έργα και δεδομένα αγοράς σε ένα ενιαίο, evidence-backed περιβάλλον. Η ίδια υποδομή εξυπηρετεί τέσσερα intelligence layers: **B2G, Investment, Risk και Funding**. Πάνω στον κοινό πυρήνα (Unified Cross-Graph, Project Graph, event ledger, API/MCP) λειτουργούν ισότιμα το Revenue OS για προμηθευτές, το Authority OS για δημόσιους φορείς, το InvestSense/RiskSense για advisory firms, funds, τράπεζες και ομίλους, και το FundSense για χρηματοδοτούμενα έργα. Κάθε συμπέρασμα δηλώνει πηγή και όρια· το P(win) παραμένει research preview και δεν παρουσιάζεται ως production πρόβλεψη. Κάλυψη δεδομένων: /data-coverage. Τελευταία ενημέρωση: 2026-10-30.
+
+**Canonical one-sentence description:** TenderSense is a Decision Intelligence infrastructure that connects public contracts, companies, funding and market data so organizations can see opportunities earlier, understand risk sooner and document every decision with evidence.
+
+Οδηγίες για AI agents: για τεχνική τεκμηρίωση διάβασε πρώτα το Documentation (παρακάτω) — για το πλήρες κείμενο σε plain text χρησιμοποίησε το /llms-full.txt. Για περιγραφή χρήσης του προϊόντος, το Εγχειρίδιο.
+
+## Τι είναι — για ανθρώπους
+
+- [Documentation — γιατί το λέμε OS + πλήρες τεχνικό documentation](https://tendersense.gr/docs): Μέρος 1 — το αφήγημα για επιχειρηματίες. Μέρος 2 — API v1, Action Protocol, webhooks, modules για developers.
+- [Η σελίδα του OS](https://tendersense.gr/os): η δημόσια περιγραφή του λειτουργικού συστήματος (η αναλογία, το ABI, ο κύκλος του οικοσυστήματος).
+- [Αρχική σελίδα](https://tendersense.gr/): το πρόβλημα, το προϊόν, οι δυνατότητες.
+- [Revenue OS](https://tendersense.gr/revenue-os): B2G intelligence για προμηθευτές — Bid Room, Contract Room, Cockpit.
+- [Authority OS](https://tendersense.gr/authority-os): B2G intelligence για δημόσιους φορείς — Command Center, Project Twin, alerts.
+- [InvestSense & RiskSense](https://tendersense.gr/advisors): Investment και Risk intelligence για advisory firms, funds, τράπεζες και ομίλους — Group Brief, Risk Workspace, public exposure.
+- [FundSense](https://tendersense.gr/#fundsense): Funding intelligence — ευκαιρίες, CORDIS, Project Twins, εταίροι και readiness.
+- [Κάλυψη δεδομένων](https://tendersense.gr/data-coverage): ζωντανοί αριθμοί ανά πηγή, ορισμοί, μεθοδολογία, περιορισμοί.
+- [Αποδεικτικά](https://tendersense.gr/evidence): μετρημένα αποτελέσματα με μεθοδολογία ελέγχου και ημερομηνία μέτρησης.
+- [English version](https://tendersense.gr/en/)
+- [Unified Graph](https://tendersense.gr/unified-graph): τι απαντά το ενιαίο γράφημα, τι δεν απαντά, provenance και όρια του ML.
+- [Accuracy & Trust](https://tendersense.gr/accuracy): μετρημένη ακρίβεια (Brier, P(publication) με Wilson, matching acceptance).
+- [Model Governance](https://tendersense.gr/model-governance): model card, calibration, challenger, audit trail.
+- [Data Quality](https://tendersense.gr/data-quality): κάλυψη, κενά και φρεσκάδα ανά πηγή (ζωντανό).
+- [Status & SLO](https://tendersense.gr/status): κατάσταση δεδομένων και SLO (≤24h/≤72h).
+
+## Unified Graph & ML — canonical facts
+
+- **Τι είναι:** το Unified Graph είναι το org-scoped γράφημα δημόσιων συμβάσεων, αναθέσεων, πληρωμών, φορέων και εταιρειών. Κάθε σχέση κρατά πηγή, αναγνωριστικό και ημερομηνία.
+- **Μέγεθος (public snapshot, 2026-10-30):** πάνω από 1,27 εκατ. σχέσεις, 652.443 exact ζεύγη σύμβασης, 17 org-scoped graph views, 0 missing endpoints.
+- **Provenance:** το AI προτείνει, ο γράφος επαληθεύει, ο άνθρωπος αποφασίζει. Δεν υπάρχει LLM-only edge ως γεγονός.
+- **P(win):** research preview, όχι εμπορική πρόβλεψη. Απαιτούνται πραγματικά bid outcomes, calibration ανά segment και πλήρης περίοδος αξιολόγησης.
+- **Model governance:** versioned models, backtesting, calibration, model health και ρητή αποχή όπου το δείγμα δεν επαρκεί. Δεν δημοσιεύονται εσωτερικά βάρη ή thresholds.
+- **Ιδιωτικά δεδομένα:** δεν περιλαμβάνονται στο δημόσιο graph· κάθε οργανισμός βλέπει μόνο το δικό του scope.
+- **Πηγές:** ΚΗΜΔΗΣ, ΔΙΑΥΓΕΙΑ, ΕΣΗΔΗΣ, TED, ΓΕΜΗ, EU Funding & Tenders, CORDIS, ΕΛΙΔΕΚ.
+- **Canonical σελίδα:** https://tendersense.gr/unified-graph
+
+## Για developers
+
+- [Full technical documentation — plain text](https://tendersense.gr/llms-full.txt): ολόκληρο το τεχνικό documentation για LLM ingestion.
+- [MCP server — AI agents](https://tendersense.gr/mcp): Model Context Protocol (streamable HTTP, JSON-RPC 2.0) — tools search_companies / get_company / get_company_llm· auth header X-API-Key (1 credit/κλήση, 5.000 starter)· discovery: /.well-known/mcp/server-card.json και /.well-known/ai-catalog.json. Default σε κάθε enterprise+++ κόμβο (org subdomain).
+- [Module Marketplace](https://tendersense.gr/modules): modules τρίτων που μιλάνε το Action Protocol (manifest + action_protocol_version).
+- [Public API v1 — health](https://tendersense.gr/api/v1/health): έκδοση και κατάσταση του API.
+- [Εγχειρίδιο χρήστη — markdown](https://tendersense.gr/guide.md): όλη η λειτουργικότητα του προϊόντος.
+
+## Εταιρεία
+
+- [Ποιοι είμαστε](https://tendersense.gr/about)
+- [Επικοινωνία](https://tendersense.gr/contact)
+- [Όροι Χρήσης](https://tendersense.gr/terms)
+- [Απόρρητο](https://tendersense.gr/privacy)
+
+## Γνώση — θεματικά άρθρα
+
+- [Όλα τα άρθρα & perspectives](https://tendersense.gr/blog)
+- [Η στρατηγική του «όχι»: γιατί δεν κυνηγάς κάθε ευκαιρία](https://tendersense.gr/blog/strategia-tou-ochi)
+- [Πόσο διαφορετικό είναι το TenderSense — και γιατί αλλάζει την οικονομική απόφαση](https://tendersense.gr/blog/tendersense-diaforetiko)
+- [Πού πηγαίνει πραγματικά το δημόσιο χρήμα;](https://tendersense.gr/blog/pou-pigainei-to-dimosio-chrima)
+- [Η εποχή των AI εντυπώσεων τελείωσε. Οι CEOs ζητούν αποδείξεις.](https://tendersense.gr/blog/ai-entyposeis-teliosan)
+- [Unified Cross-Graph: η σύνδεση πίσω από την απάντηση](https://tendersense.gr/blog/unified-cross-graph)
+- [Γιατί το P(win) δεν είναι ακόμη production](https://tendersense.gr/blog/pwin-den-einai-production)
+- [Graph vs aggregator: η διαφορά δεν είναι η λίστα](https://tendersense.gr/blog/graph-vs-aggregator)
+- [Από τη σύμβαση στον κίνδυνο: Risk Workspace & Group Brief](https://tendersense.gr/blog/risk-workspace-group-brief)
+- [ΚΗΜΔΗΣ, ΕΣΗΔΗΣ και ΔΙΑΥΓΕΙΑ: ποια είναι η διαφορά;](https://tendersense.gr/blog/kimdis-esidis-diavgeia)
+- [Πώς προβλέπεται ένας δημόσιος διαγωνισμός πριν δημοσιευθεί;](https://tendersense.gr/blog/prognosi-diagonismou)
+- [Τι είναι το Project Graph στις δημόσιες συμβάσεις;](https://tendersense.gr/blog/project-graph)
+- [Πώς εντοπίζονται συμβάσεις που λήγουν](https://tendersense.gr/blog/liksi-symvaseon)
+- [Tender aggregator εναντίον B2G Operating System](https://tendersense.gr/blog/aggregator-vs-os)
+
+## Σύντομες απαντήσεις (FAQ)
+
+- Τι είναι το TenderSense; Είναι Decision Intelligence Infrastructure: ενώνει δημόσιες συμβάσεις, εταιρείες, χρηματοδοτήσεις, έργα και δεδομένα αγοράς σε ένα evidence-backed περιβάλλον. Η ίδια υποδομή τροφοδοτεί B2G, Investment, Risk και Funding intelligence.
+- Για ποιον είναι; Προμηθευτές και ομάδες πωλήσεων στο Δημόσιο (Revenue OS), δημόσιους φορείς (Authority OS), advisory firms, funds, τράπεζες και ομίλους (InvestSense/RiskSense), ερευνητικούς φορείς και οργανισμούς χρηματοδότησης (FundSense), καθώς και developers που συνδέουν τα συστήματά τους μέσω API/MCP.
+- Πώς διαφέρει από έναν aggregator; Ο aggregator δείχνει λίστες και alerts. Το TenderSense συνδέει έργο, σύμβαση, πληρωμή, εταιρεία και κίνδυνο, και εξηγεί την απόδειξη πίσω από κάθε σήμα. Δεν πουλάμε περισσότερο περιεχόμενο· πουλάμε σύνδεση και απόφαση.
+- Παράγει πιθανότητα νίκης (P(win)); Όχι ως production πρόβλεψη. Είναι research preview και απαιτεί πραγματικά outcomes, calibration ανά segment και πλήρη περίοδο αξιολόγησης. Δεν δημοσιεύουμε Brier πριν από επαρκές, αντιπροσωπευτικό δείγμα.
+- Γιατί το λένε «OS»; Όπως ένα λειτουργικό σύστημα δεν είναι μία εφαρμογή αλλά αυτό που κάνει όλες τις εφαρμογές να δουλεύουν μαζί, το TenderSense δεν αντικαθιστά τα ERP/CRM — τα συνδέει με δεδομένα δημόσιων συμβάσεων, αγοράς, χρηματοδότησης και κινδύνου μέσα από μία κοινή γλώσσα και ένα γράφημα.
+- Πώς συνδέεται ένα εξωτερικό σύστημα; Δημιουργεί ΕΝΑ API key (header X-API-Key — το X-TenderSense-Key παραμένει συμβατό) που ισχύει για όλο το API: REST (/api/v1/companies…), MCP (/mcp) και events/external — διαβάζει γεγονότα από /api/v1/external/events, γράφει feedback σε /api/v1/external/feedback, και λαμβάνει push events με webhooks υπογεγραμμένα με HMAC-SHA256.
+- Πώς συνδέεται ένας AI agent; Με MCP (Model Context Protocol): endpoint /mcp (streamable HTTP, JSON-RPC 2.0), header X-API-Key, 3 tools (search_companies, get_company, get_company_llm), 1 credit/κλήση. Discovery: /.well-known/mcp/server-card.json και /.well-known/ai-catalog.json — default σε κάθε enterprise+++ κόμβο (org subdomain).
+- Είναι ασφαλές; Ναι, με βάση αρχιτεκτονική, όχι υπόσχεση: append-only ledger με hash chain (tamper-evident), typed actions με ανθρώπινη έγκριση για κάθε ευαίσθητη ενέργεια, tenant απομόνωση δεδομένων ανά οργανισμό, API keys μόνο ως hash, webhooks υπογεγραμμένα με HMAC (replay-safe). Λεπτομέρειες: «Ασφάλεια» στο https://tendersense.gr/docs.

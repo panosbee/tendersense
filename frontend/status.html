@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Status — TenderSense OS</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/enterprise.css" />
+    <meta name="description" content="Live status του TenderSense: φρεσκάδα πηγών, SLO, ουρά επεξεργασίας — χωρίς εσωτερικά." />
+
+    <link rel="canonical" href="https://tendersense.gr/status" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta property="og:title" content="Status — TenderSense OS" />
+    <meta property="og:description" content="Live status του TenderSense: φρεσκάδα πηγών, SLO, ουρά επεξεργασίας — χωρίς εσωτερικά." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tendersense.gr/status" />
+    <meta property="og:image" content="https://tendersense.gr/static/og-image.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Status — TenderSense OS",
+  "description": "Live status του TenderSense: φρεσκάδα πηγών, SLO, ουρά επεξεργασίας — χωρίς εσωτερικά.",
+  "url": "https://tendersense.gr/status",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "TenderSense OS",
+    "url": "https://tendersense.gr/"
+  }
+}
+    </script>
+</head>
+<body>
+<header class="ent-section" style="padding:0;border-bottom:1px solid #e2e8f0">
+    <div class="ent-wrap" style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px">
+        <a href="/" style="display:flex;align-items:center;gap:12px">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" style="height:30px;width:auto">
+        </a>
+        <nav style="display:flex;gap:18px;font-size:14px">
+            <a href="/accuracy" style="color:#475467">Accuracy</a>
+            <a href="/data-quality" style="color:#475467">Data Quality</a>
+            <a href="/model-governance" style="color:#475467">Model Governance</a>
+        </nav>
+    </div>
+</header>
+
+<main class="ent-wrap" style="max-width:960px;padding:48px 24px 64px">
+    <span class="ent-eyebrow">Live status</span>
+    <h1 class="ent-h1" style="margin-top:14px">Κατάσταση συστήματος</h1>
+    <p style="color:#475467;max-width:720px;margin-top:14px;font-size:16px;line-height:1.7">
+        Φρεσκάδα πηγών και ουρά επεξεργασίας — σε πραγματικό χρόνο.
+        <span style="color:#667085">Ανανέωση κάθε 60″.</span>
+    </p>
+
+    <div class="ent-stats" style="margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+        <div class="ent-stat"><div class="n" id="st-overall">—</div><div class="l">κατάσταση</div></div>
+        <div class="ent-stat"><div class="n" id="st-degraded">—</div><div class="l">πηγές stale</div></div>
+        <div class="ent-stat"><div class="n" id="st-backlog">—</div><div class="l">ουρά επεξεργασίας</div></div>
+        <div class="ent-stat"><div class="n" id="st-mongo">—</div><div class="l">βάση</div></div>
+    </div>
+
+    <section style="margin-top:28px">
+        <h2 style="font-size:19px;font-weight:700;color:#0f172a">Πηγές δεδομένων (SLO: ≤24h)</h2>
+        <div id="st-sources" style="margin-top:12px;display:grid;gap:8px"></div>
+    </section>
+
+    <p id="st-updated" style="color:#667085;font-size:12px;margin-top:22px"></p>
+</main>
+
+<footer style="border-top:1px solid #e2e8f0">
+    <div class="ent-wrap" style="padding:20px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#667085;font-size:13px">
+        <span>© 2026 Infosphere Technologies</span>
+        <span><a href="/accuracy" style="color:#475467">Accuracy</a> · <a href="/data-quality" style="color:#475467">Data Quality</a> · <a href="/docs" style="color:#475467">Docs</a></span>
+    </div>
+</footer>
+
+<script>
+(function () {
+    function fmt(n) {
+        if (n === null || n === undefined) return "—";
+        return new Intl.NumberFormat("el-GR").format(n);
+    }
+    function set(id, v, color) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = v;
+        if (color) el.style.color = color;
+    }
+    var NAMES = {
+        kimdis: "ΚΗΜΔΗΣ συμβάσεις", diavgeia: "Διαύγεια",
+        eshdis: "ΕΣΗΔΗΣ", isupplies: "iSupplies (νοσοκομεία)",
+        ted_notices: "TED", funding_calls: "Προσκλήσεις χρηματοδότησης",
+        deliberations: "Διαβουλεύσεις",
+    };
+    function load() {
+        fetch("/api/public/status", { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (!d) return;
+                var ok = d.status === "ok";
+                set("st-overall", ok ? "Λειτουργικό" : "Degraded",
+                    ok ? "#047857" : "#b45309");
+                set("st-degraded", fmt(d.degraded_sources),
+                    (d.degraded_sources || 0) ? "#b45309" : "#047857");
+                var oldest = d.pending_oldest_age_minutes;
+                set("st-backlog", fmt(d.pending_backlog)
+                    + (oldest != null ? " · " + Math.floor(oldest / 60) + "h" : ""));
+                set("st-mongo", d.mongo ? "OK" : "Πρόβλημα",
+                    d.mongo ? "#047857" : "#b91c1c");
+                var host = document.getElementById("st-sources");
+                host.innerHTML = "";
+                (d.sources || []).forEach(function (s) {
+                    var row = document.createElement("div");
+                    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:9px 13px;font-size:13px";
+                    var color = s.status === "ok" ? "#047857"
+                        : (s.status === "degraded" ? "#b45309" : "#b91c1c");
+                    var label = NAMES[s.source] || s.source;
+                    var age = s.status === "failed"
+                        ? "FAILED"
+                        : (s.age_hours != null ? (s.age_hours + " ώρες") : "—");
+                    row.title = s.last_error || "";
+                    row.innerHTML = "<span style='color:#0f172a;font-weight:600'>"
+                        + label + "</span><span style='color:" + color
+                        + ";font-weight:600'>" + age + "</span>";
+                    host.appendChild(row);
+                });
+                var u = document.getElementById("st-updated");
+                if (u) u.textContent = "Ενημέρωση: "
+                    + new Date(d.generated_at).toLocaleString("el-GR");
+            }).catch(function () {});
+    }
+    load();
+    setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>

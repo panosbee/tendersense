@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Cases & CPV Reports</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/cases.js?v=20261026-cases3"></script>
+    <script src="/static/js/drawer.js?v=20261030-exposure3"></script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-[1500px] mx-auto px-6 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">Cases</span>
+        </div>
+        <nav class="flex gap-4 text-sm overflow-x-auto whitespace-nowrap">
+            <a href="/today" class="text-slate-600 hover:text-slate-900">Σήμερα</a>
+            <a href="/cases" class="text-indigo-600 font-semibold">Cases</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/darkroom?tab=intel" class="text-slate-600 hover:text-slate-900">🕵️ Intel</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="casesPage()" x-init="init()" class="max-w-[1500px] mx-auto p-4 md:p-6 space-y-4">
+    <div class="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Cases & CPV Reports</h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Μία εικόνα ανά ευκαιρία. Ορίζεις κατηγορία/CPV και κατεβάζεις 3 Word: διαγωνισμούς, διαβουλεύσεις, TED.
+            </p>
+        </div>
+        <button type="button" @click="showForm = !showForm"
+                class="bg-slate-900 hover:bg-slate-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+            + Νέα κατηγορία
+        </button>
+    </div>
+
+    <div x-show="error" class="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-2 rounded text-sm" x-text="error"></div>
+    <div x-show="notice" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2 rounded text-sm" x-text="notice"></div>
+
+    <section x-show="showForm" class="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+        <div class="font-bold text-slate-900">Νέα κατηγορία CPV</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="text-xs text-slate-500">Όνομα
+                <input x-model="form.name" placeholder="π.χ. Cloud & Data Center"
+                       class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </label>
+            <label class="text-xs text-slate-500">Ελάχιστη αξία (€)
+                <input x-model.number="form.min_value_eur" type="number" min="0" step="10000"
+                       class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </label>
+            <label class="text-xs text-slate-500">Περίοδος
+                <select x-model.number="form.recent_days"
+                        class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    <option :value="7">Τελευταίες 7 ημέρες</option>
+                    <option :value="15">Τελευταίες 15 ημέρες</option>
+                    <option :value="30">Τελευταίες 30 ημέρες</option>
+                    <option :value="60">Τελευταίες 60 ημέρες</option>
+                    <option :value="90">Τελευταίες 90 ημέρες</option>
+                </select>
+            </label>
+            <label class="text-xs text-slate-500 md:col-span-2">CPV (χωρισμένα με κόμμα ή κενό)
+                <input x-model="form.cpvs" placeholder="72, 7226, 48000000"
+                       class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono">
+            </label>
+            <label class="text-xs text-slate-500 md:col-span-2">Keywords (προαιρετικά)
+                <input x-model="form.keywords" placeholder="cloud, cybersecurity, AI, data center"
+                       class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </label>
+        </div>
+        <div class="flex gap-2">
+            <button type="button" @click="saveProfile()" :disabled="saving"
+                    class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                <span x-show="!saving">Αποθήκευση</span><span x-show="saving">Αποθήκευση…</span>
+            </button>
+            <button type="button" @click="showForm = false"
+                    class="border border-slate-300 text-slate-700 text-sm px-4 py-2 rounded-lg">Άκυρο</button>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+        <template x-for="p in profiles" :key="p.id">
+            <button type="button" @click="selectProfile(p)"
+                    class="text-left bg-white border rounded-xl p-4 hover:border-indigo-300 transition"
+                    :class="selectedId === p.id ? 'border-indigo-400 ring-1 ring-indigo-200' : 'border-slate-200'">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="font-bold text-slate-900" x-text="p.name"></div>
+                    <span class="text-[10px] text-slate-400" x-text="(p.cpv_prefixes || []).join(' · ')"></span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1" x-text="'όριο ' + fmtEur(p.min_value_eur)"></div>
+                <div x-show="p.counts" class="mt-2 flex gap-2 text-[11px] text-slate-600 flex-wrap">
+                    <span x-text="(p.counts.tenders || 0) + ' διαγωνισμοί'"></span>
+                    <span x-text="(p.counts.ted || 0) + ' TED'"></span>
+                    <span x-text="(p.counts.deliberations || 0) + ' διαβουλεύσεις'"></span>
+                    <span class="text-amber-700" x-text="(p.counts.no_value || 0) + ' χωρίς αξία'"></span>
+                </div>
+            </button>
+        </template>
+    </section>
+
+    <p x-show="!loading && !profiles.length" class="text-sm text-slate-500 bg-white border border-slate-200 rounded-xl p-4">
+        Δεν υπάρχει κατηγορία ακόμα. Πάτησε «+ Νέα κατηγορία» και βάλε τα CPV που σε ενδιαφέρουν.
+    </p>
+
+    <section x-show="selectedId" class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex items-start justify-between gap-3 flex-wrap">
+            <div>
+                <div class="text-lg font-bold text-slate-900" x-text="selectedProfile()?.name || ''"></div>
+                <div class="text-xs text-slate-500 mt-1">
+                    <span x-text="'CPV: ' + ((selectedProfile()?.cpv_prefixes || []).join(', ') || '—')"></span>
+                    <span class="mx-1">·</span>
+                    <span x-text="'όριο: ' + fmtEur(selectedProfile()?.min_value_eur)"></span>
+                    <span class="mx-1">·</span>
+                    <span x-text="'περίοδος: τελευταίες ' + (selectedProfile()?.recent_days || 30) + ' ημέρες'"></span>
+                </div>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+                <button type="button" @click="downloadWord('tenders')" :disabled="!report || busy"
+                        class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold px-3 py-2 rounded-lg">
+                    ⬇ Διαγωνισμοί
+                </button>
+                <button type="button" @click="downloadWord('deliberations')" :disabled="!report || busy"
+                        class="bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-sm font-semibold px-3 py-2 rounded-lg">
+                    ⬇ Διαβουλεύσεις
+                </button>
+                <button type="button" @click="downloadWord('ted')" :disabled="!report || busy"
+                        class="bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-white text-sm font-semibold px-3 py-2 rounded-lg">
+                    ⬇ TED
+                </button>
+                <button type="button" @click="deleteProfile(selectedProfile())"
+                        class="border border-rose-200 text-rose-700 text-sm px-3 py-2 rounded-lg">Διαγραφή</button>
+            </div>
+        </div>
+
+        <div class="px-4 pt-3 flex gap-2 flex-wrap text-sm">
+            <button type="button" @click="setTab('all')" :class="tab === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg">Όλα</button>
+            <button type="button" @click="setTab('tenders')" :class="tab === 'tenders' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg">Διαγωνισμοί</button>
+            <button type="button" @click="setTab('ted')" :class="tab === 'ted' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg">TED</button>
+            <button type="button" @click="setTab('deliberations')" :class="tab === 'deliberations' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'" class="px-3 py-1.5 rounded-lg">Διαβουλεύσεις</button>
+            <button type="button" @click="setTab('no_value')" :class="tab === 'no_value' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-800'" class="px-3 py-1.5 rounded-lg">Χωρίς αξία</button>
+        </div>
+
+        <div class="p-4 flex gap-2 flex-wrap items-center border-b border-slate-100">
+            <input x-model="query" placeholder="🔍 τίτλος, φορέας, CPV…"
+                   class="border border-slate-300 rounded-lg px-3 py-2 text-sm w-72">
+            <span class="text-xs text-slate-500" x-text="visibleCases().length + ' cases'"></span>
+            <span x-show="busy" class="text-xs text-indigo-600">Φόρτωση…</span>
+        </div>
+
+        <div class="divide-y divide-slate-100">
+            <template x-for="c in visibleCases()" :key="c.id">
+                <div @click="openCase(c)" class="p-3 hover:bg-slate-50 cursor-pointer">
+                    <div class="flex items-start justify-between gap-3 flex-wrap">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[10px] border rounded px-1.5 py-0.5"
+                                      :class="sourceClass(c.source_label)" x-text="c.source_label"></span>
+                                <span x-show="c.is_new" class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 rounded px-1.5 py-0.5">ΝΕΟ</span>
+                                <span x-show="c._no" class="text-[10px] bg-amber-50 text-amber-800 border border-amber-200 rounded px-1.5 py-0.5">ΧΩΡΙΣ ΑΞΙΑ</span>
+                                <span x-show="c.linked_case_id" class="text-[10px] text-indigo-600">συνδεδεμένο case</span>
+                            </div>
+                            <div class="font-semibold text-slate-900 mt-1 line-clamp-2" x-text="c.title"></div>
+                            <div class="text-xs text-slate-500 mt-0.5">
+                                <span x-text="c.authority || '—'"></span>
+                                <span class="mx-1">·</span>
+                                <span class="font-mono" x-text="(c.cpv_codes || []).slice(0, 3).join(', ') || '—'"></span>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-bold text-slate-800" x-text="fmtEur(c.value_eur)"></div>
+                            <div class="text-xs text-slate-500" x-text="'λήξη ' + fmtDate(c.deadline)"></div>
+                            <div class="text-[11px] text-slate-400" x-text="c.status || ''"></div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+            <div x-show="!busy && report && !visibleCases().length" class="p-6 text-sm text-slate-500">
+                Δεν υπάρχουν cases με αυτά τα φίλτρα.
+            </div>
+        </div>
+    </section>
+
+    <p class="text-[11px] text-slate-400">
+        Read-only aggregation. Τα «χωρίς αξία» δεν κρίνονται ως άσχετα· εμφανίζονται χωριστά.
+        Το Word παράγεται από τα ίδια cases που βλέπεις.
+    </p>
+</main>
+
+<script src="/static/js/opps_hub.js?v=20261026-cases1"></script>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+</body>
+</html>

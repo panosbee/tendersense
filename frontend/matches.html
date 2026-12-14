@@ -1,0 +1,624 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Matches</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/matches.js?v=20261101-unique1"></script>
+    <script src="/static/js/tender_ask.js?v=20261022-context1"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/overview" class="text-slate-600 hover:text-slate-900">Overview</a>
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+            <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+            <a href="/cases" class="text-slate-600 hover:text-slate-900">Cases</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-indigo-600 font-medium">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()"
+               class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="matchesPage()" x-init="init()" class="max-w-7xl mx-auto p-6">
+    <div class="flex items-end justify-between mb-4 gap-4 flex-wrap">
+        <div>
+            <h1 class="text-2xl font-bold">Πιθανοί Διαγωνισμοί για εσένα</h1>
+            <p class="text-sm text-slate-500" x-text="`${total} ευκαιρίες · μία γραμμή ανά διαγωνισμό`"></p>
+            <p class="text-xs text-amber-700 mt-1" x-show="floorApplied">
+                🏢 Enterprise φίλτρο προφίλ: γνωστή αξία ≥ €<span x-text="Number(floorApplied || 0).toLocaleString('el-GR')"></span>
+                <button type="button" @click="valueMin = 0; skip = 0; load()" class="ml-1 underline font-semibold hover:text-amber-900">Δείξε όλες τις αξίες</button>
+            </p>
+        </div>
+        <div class="flex gap-2 flex-wrap items-center">
+            <select x-model="status" @change="load()"
+                    class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Όλα τα status</option>
+                <option value="new">Νέα</option>
+                <option value="interested">Ενδιαφέρον</option>
+                <option value="dismissed">Απορρίφθηκαν</option>
+                <option value="drafted">Σε draft</option>
+                <option value="submitted">Υποβλήθηκαν</option>
+                <option value="won">Κερδήθηκαν</option>
+                <option value="lost">Χάθηκαν</option>
+            </select>
+            <select x-model="sortBy" @change="load()"
+                    class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="score">Ταξινόμηση: Score</option>
+                <option value="deadline">Ταξινόμηση: Λήξη σύντομα</option>
+            </select>
+            <label class="text-sm text-slate-600 flex items-center gap-2">
+                <span>Display threshold:</span>
+                <input type="range" min="0" max="1" step="0.05" x-model.number="minScore"
+                       @input.debounce.300ms="load(); persistDisplayThreshold()"
+                       class="w-32" />
+                <span class="font-mono text-xs text-slate-700 w-10 text-right" x-text="(minScore*100).toFixed(0) + '%'"></span>
+            </label>
+            <label class="text-sm text-slate-600 flex items-center gap-2" title="Matches κάτω από αυτό το score δεν αποθηκεύονται καθόλου στη βάση. System floor: 45%.">
+                <span>Persist threshold:</span>
+                <input type="range" min="0.45" max="1" step="0.05" x-model.number="persistThreshold"
+                       @change="persistThresholdSave()"
+                       class="w-32" />
+                <span class="font-mono text-xs text-slate-700 w-10 text-right" x-text="(persistThreshold*100).toFixed(0) + '%'"></span>
+            </label>
+            <button @click="rematch()" :disabled="busy"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-3 py-2 rounded-lg disabled:opacity-50">
+                <span x-show="!busy">Re-match catalog</span>
+                <span x-show="busy">AI gate τρέχει…</span>
+            </button>
+            <button x-show="busy" @click="cancelRematch()"
+                    class="border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm px-3 py-2 rounded-lg">
+                Stop
+            </button>
+            <button type="button" @click="exportMatches()" :disabled="loading"
+                    title="Κατέβασε ΟΛΑ τα αποτελέσματα με τα τρέχοντα φίλτρα σε Excel"
+                    class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold px-3 py-2 rounded-lg">
+                ⬇ Export Excel
+            </button>
+        </div>
+    </div>
+
+    <!-- Φ0.1 — Advanced φίλτρα -->
+    <div class="flex gap-2 items-center flex-wrap bg-white border border-slate-200 rounded-xl px-3 py-2 mb-3">
+        <input type="text" x-model="q" @keydown.enter="skip=0; load()" placeholder="🔍 τίτλος…"
+               class="w-40 border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+        <input type="text" x-model="authority" @keydown.enter="skip=0; load()" placeholder="Φορέας…"
+               class="w-44 border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+        <select x-model="region" @change="skip=0; load()" class="border border-slate-300 rounded-lg px-2 py-1.5 text-sm bg-white">
+            <option value="">Όλες οι περιφέρειες</option>
+            <option>Αττική</option><option>Κεντρική Μακεδονία</option><option>Δυτική Μακεδονία</option>
+            <option>Ανατολική Μακεδονία &amp; Θράκη</option><option>Ήπειρος</option><option>Θεσσαλία</option>
+            <option>Ιόνια Νησιά</option><option>Δυτική Ελλάδα</option><option>Στερεά Ελλάδα</option>
+            <option>Πελοπόννησος</option><option>Βόρειο Αιγαίο</option><option>Νότιο Αιγαίο</option><option>Κρήτη</option>
+        </select>
+        <select x-model="source" @change="skip=0; load()" class="border border-slate-300 rounded-lg px-2 py-1.5 text-sm bg-white">
+            <option value="">Όλες οι πηγές</option>
+            <option value="isupplies">iSupplies</option>
+            <option value="eshdis">ΕΣΗΔΗΣ</option>
+            <option value="kimdis">ΚΗΜΔΗΣ</option>
+            <option value="diavgeia">Διαύγεια</option>
+        </select>
+        <input type="text" x-model="cpv" @keydown.enter="skip=0; load()" placeholder="CPV…" class="w-28 border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-mono" />
+        <input type="number" x-model.number="valueMin" @keydown.enter="skip=0; load()" placeholder="€ από" class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+        <input type="number" x-model.number="valueMax" @keydown.enter="skip=0; load()" placeholder="€ έως" class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+        <label class="text-xs text-slate-500 flex items-center gap-1">λήξη ≤
+            <input type="number" x-model.number="deadlineDays" @keydown.enter="skip=0; load()" placeholder="ημ." class="w-20 border border-slate-300 rounded-lg px-2 py-1.5 text-sm" />
+        </label>
+        <label class="text-xs text-slate-500 flex items-center gap-1" title="Από προεπιλογή εμφανίζονται ΜΟΝΟ διαγωνισμοί με μελλοντική προθεσμία — ενεργοποίησε για ληγμένα/χωρίς ημερομηνία.">
+            <input type="checkbox" x-model="includeExpired" @change="skip=0; load()" class="rounded border-slate-300" /> Ληγμένα / χωρίς ημ-νία
+        </label>
+        <button @click="skip=0; load()" class="px-3 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg">Εφαρμογή</button>
+    </div>
+
+    <div x-show="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded mb-3"
+         x-text="error"></div>
+    <div x-show="notice" class="bg-indigo-50 border border-indigo-200 text-indigo-700 px-4 py-2 rounded mb-3"
+         x-text="notice"></div>
+
+    <div class="text-[11px] text-slate-400 mb-1">Status counts — όλα τα matches, όχι μόνο το τρέχον φίλτρο</div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-4">
+        <template x-for="(count, st) in stats" :key="st">
+            <div class="bg-white rounded-lg border border-slate-200 px-3 py-2 text-center">
+                <div class="text-xs text-slate-500" x-text="st"></div>
+                <div class="text-lg font-bold text-slate-900" x-text="count"></div>
+            </div>
+        </template>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-sm min-w-[800px]">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                <tr>
+                    <th class="text-left px-3 py-3 w-[70px]">Score</th>
+                    <th class="text-left px-3 py-3">Διαγωνισμός / Φορέας</th>
+                    <th class="text-left px-3 py-3">Προϊόν</th>
+                    <th class="text-right px-3 py-3">Προϋπ.</th>
+                    <th class="text-left px-3 py-3">Λήξη</th>
+                    <th class="text-left px-3 py-3 w-[120px]">Status</th>
+                    <th class="text-left px-3 py-3 w-[250px]">Ενέργειες</th>
+                </tr>
+            </thead>
+            <template x-for="m in items" :key="m.id + ':' + (m.user_status || '')">
+                <tbody>
+                    <tr class="border-t border-slate-100 hover:bg-slate-50">
+                        <td class="px-3 py-3">
+                            <div class="font-bold text-lg help-hint" :class="scoreColorClass(m.score)"
+                                 x-text="(m.score * 100).toFixed(0) + '%'"
+                                 :title="'EMB ' + ((m.score_breakdown.embed ?? m.score_breakdown.semantic ?? 0)*100).toFixed(0) + '% · RR ' + ((m.score_breakdown.rerank ?? 0)*100).toFixed(0) + '% · KW ' + pct(m.score_breakdown.keyword) + ' · CPV ' + pct(m.score_breakdown.cpv) + ' · AI ' + pct(m.score_breakdown.ai_confidence ?? m.ai_gate_confidence)"></div>
+                            <div x-show="signalWarning(m)" x-text="signalWarning(m)"
+                                 class="mt-1 text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-1 py-0.5"></div>
+                            <div x-show="gateLabel(m)" class="mt-1">
+                                <span class="inline-block border rounded px-1.5 py-0.5 text-[10px] font-medium"
+                                      :class="gateBadgeClass(m)"
+                                      x-text="gateLabel(m)"></span>
+                            </div>
+                        </td>
+                        <td class="px-3 py-3 max-w-md">
+                            <div class="flex items-start gap-2">
+                                <button class="ts-ask-btn shrink-0 mt-0.5"
+                                        :data-tender-id="m.tender_id"
+                                        :data-title="m.tender_title"
+                                        :title="'✨ AI ανάλυση: ' + m.tender_title">✨</button>
+                                <button @click="tsOpenEntityDrawer('tender', m.tender_id, m.tender_title)"
+                                        class="text-xs text-violet-700 hover:underline font-semibold ml-2">🔍 Live Object</button>
+                                <div class="min-w-0">
+                                    <div class="font-medium text-slate-900 line-clamp-3" :title="m.tender_title" x-text="m.tender_title"></div>
+                                    <div class="text-xs text-slate-500 mt-0.5" x-text="m.tender_authority_name"></div>
+                                    <div x-show="m.expiry_radar_hits && m.expiry_radar_hits.length" class="mt-1">
+                                        <span class="inline-flex items-center gap-1 text-[10px] bg-emerald-50 border border-emerald-200 text-emerald-700 rounded px-1.5 py-0.5"
+                                              :title="(m.expiry_radar_hits || []).map(h => `λήγει σε ${h.days_until_expiry} μέρες: ${h.title} — κάτοχος ${(h.contractors||[]).join(', ')}`).join('\n')">
+                                            📡 ραντάρ: λήγουν <span x-text="((m.expiry_radar_hits || [])[0] || {}).days_until_expiry"></span> μέρες
+                                        </span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-400" x-text="m.tender_source + ' · ' + m.tender_source_id"></div>
+                                    <div x-show="tenderQuality(m).length" class="mt-1 text-[10px] text-amber-700" x-text="'⚠ ελλιπή: ' + tenderQuality(m).join(' · ')"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-3 py-3">
+                                <div class="font-medium text-slate-900"><span x-text="m.product_name"></span>
+                                    <span x-show="m.product_kind === 'service'" class="ml-1 bg-teal-50 border border-teal-200 text-teal-700 rounded px-1.5 py-0.5 text-[10px]">Υπηρεσία</span></div>
+                                <div class="text-xs text-slate-400" x-text="m.product_sku"></div>
+                                <div x-show="m.product_count > 1" class="text-[11px] text-indigo-600 mt-1"
+                                     :title="(m.matched_products || []).map(p => p.product_name).join(' · ')"
+                                     x-text="'+' + (m.product_count - 1) + ' ακόμη προϊόντα'"></div>
+                        </td>
+                        <td class="px-3 py-3 text-right text-slate-700 whitespace-nowrap" x-text="formatEuro(m.tender_estimated_value_eur)"></td>
+                        <td class="px-3 py-3 whitespace-nowrap">
+                            <template x-if="formatDate(m.tender_deadline)">
+                                <span :class="deadlineUrgencyClass(m.tender_deadline)" x-text="formatDate(m.tender_deadline)"></span>
+                            </template>
+                            <template x-if="!formatDate(m.tender_deadline)">
+                                <span class="text-slate-400 text-xs" :title="formatDate(m.tender_published_at) ? 'Αναρτήθηκε: ' + formatDate(m.tender_published_at) : ''">
+                                    <span x-show="formatDate(m.tender_published_at)">αναρτ: <span class="text-slate-500" x-text="formatDate(m.tender_published_at)"></span></span>
+                                    <span x-show="!formatDate(m.tender_published_at)">—</span>
+                                </span>
+                            </template>
+                        </td>
+                        <td class="px-3 py-3">
+                            <div class="flex items-center gap-1 mb-1.5">
+                                <button type="button" @click="setThumb(m, 'up')"
+                                        :class="m.user_status === 'interested' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'"
+                                        class="flex-1 border rounded-lg px-2 py-1 text-base transition disabled:opacity-50"
+                                        :title="m.user_status === 'interested' ? 'Αφαίρεση ενδιαφέροντος' : 'Με ενδιαφέρει — thumbs up'">👍</button>
+                                <button type="button" @click="setThumb(m, 'down')"
+                                        :class="m.user_status === 'dismissed' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'"
+                                        class="flex-1 border rounded-lg px-2 py-1 text-base transition disabled:opacity-50"
+                                        :title="m.user_status === 'dismissed' ? 'Αναίρεση απόρριψης' : 'Δεν ταιριάζει — thumbs down'">👎</button>
+                            </div>
+                            <select :value="m.user_status"
+                                    @change="setStatus(m, $event.target.value)"
+                                    class="border border-slate-300 rounded px-2 py-1 text-xs bg-white w-full">
+                                <option value="new">νέο</option>
+                                <option value="interested">ενδιαφέρον</option>
+                                <option value="dismissed">απόρριψη</option>
+                                <option value="drafted">draft</option>
+                                <option value="submitted">υποβλήθηκε</option>
+                                <option value="won">κερδήθηκε</option>
+                                <option value="lost">χάθηκε</option>
+                            </select>
+                        </td>
+                        <td class="px-3 py-3">
+                            <div class="flex flex-col gap-1.5">
+                                <a x-show="m.tender_url" :href="m.tender_url" target="_blank"
+                                   class="block text-center text-indigo-700 hover:bg-indigo-50 border border-indigo-200 bg-white text-xs font-semibold rounded-lg px-2 py-1.5 transition">↗ Άνοιγμα</a>
+                                <button type="button" @click="toggleWhy(m)"
+                                        class="block w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold px-2 py-1.5 rounded-lg transition"
+                                        :title="'Δείξε ΑΜΕΣΑ γιατί προτάθηκε αυτό το match: gate κρίση, concepts, CPV, keywords — χωρίς νέα AI κλήση.'">
+                                    <span x-show="whyId !== m.id">💡 Γιατί το βλέπεις;</span>
+                                    <span x-show="whyId === m.id">💡 Κλείσιμο «Γιατί»</span>
+                                </button>
+                                <button type="button" @click="toggleIntelligence(m)"
+                                        class="block w-full bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-2 py-1.5 rounded-lg transition"
+                                        :title="'Τρέχει Analyzer + Pricing + Competitor + Proposal agents και επιστρέφει cached reports αν υπάρχουν.'">
+                                    <span x-show="expandedId !== m.id && !intelligenceLoading[m.id]">🤖 Ανάλυση</span>
+                                    <span x-show="expandedId === m.id && !intelligenceLoading[m.id]">Κλείσιμο</span>
+                                    <span x-show="intelligenceLoading[m.id]">…</span>
+                                </button>
+                                <button type="button" @click="window.tsShowGraphEvidence(m.id)"
+                                        class="graph-evidence-btn block w-full bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-2 py-1.5 rounded-lg transition"
+                                        title="Άνοιξε το Unified Graph Evidence για αυτό το match">Graph evidence</button>
+                                <a x-show="m.tender_id" :href="'/tenders/' + m.tender_id"
+                                   class="block text-center text-slate-600 hover:bg-slate-100 border border-slate-200 bg-white text-xs font-medium rounded-lg px-2 py-1.5 transition">AI detail</a>
+                                <a x-show="m.tender_id && (m.user_status === 'won' || m.user_status === 'lost')"
+                                   :href="'/tenders/' + m.tender_id + '?tab=postmortem'"
+                                   class="block text-center text-rose-700 hover:bg-rose-50 border border-rose-200 bg-white text-xs font-semibold rounded-lg px-2 py-1.5 transition">📉 Post-mortem</a>
+                                <button @click="generateDraft(m)" :disabled="isGenerating(m)"
+                                        class="block w-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold px-2 py-1.5 rounded-lg transition disabled:opacity-50">
+                                    <span x-show="!isGenerating(m)">📝 Draft</span>
+                                    <span x-show="isGenerating(m)">…</span>
+                                </button>
+                                <button @click="openOutcomeModal(m)"
+                                        class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2 py-1.5 rounded-lg transition"
+                                        title="Καταχώρησε την έκβαση της προσφοράς — ξεκλειδώνει το benchmark της κατηγορίας">
+                                    📊 Αποτέλεσμα
+                                </button>
+                            </div>
+                            <p x-show="draftErrors[m.id]" x-text="draftErrors[m.id]"
+                               class="text-xs text-rose-600 mt-1 max-w-[180px] break-words"></p>
+                        </td>
+                    </tr>
+                    <tr x-show="expandedId === m.id || whyId === m.id" class="border-t border-slate-200">
+                        <td colspan="7" class="p-0">
+                            <div class="bg-slate-50 px-5 py-4">
+                                <div x-show="whyId === m.id && expandedId !== m.id"
+                                     class="text-sm text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2 mb-3">
+                                    💡 <b>Γιατί το βλέπεις:</b> τα παρακάτω προέρχονται από τα δεδομένα του matching —
+                                    χωρίς νέα AI κλήση. Για πλήρη ανάλυση με agents πάτησε «🤖 Ανάλυση».
+                                </div>
+                                <div x-show="intelligenceLoading[m.id] && expandedId === m.id" class="text-sm text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2 mb-3">
+                                    Τρέχει πλήρης AI ανάλυση με Analyzer, Pricing, Proposal και Competitors. Τα ήδη διαθέσιμα reports εμφανίζονται άμεσα.
+                                </div>
+                                <div x-show="intelligenceErrors[m.id]" class="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 mb-3"
+                                     x-text="intelligenceErrors[m.id]"></div>
+
+                                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                    <section class="bg-white border border-slate-200 rounded-lg p-4">
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <h3 class="font-bold text-slate-900">AI gate evidence</h3>
+                                            <span x-show="m.ai_gate_risk_level" class="border rounded px-2 py-1 text-xs font-semibold" :class="riskBadgeClass(m)" x-text="m.ai_gate_risk_level"></span>
+                                        </div>
+                                        <dl class="space-y-2 text-sm">
+                                            <div>
+                                                <dt class="text-xs uppercase text-slate-400">Ζητάει</dt>
+                                                <dd class="font-medium text-slate-800" x-text="m.ai_gate_required_item || m.tender_title"></dd>
+                                            </div>
+                                            <div>
+                                                <dt class="text-xs uppercase text-slate-400">Προσφέρουμε</dt>
+                                                <dd class="font-medium text-slate-800" x-text="m.ai_gate_offered_item || m.product_name"></dd>
+                                            </div>
+                                            <div>
+                                                <dt class="text-xs uppercase text-slate-400">Αιτιολόγηση</dt>
+                                                <dd class="text-slate-700 whitespace-pre-wrap" x-text="m.ai_gate_reason || 'Δεν υπάρχει AI gate αιτιολόγηση σε αυτό το match.'"></dd>
+                                            </div>
+                                        </dl>
+                                        <div x-show="hasItems(m.ai_gate_matched_concepts)" class="mt-3">
+                                            <div class="text-xs uppercase text-slate-400 mb-1">Matched concepts</div>
+                                            <div class="flex flex-wrap gap-1">
+                                                <template x-for="concept in m.ai_gate_matched_concepts" :key="concept">
+                                                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 rounded px-2 py-0.5 text-xs" x-text="concept"></span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <div x-show="hasItems(m.ai_gate_missing_requirements)" class="mt-3">
+                                            <div class="text-xs uppercase text-slate-400 mb-1">Missing / check</div>
+                                            <ul class="list-disc list-inside text-xs text-amber-700 space-y-1">
+                                                <template x-for="req in m.ai_gate_missing_requirements" :key="req">
+                                                    <li x-text="req"></li>
+                                                </template>
+                                            </ul>
+                                        </div>
+                                    </section>
+
+                                    <section class="bg-white border border-slate-200 rounded-lg p-4">
+                                        <h3 class="font-bold text-slate-900 mb-3">Matching signals</h3>
+                                        <div class="grid grid-cols-4 gap-2 text-center text-sm">
+                                            <div class="rounded p-2 border" :class="scoreBgClass(m.score)"><div class="text-xs text-slate-500">Final</div><div class="font-bold" :class="scoreColorClass(m.score)" x-text="(m.score * 100).toFixed(0) + '%'"></div></div>
+                                            <div class="bg-slate-50 rounded p-2" title="Σημασιολογική ομοιότητα (AI embeddings) — βάρος 15%"><div class="text-xs text-slate-500">Embed</div><div class="font-bold" x-text="((m.score_breakdown.embed ?? m.score_breakdown.semantic ?? 0) * 100).toFixed(0) + '%'"></div></div>
+                                            <div class="bg-slate-50 rounded p-2" title="AI rerank — βάρος 15%"><div class="text-xs text-slate-500">Rerank</div><div class="font-bold" x-text="((m.score_breakdown.rerank ?? 0) * 100).toFixed(0) + '%'"></div></div>
+                                            <div class="rounded p-2 border help-hint" :class="confidenceBadgeClass(m.score_breakdown.ai_confidence ?? m.ai_gate_confidence ?? 0)" title="AI gate confidence (βαθμονομημένο) — βάρος 25%. Είναι η κρίση συμβατότητας: κάτω από 72% το match δεν μπαίνει καν."><div class="text-xs opacity-70">AI conf.</div><div class="font-bold" x-text="((m.score_breakdown.ai_confidence ?? m.ai_gate_confidence ?? 0) * 100).toFixed(0) + '%'"></div></div>
+                                        </div>
+                                        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-[11px] text-slate-500">
+                                            <div class="bg-white border border-slate-100 rounded p-1" title="CPV taxonomy overlap — βάρος 25%">CPV <span class="font-semibold text-slate-700" x-text="(m.score_breakdown.cpv * 100).toFixed(0) + '%'"></span></div>
+                                            <div class="bg-white border border-slate-100 rounded p-1" title="Keyword hits (λέξεις/συνώνυμα) — βάρος 20%">KW <span class="font-semibold text-slate-700" x-text="(m.score_breakdown.keyword * 100).toFixed(0) + '%'"></span></div>
+                                            <div class="bg-white border border-slate-100 rounded p-1" title="Legacy semantic score (=embed)">SEM <span class="font-semibold text-slate-700" x-text="(m.score_breakdown.semantic * 100).toFixed(0) + '%'"></span></div>
+                                        </div>
+                                        <div x-show="hasItems(m.score_breakdown.matched_cpv_codes)" class="mt-3">
+                                            <div class="text-xs uppercase text-slate-400 mb-1">CPV</div>
+                                            <div class="flex flex-wrap gap-1">
+                                                <template x-for="cpv in m.score_breakdown.matched_cpv_codes" :key="cpv">
+                                                    <span class="bg-blue-50 text-blue-700 border border-blue-200 rounded px-2 py-0.5 text-xs" x-text="cpv"></span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <div x-show="hasItems(m.score_breakdown.matched_keywords)" class="mt-3">
+                                            <div class="text-xs uppercase text-slate-400 mb-1">Keywords</div>
+                                            <div class="flex flex-wrap gap-1">
+                                                <template x-for="kw in m.score_breakdown.matched_keywords" :key="kw">
+                                                    <span class="bg-slate-100 text-slate-700 border border-slate-200 rounded px-2 py-0.5 text-xs" x-text="kw"></span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4 text-sm">
+                                            <template x-if="draftFor(m)">
+                                                <a :href="`/drafts/${draftFor(m).id}`" class="text-violet-700 font-semibold hover:underline">Άνοιγμα υπάρχοντος draft →</a>
+                                            </template>
+                                            <template x-if="!draftFor(m)">
+                                                <span class="text-slate-500">Δεν έχει δημιουργηθεί match-level draft ακόμη.</span>
+                                            </template>
+                                        </div>
+                                    </section>
+
+                                    <section x-show="expandedId === m.id" class="bg-white border border-slate-200 rounded-lg p-4">
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <h3 class="font-bold text-slate-900">Agent reports</h3>
+                                            <button @click="refreshFullIntelligence(m)" :disabled="intelligenceLoading[m.id]"
+                                                    class="text-xs border border-slate-300 hover:border-slate-500 rounded px-2 py-1 disabled:opacity-50">Refresh</button>
+                                        </div>
+                                        <div class="flex flex-wrap gap-1 mb-3">
+                                            <button @click="runAgent(m, 'tender_analyzer', true)" :disabled="agentBusy(m, 'tender_analyzer')" class="text-xs bg-slate-700 text-white rounded px-2 py-1 disabled:opacity-50">Analyzer</button>
+                                            <button @click="runAgent(m, 'price_intelligence', true)" :disabled="agentBusy(m, 'price_intelligence')" class="text-xs bg-slate-700 text-white rounded px-2 py-1 disabled:opacity-50">Pricing</button>
+                                            <button @click="runAgent(m, 'proposal_drafter', true)" :disabled="agentBusy(m, 'proposal_drafter')" class="text-xs bg-slate-700 text-white rounded px-2 py-1 disabled:opacity-50">Proposal</button>
+                                            <button @click="runAgent(m, 'compliance_matrix', true)" :disabled="agentBusy(m, 'compliance_matrix')" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white rounded px-2 py-1 disabled:opacity-50">Compliance</button>
+                                            <button @click="runAgent(m, 'draft_package', true)" :disabled="agentBusy(m, 'draft_package')" class="text-xs bg-violet-700 hover:bg-violet-800 text-white rounded px-2 py-1 disabled:opacity-50">Package</button>
+                                            <button @click="runAgent(m, 'bid_no_bid', true)" :disabled="agentBusy(m, 'bid_no_bid')" class="text-xs bg-rose-700 hover:bg-rose-800 text-white rounded px-2 py-1 disabled:opacity-50">Bid/No-Bid</button>
+                                            <button @click="runAgent(m, 'competitor_intelligence', true)" :disabled="agentBusy(m, 'competitor_intelligence')" class="text-xs bg-slate-700 text-white rounded px-2 py-1 disabled:opacity-50">Competitors</button>
+                                            <button @click="runAgent(m, 'deep_competitor_research', true)" :disabled="agentBusy(m, 'deep_competitor_research')"
+                                                    title="Ζωντανή multi-hop έρευνα στο public web (~1-3 λεπτά)"
+                                                    class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded px-2 py-1 disabled:opacity-50">
+                                                <span x-show="!agentBusy(m, 'deep_competitor_research')">🔎 Deep Research</span>
+                                                <span x-show="agentBusy(m, 'deep_competitor_research')">⏳ Searching…</span>
+                                            </button>
+                                        </div>
+                                        <div class="space-y-2 max-h-72 overflow-auto pr-1">
+                                            <template x-for="report in reportsFor(m)" :key="report.id">
+                                                <article class="border border-slate-200 rounded p-3">
+                                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                                        <span class="font-semibold text-sm" x-text="agentLabel(report.kind)"></span>
+                                                        <span class="text-xs text-slate-500" x-text="report.status"></span>
+                                                    </div>
+                                                    <p class="text-xs text-slate-700 leading-relaxed" x-text="reportSummary(report)"></p>
+                                                </article>
+                                            </template>
+                                            <div x-show="!reportsFor(m).length && !intelligenceLoading[m.id]" class="text-sm text-slate-500">
+                                                Δεν υπάρχουν reports ακόμη.
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+                                <section x-show="expandedId === m.id && tenderContextFor(m)" class="mt-4 bg-white border border-slate-200 rounded-lg p-4">
+                                    <div class="flex items-center justify-between gap-2 mb-3">
+                                        <h3 class="font-bold text-slate-900">📋 Στοιχεία διαγωνισμού & ανάδοχοι</h3>
+                                        <a :href="'/tenders/' + m.tender_id" class="text-xs text-indigo-700 hover:underline">Tender detail →</a>
+                                    </div>
+                                    <template x-if="tenderContextFor(m)">
+                                        <div>
+                                            <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                                                <div><dt class="text-xs uppercase text-slate-400">Αναθέτουσα</dt><dd class="font-medium text-slate-800" x-text="tenderContextFor(m).authority || '—'"></dd></div>
+                                                <div><dt class="text-xs uppercase text-slate-400">Αξία</dt><dd class="font-medium text-slate-800" x-text="formatEuro(tenderContextFor(m).value_eur)"></dd></div>
+                                                <div><dt class="text-xs uppercase text-slate-400">Λήξη</dt><dd class="font-medium text-slate-800" x-text="formatDate(tenderContextFor(m).deadline) || '—'"></dd></div>
+                                                <div><dt class="text-xs uppercase text-slate-400">Διαδικασία</dt><dd class="font-medium text-slate-800" x-text="tenderContextFor(m).procedure || '—'"></dd></div>
+                                                <div><dt class="text-xs uppercase text-slate-400">CPV</dt><dd class="font-medium text-slate-800" x-text="(tenderContextFor(m).cpv_codes || []).join(', ') || '—'"></dd></div>
+                                                <div><dt class="text-xs uppercase text-slate-400">Συμμετέχοντες / Αναθέσεις</dt><dd class="font-medium text-slate-800" x-text="(tenderContextFor(m).participants_count || 0) + ' / ' + (tenderContextFor(m).awards_count || 0) + (tenderContextFor(m).awards_total_eur ? ' · ' + formatEuro(tenderContextFor(m).awards_total_eur) : '')"></dd></div>
+                                            </dl>
+                                            <div x-show="(tenderContextFor(m).quality_flags || []).length" class="mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">
+                                                ⚠️ Κενά ποιότητας: <span x-text="(tenderContextFor(m).quality_flags || []).join(', ')"></span> — δεν συμπληρώνονται με εικασίες.
+                                            </div>
+                                            <div x-show="(tenderContextFor(m).awarded_companies || []).length" class="mt-4">
+                                                <div class="text-xs uppercase text-slate-400 mb-2">Ανάδοχοι — ΔΣ & οικονομικά</div>
+                                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                                    <template x-for="c in tenderContextFor(m).awarded_companies" :key="c.vat">
+                                                        <article class="border border-slate-200 rounded p-3 bg-slate-50">
+                                                            <div class="font-semibold text-sm text-slate-900" x-text="c.name"></div>
+                                                            <div class="text-[11px] text-slate-500" x-text="'ΑΦΜ ' + c.vat + ' · ' + formatEuro(c.awarded_eur) + (c.awards ? ' · ' + c.awards + ' αναθέσεις' : '')"></div>
+                                                            <div x-show="(c.board || []).length" class="mt-1">
+                                                                <template x-for="p in (c.board || [])" :key="c.vat + (p.name || '')">
+                                                                    <div class="text-[11px] text-slate-700">• <span x-text="p.name"></span><span x-show="p.role" class="text-slate-500" x-text="' — ' + p.role"></span></div>
+                                                                </template>
+                                                            </div>
+                                                            <div x-show="c.financials" class="mt-1 text-[11px] text-slate-600" x-text="c.financials ? ('χρήση ' + (c.financials.year || '—') + ' · έσοδα ' + formatEuro(c.financials.revenue) + ' · καθαρό ' + formatEuro(c.financials.net_income) + (c.financials.source_label ? ' · ' + c.financials.source_label : '')) : '']"></div>
+                                                        </article>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </section>
+                                <section x-show="expandedId === m.id && evidenceFor(m).length" class="mt-4 bg-white border border-slate-200 rounded-lg p-4">
+                                    <div class="flex items-center justify-between gap-2 mb-3">
+                                        <h3 class="font-bold text-slate-900">Source-backed evidence</h3>
+                                        <span class="text-xs text-slate-500">Tender · Product KB · Catalog chunks</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                                        <template x-for="(ev, i) in evidenceFor(m)" :key="`${ev.source_type || 'ev'}-${i}`">
+                                            <article class="border border-slate-200 rounded p-3 bg-slate-50">
+                                                <div class="text-xs font-semibold text-indigo-700 mb-1" x-text="evidenceLabel(ev)"></div>
+                                                <p class="text-xs text-slate-700 leading-relaxed line-clamp-5" x-text="ev.quote"></p>
+                                                <div x-show="evidenceMeta(ev)" class="mt-2 text-[11px] text-slate-500" x-text="evidenceMeta(ev)"></div>
+                                            </article>
+                                        </template>
+                                    </div>
+                                </section>
+                                <section x-show="expandedId === m.id && relatedFor(m)" class="mt-4 bg-white border border-slate-200 rounded-lg p-4">
+                                    <div class="flex items-center justify-between gap-2 mb-3">
+                                        <h3 class="font-bold text-slate-900">🔗 Συνδεδεμένοι διαγωνισμοί</h3>
+                                        <span class="text-xs text-slate-500">ίδια CPV οικογένεια</span>
+                                    </div>
+                                    <template x-for="(s, i) in (relatedFor(m)?.similar_tenders || [])" :key="s.source_id || i">
+                                        <div class="border-b border-slate-100 py-2 last:border-0">
+                                            <a :href="s.url || '#'" target="_blank" rel="noopener" class="text-sm font-semibold text-indigo-700 hover:underline" x-text="s.title"></a>
+                                            <div class="text-[11px] text-slate-500" x-text="(s.authority_name || '') + (s.deadline ? ' · λήξη ' + String(s.deadline).slice(0, 10) : '') + ' · CPV ' + ((s.cpv_codes || []).join(', '))"></div>
+                                        </div>
+                                    </template>
+                                    <div x-show="!(relatedFor(m)?.similar_tenders || []).length" class="text-sm text-slate-500">Δεν βρέθηκαν παρόμοιοι διαγωνισμοί.</div>
+                                    <div class="mt-4 flex items-center justify-between gap-2 mb-3">
+                                        <h3 class="font-bold text-slate-900">🏢 Εταιρείες με ιστορικό στο CPV</h3>
+                                        <span class="text-xs text-slate-500">από αναθέσεις</span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                        <template x-for="(c, i) in (relatedFor(m)?.companies || [])" :key="c.vat || i">
+                                            <div class="border border-slate-200 rounded p-2 bg-slate-50">
+                                                <div class="text-sm font-semibold text-slate-800" x-text="c.name"></div>
+                                                <div class="text-[11px] text-slate-500" x-text="'ΑΦΜ ' + (c.vat || '—') + ' · ' + (c.n_contracts || 0) + ' συμβάσεις' + (c.cpv2_name ? ' · ' + c.cpv2_name : '')"></div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </section>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+                </template>
+            <tbody>
+                <tr x-show="!items.length && !loading">
+                    <td colspan="7" class="text-center text-slate-400 py-10">
+                        <template x-if="catalogCount > 0">
+                            <div>
+                                <p class="mb-2">Ο κατάλογός σου έχει <strong x-text="catalogCount"></strong> προϊόντα — όλα καλά. 👍</p>
+                                <p class="text-sm mb-4" x-show="!busy">Το matching τρέχει στο background και ενημερώνεται αυτόματα —
+                                    αν μόλις ολοκλήρωσες το onboarding, δώσε του λίγα λεπτά και ξαναφόρτωσε.</p>
+                                <p class="text-sm mb-4 font-semibold text-indigo-700" x-show="busy">⚙️ Το AI re-match τρέχει αυτή τη στιγμή —
+                                    η λίστα θα γεμίσει μόνη της μόλις τελειώσει. Μείνε εδώ.</p>
+                                <div class="flex justify-center gap-3">
+                                    <a href="/app" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">Δες τον κατάλογό σου →</a>
+                                    <a href="/knowledge" class="inline-block bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2 rounded-lg border border-slate-300">Knowledge Base</a>
+                                </div>
+                            </div>
+                        </template>
+                        <template x-if="catalogCount === 0">
+                            <div>
+                                <p class="mb-2">Δεν υπάρχουν matches ακόμη.</p>
+                                <p class="text-sm mb-4">Ο κατάλογός σου είναι άδειος — ξεκίνα από εκεί.</p>
+                                <a href="/onboarding" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">Φτιάξε τον κατάλογό σου →</a>
+                            </div>
+                        </template>
+                        <p x-show="catalogCount == null" class="text-sm">Το matching τρέχει στο background — ξαναφόρτωσε σε λίγο.</p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex items-center justify-between mt-4 text-sm text-slate-600">
+        <button @click="prev()" :disabled="skip<=0 || loading"
+                class="px-3 py-1.5 rounded border border-slate-300 disabled:opacity-50">← Προηγ.</button>
+        <span x-text="`${skip+1} – ${Math.min(skip+limit,total)} από ${total}`"></span>
+        <button @click="next()" :disabled="skip+limit>=total || loading"
+                class="px-3 py-1.5 rounded border border-slate-300 disabled:opacity-50">Επόμ. →</button>
+    </div>
+
+    <!-- Modal καταχώρησης αποτελέσματος (ο παρονομαστής του σφονδύλου) -->
+    <div x-show="outcomeModal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50" @click.self="outcomeModal.open = false">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6" @click.stop>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Καταχώρηση αποτελέσματος</h3>
+            <p class="text-xs text-slate-500 mb-4">
+                <span x-text="outcomeModal.match?.product_sku"></span> ·
+                <span x-text="(outcomeModal.match?.tender_title || '').slice(0, 60)"></span>
+            </p>
+            <p class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-3 py-2 mb-4">
+                Η καταχώρηση ξεκλειδώνει το <strong>benchmark της κατηγορίας</strong>: μέσες τιμές νικητών και
+                ηττημένων από τα αποτελέσματα των πελατών. Δίκαιη ανταλλαγή — τα δεδομένα σου μένουν ανώνυμα.
+            </p>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-slate-700 mb-1">Έκβαση</label>
+                <div class="flex gap-2">
+                    <button @click="outcomeModal.won = true"
+                            :class="outcomeModal.won === true ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-300'"
+                            class="flex-1 px-3 py-2 rounded-lg text-sm font-semibold">✅ Κερδήθηκε</button>
+                    <button @click="outcomeModal.won = false"
+                            :class="outcomeModal.won === false ? 'bg-rose-600 text-white' : 'bg-white text-slate-700 border border-slate-300'"
+                            class="flex-1 px-3 py-2 rounded-lg text-sm font-semibold">❌ Χάθηκε</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Η τιμή σου (€)</label>
+                    <input type="number" step="0.01" min="0" x-model.number="outcomeModal.our_price"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="π.χ. 1.55">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Τιμή νικητή (€)</label>
+                    <input type="number" step="0.01" min="0" x-model.number="outcomeModal.winner_price"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="αν την ξέρεις">
+                </div>
+            </div>
+            <p x-show="outcomeModal.error" x-text="outcomeModal.error" class="text-xs text-rose-600 mb-3"></p>
+            <div class="flex justify-end gap-2">
+                <button @click="outcomeModal.open = false" class="px-4 py-2 rounded-lg text-sm border border-slate-300 text-slate-700">Ακύρωση</button>
+                <button @click="submitOutcome()" :disabled="outcomeModal.busy"
+                        class="px-4 py-2 rounded-lg text-sm bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-50"
+                        x-text="outcomeModal.busy ? 'Καταχώριση…' : 'Καταχώριση'"></button>
+            </div>
+        </div>
+    </div>
+</main>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+<div id="graph-evidence-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-950/50 p-4">
+    <div class="w-full max-w-2xl max-h-[85vh] overflow-auto bg-white rounded-xl border border-indigo-200 shadow-2xl p-5">
+        <div class="flex items-start justify-between gap-3">
+            <div><div class="font-bold text-slate-900">Unified Graph Evidence</div><div class="text-[10px] text-indigo-700">exact public contracts</div></div>
+            <button type="button" onclick="document.getElementById('graph-evidence-modal').classList.add('hidden');document.getElementById('graph-evidence-modal').classList.remove('flex')" class="text-slate-400 text-xl">?</button>
+        </div>
+        <div id="graph-evidence-modal-body" class="mt-4 text-sm text-slate-700"></div>
+    </div>
+</div>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+    <script src="/static/js/drawer.js?v=20261030-exposure3"></script>
+<script>
+(function () {
+    try {
+        if (window.__TSD_BUILD !== '2026-10-17-r2') {
+            var k = 'ts_drawer_reload';
+            var last = parseInt(sessionStorage.getItem(k) || '0', 10);
+            if (Date.now() - last > 10000) {
+                sessionStorage.setItem(k, String(Date.now()));
+                location.reload();
+            }
+        }
+    } catch (e) {}
+})();
+</script>
+<script src="/static/js/opps_hub.js?v=20261026-cases1"></script>
+</body>
+</html>

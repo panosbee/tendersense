@@ -1,0 +1,902 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Briefing Room — TenderSense OS</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js?v=3"></script>
+<script src="/static/js/api.js?v=20261022-context3"></script>
+<script src="/static/js/ui.js?v=1"></script>
+<script src="/static/js/drawer.js?v=20261030-exposure3"></script>
+<script>
+(function () {
+    try {
+        if (window.__TSD_BUILD !== '2026-10-17-r2') {
+            var k = 'ts_drawer_reload';
+            var last = parseInt(sessionStorage.getItem(k) || '0', 10);
+            if (Date.now() - last > 10000) {
+                sessionStorage.setItem(k, String(Date.now()));
+                location.reload();
+            }
+        }
+    } catch (e) {}
+})();
+</script>
+    <script src="/static/vendor/mermaid.min.js?v=1"></script>
+    <script src="/static/js/nav.js?v=20261029-nav1"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=8" />
+</head>
+<body class="bg-slate-100 min-h-screen">
+<header data-ts-app style="display:none"></header>
+
+<div x-data="morningPage()" x-init="init()" x-cloak class="max-w-7xl mx-auto p-6 space-y-6">
+
+    <!-- Hero -->
+    <header class="is-hero">
+        <span class="is-hero-glow"></span>
+        <span class="is-hero-glow2"></span>
+        <div class="relative flex items-start justify-between flex-wrap gap-4">
+            <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span style="font-size:1.5rem;font-weight:800;color:#fff">☀️ <span x-text="greeting"></span><template x-if="name"><span x-text="', ' + name"></span></template></span>
+                    <span class="is-badge">TenderSense OS</span>
+                </div>
+                <div style="font-size:.9rem;color:#c7d2fe;margin-top:.25rem" x-text="summary || 'Briefing Room — όλα τα modules, ένα νόημα.'"></div>
+            </div>
+            <div class="flex items-center gap-4" style="font-size:.82rem">
+                <a href="/matches" style="color:#c7d2fe" class="hover:underline">Matches</a>
+                <a href="/fundsense" style="color:#c7d2fe" class="hover:underline">FundSense</a>
+                <a href="/investsense" style="color:#c7d2fe" class="hover:underline">InvestSense</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-3">
+        <div class="flex items-center gap-2">
+            <span class="text-slate-400">🔍</span>
+            <div class="relative flex-1">
+                <input x-model="searchQ" @input.debounce.300ms="searchRun()"
+                       placeholder="Ψάξε ΟΠΟΙΑΔΗΠΟΤΕ εταιρεία… (όνομα ή ΑΦΜ) → Live Object: γράφος, κοινοπραξίες, ιδιοκτησία, κυρώσεις, παρακολούθηση"
+                       class="w-full border-0 focus:ring-0 focus:outline-none text-sm p-1">
+                <div x-show="(searchResults||[]).length"
+                     class="absolute z-30 bg-white border border-slate-200 rounded-lg shadow-lg mt-1 w-full max-h-80 overflow-auto">
+                    <template x-for="(s, i) in (searchResults||[])" :key="s.vat">
+                        <div @click="searchOpen(s)" class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-slate-50 border-b border-slate-100 cursor-pointer">
+                            <div class="min-w-0">
+                                <div class="text-sm font-medium text-slate-800 truncate" x-text="s.name"></div>
+                                <div class="text-[11px] text-slate-500">
+                                    ΑΦΜ <span x-text="s.vat"></span> · <span x-text="s.n_contracts"></span>x συμβάσεις
+                                    <span x-show="s.monitored" class="text-emerald-600 font-semibold"> · ✓ monitored</span>
+                                    <span x-show="s.sanctions_hit" class="text-rose-600 font-semibold"> · 🚫 κυρώσεις</span>
+                                </div>
+                            </div>
+                            <span class="text-xs text-indigo-600 font-semibold shrink-0">Άνοιξε →</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Intel Brief — κοινό, org-scoped, για όλους -->
+    <section class="is-card" style="border:1px solid #ddd6fe" x-show="brief" x-cloak>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+                <div class="text-sm font-bold text-slate-900">Intel Brief — τι αλλάζει για εσένα</div>
+                <div class="text-xs text-slate-500 mt-1" x-text="briefIntro"></div>
+            </div>
+            <a href="/intel" class="text-xs font-semibold text-violet-700 hover:underline">Intel Room →</a>
+        </div>
+        <div class="mt-3 space-y-2">
+            <template x-for="item in ((brief && brief.items) || [])" :key="item.id">
+                <div class="border border-violet-100 bg-white rounded-xl p-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[10px] font-bold uppercase" style="color:#6d28d9" x-text="item.kind === 'contract_expiry' ? 'Renewal' : (item.kind === 'competition' ? 'Competition' : (item.kind === 'finding' ? (item.type === 'pre_tender' ? 'Opportunity' : 'Risk') : 'Intel'))"></span>
+                        <span class="text-sm font-bold text-slate-900" x-text="item.title"></span>
+                    </div>
+                    <div class="text-sm text-slate-700 mt-1" x-text="item.why_now"></div>
+                    <div class="flex items-center gap-3 flex-wrap mt-2">
+                        <a x-show="item.action && item.action.href" :href="item.action.href" class="text-xs text-violet-700 font-semibold hover:underline" x-text="(item.action && item.action.label) || 'Άνοιξε'"></a>
+                        <button type="button" @click="briefFeedback(item.id, true, false)" class="text-[11px] text-emerald-700 hover:underline">Χρήσιμο</button>
+                        <button type="button" @click="briefFeedback(item.id, false, false)" class="text-[11px] text-rose-700 hover:underline">Όχι</button>
+                        <button type="button" @click="briefFeedback(item.id, null, true)" class="text-[11px] text-violet-700 hover:underline">Το ανέλαβα</button>
+                        <select @change="briefOutcome(item.id, $event.target.value, $event.target)" class="text-[11px] border border-slate-200 rounded px-1 py-0.5 text-slate-600">
+                            <option value="">Έκβαση…</option>
+                            <option value="won">Κερδίσαμε</option>
+                            <option value="lost">Χάσαμε</option>
+                            <option value="renewed">Ανανεώθηκε</option>
+                            <option value="not_renewed">Δεν ανανεώθηκε</option>
+                            <option value="no_bid">Δεν υποβλήθηκε</option>
+                            <option value="no_action">Δεν έγινε</option>
+                        </select>
+                    </div>
+                </div>
+            </template>
+            <template x-if="brief && (!brief.items || !brief.items.length)">
+                <div class="border border-violet-100 bg-white rounded-xl p-3">
+                    <div class="text-sm font-bold text-slate-900" x-text="(brief.empty_state && brief.empty_state.title) || 'Το Intel Brief είναι ενεργό.'"></div>
+                    <div class="text-sm text-slate-600 mt-1" x-text="(brief.empty_state && brief.empty_state.body) || 'Δεν υπάρχει υλική αλλαγή σήμερα.'"></div>
+                    <a href="/settings" class="inline-block text-xs text-violet-700 font-semibold hover:underline mt-2">Ρύθμισε το χαρτοφυλάκιό σου →</a>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <section class="is-card" style="border:1px solid #c7d2fe">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+                <div class="text-sm font-bold text-slate-900">📊 CPV Reports — Cases</div>
+                <div class="text-xs text-slate-500 mt-1">
+                    Μία εικόνα ανά ευκαιρία: διαγωνισμοί, ελληνικά TED και ανοιχτές προσκλήσεις.
+                    Ορίζεις CPV/κατηγορία και κατεβάζεις Word.
+                </div>
+            </div>
+            <a href="/cases" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-3 py-2">
+                Άνοιγμα Cases →
+            </a>
+        </div>
+    </section>
+
+    <!-- 👁️ ΤΟ ΝΟΗΜΑ — 1 IN A BILLION -->
+    <template x-if="meaningAll.length">
+        <section id="panoptis" class="is-card" style="border:1px solid #fcd34d;background:linear-gradient(135deg,#fffbeb,#ffffff)">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span style="font-size:1.4rem">👁️</span>
+                    <span class="text-xs font-bold text-amber-900 uppercase tracking-wide"
+                          x-text="meaningCustom ? ('Πανόπτης — ' + meaningCustom) : 'Πανόπτης — το σημερινό νόημα'"></span>
+                    <span class="is-badge" x-text="'score ' + (currentMeaning.score || 0)"></span>
+                    <button x-show="meaningAll.length > 1"
+                            @click="selectMeaning((meaningIdx + 1) % meaningAll.length)"
+                            class="text-[11px] border border-amber-300 hover:border-amber-500 bg-white text-amber-900 rounded-lg px-2 py-0.5 font-semibold"
+                            title="Εναλλαγή στα επόμενα νοήματα">
+                        ↻ Άλλο νόημα
+                    </button>
+                    <button x-show="meaningCustom" @click="restoreMeaning()"
+                            class="text-[11px] border border-amber-300 hover:border-amber-500 bg-white text-amber-900 rounded-lg px-2 py-0.5 font-semibold">↺ Σημερινό νόημα</button>
+                </div>
+                <span class="text-[11px] text-slate-400" x-text="meaningTotal + ' συνδεδεμένες αλυσίδες · exact keys'"></span>
+            </div>
+            <div x-show="meaningNote" class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 mt-2" x-text="meaningNote"></div>
+            <div class="text-base font-bold text-slate-900 mt-2 cursor-pointer hover:underline" title="🔍 Άνοιξε το Live Object της κύριας οντότητας"
+                 @click="openMeaningCompany()" x-text="currentMeaning.title"></div>
+            <div class="flex flex-wrap gap-1 mt-1">
+                <template x-for="(r, i) in (currentMeaning.reasons||[])" :key="i">
+                    <span class="text-[11px] bg-amber-50 text-amber-800 border border-amber-200 rounded-full px-2 py-0.5" x-text="r"></span>
+                </template>
+            </div>
+            <div class="mt-3 rounded-lg border border-slate-200 bg-white p-2 overflow-x-auto cursor-zoom-in"
+                 title="🔍 Κλικ για μεγέθυνση — ζουμ με scroll, μετακίνηση με σύρσιμο"
+                 @click="openFlow()"
+                 x-effect="currentMeaning && renderFlow($el)"></div>
+            <div class="text-[10px] text-slate-400 mt-1">🔍 Κλικ στο διάγραμμα για πλήρη προβολή (ζουμ/μετακίνηση)</div>
+            <div class="flex flex-wrap gap-2 mt-3">
+                <button @click="narrateCurrent()" :disabled="narrBusy"
+                        class="text-xs bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white px-3 py-1.5 rounded-lg"
+                        x-text="narrBusy ? 'Ο Κάλχας γράφει…' : '🤖 Αφήγησέ μου το'"></button>
+                <button @click="askOpen = !askOpen"
+                        class="text-xs border border-slate-300 hover:border-slate-400 px-3 py-1.5 rounded-lg">💬 Ρώτα για την αλυσίδα</button>
+            </div>
+            <template x-if="narration">
+                <p class="text-sm text-slate-700 mt-2 leading-relaxed" style="white-space:pre-line" x-html="window.renderMarkdownSafe ? window.renderMarkdownSafe(narration) : narration"></p>
+            </template>
+            <template x-if="askOpen">
+                <div class="mt-3 border-t border-amber-100 pt-2">
+                    <form @submit.prevent="askChain()" class="flex gap-2">
+                        <input x-model="askQ" :disabled="askBusy" placeholder="π.χ. Τι σημαίνει αυτό για μένα;"
+                               class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+                        <button type="submit" :disabled="askBusy || !askQ.trim()"
+                                class="text-xs bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white px-3 py-1.5 rounded-lg"
+                                x-text="askBusy ? '…' : 'Ρώτα'"></button>
+                    </form>
+                    <template x-if="askA">
+                        <p class="text-sm text-slate-700 mt-2 leading-relaxed" style="white-space:pre-line" x-html="window.renderMarkdownSafe ? window.renderMarkdownSafe(askA) : askA"></p>
+                    </template>
+                </div>
+            </template>
+            <div class="mt-3 border-t border-amber-100 pt-2" x-show="(meaningList||[]).length > 1">
+                <div class="text-[11px] font-semibold text-amber-800 uppercase tracking-wide mb-1"
+                     x-text="meaningCustom ? 'Άλλα σημερινά νοήματα' : 'Επόμενα νοήματα'"></div>
+                <div class="flex flex-wrap gap-2">
+                    <template x-for="(m2, i) in meaningList" :key="m2.id">
+                        <button x-show="meaningCustom || i !== meaningIdx" @click="selectMeaning(i)"
+                                class="text-left text-[11px] border border-slate-200 hover:border-amber-400 bg-white rounded-lg px-2 py-1 max-w-[280px]">
+                            <span class="font-semibold text-slate-700 block truncate" x-text="m2.title"></span>
+                            <span class="text-slate-400" x-text="'score ' + m2.score"></span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-2" x-text="meaningDisclaimer"></p>
+        </section>
+    </template>
+
+    <!-- 🔍 FLOW MODAL — πλήρης αλυσίδα, ζουμ με scroll, μετακίνηση με σύρσιμο -->
+    <div x-show="flowOpen" x-cloak
+         class="fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4"
+         @click.self="closeFlow()" @keydown.escape.window="closeFlow()">
+        <div class="bg-white rounded-2xl shadow-2xl w-[92vw] h-[88vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2 border-b border-slate-200 shrink-0">
+                <div class="text-sm font-bold text-slate-800 truncate" x-text="'👁️ ' + (flowTitle || 'Αλυσίδα')"></div>
+                <div class="flex items-center gap-2 text-xs text-slate-500 shrink-0">
+                    <span x-text="'ζουμ ' + Math.round(flowScale * 100) + '%'"></span>
+                    <span class="hidden md:inline">scroll = ζουμ · σύρε = μετακίνηση · Esc = κλείσιμο</span>
+                    <button @click="flowScale = 1; flowX = 0; flowY = 0"
+                            class="border border-slate-300 rounded px-2 py-0.5 hover:bg-slate-50">↺ 100%</button>
+                    <button @click="flowScale = Math.min(8, flowScale * 1.25)"
+                            class="border border-slate-300 rounded px-2 py-0.5 hover:bg-slate-50">＋</button>
+                    <button @click="flowScale = Math.max(0.4, flowScale / 1.25)"
+                            class="border border-slate-300 rounded px-2 py-0.5 hover:bg-slate-50">－</button>
+                    <button @click="closeFlow()"
+                            class="border border-slate-300 rounded px-2 py-0.5 font-bold hover:bg-rose-50">✕</button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-hidden relative cursor-grab active:cursor-grabbing bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:18px_18px]"
+                 @wheel.prevent="flowWheel($event)"
+                 @mousedown="flowDragStart($event)"
+                 @mousemove="flowDragMove($event)"
+                 @mouseup="flowDragEnd()" @mouseleave="flowDragEnd()">
+                <div id="flow-modal-canvas"
+                     :style="'transform: translate(' + flowX + 'px,' + flowY + 'px) scale(' + flowScale + '); transform-origin: center center; width:100%; height:100%; display:flex; align-items:center; justify-content:center; transition: transform 0.06s linear'">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p x-show="busy" class="text-slate-400 text-sm"><span class="is-spinner"></span> Φόρτωση…</p>
+    <p x-show="error && !busy" class="is-empty" x-text="error"></p>
+
+    <!-- VALUE DELIVERED / INVEST PIPELINE -->
+    <div x-show="data" class="space-y-3">
+        <div class="ui-module-chip" x-text="(value && value.header) || '📈 VALUE DELIVERED — ΤΕΛΕΥΤΑΙΕΣ 30 ΗΜΕΡΕΣ'"></div>
+        <template x-if="value && value.kpis">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <template x-for="(k, i) in value.kpis" :key="i">
+                    <div class="is-kpi">
+                        <div class="is-kpi-label" x-text="k.label"></div>
+                        <div class="is-kpi-value" x-text="k.value"></div>
+                        <div class="is-kpi-sub" x-text="k.sub || ''"></div>
+                    </div>
+                </template>
+            </div>
+        </template>
+        <template x-if="value && !value.kpis">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="is-kpi">
+                    <div class="is-kpi-label">Νέες ευκαιρίες</div>
+                    <div class="is-kpi-value" x-text="value.new_matches ?? '—'"></div>
+                    <div class="is-kpi-sub" x-text="'αξίας ' + (tsEuroShort(value.opportunities_eur) || '—')"></div>
+                </div>
+                <div class="is-kpi">
+                    <div class="is-kpi-label">Νίκες</div>
+                    <div class="is-kpi-value" x-text="value.won ?? '—'"></div>
+                    <div class="is-kpi-sub" x-text="'συνολικά ' + (value.won_eur ? tsEuroShort(value.won_eur) : '0 €')"></div>
+                </div>
+                <div class="is-kpi">
+                    <div class="is-kpi-label">Έτοιμα drafts</div>
+                    <div class="is-kpi-value" x-text="value.drafts ?? '—'"></div>
+                    <div class="is-kpi-sub">δουλεύτηκαν για σένα</div>
+                </div>
+                <div class="is-kpi">
+                    <div class="is-kpi-label">Σήματα αγοράς</div>
+                    <div class="is-kpi-value" x-text="num(value.signals_total)"></div>
+                    <div class="is-kpi-sub">πρώιμη πληροφόρηση</div>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <!-- 🛰 ΠΑΡΑΚΟΛΟΥΘΗΣΗ — alerts (πάντα ορατά στο πρωινό!) -->
+    <template x-if="sec('sentinel').count">
+        <section class="is-card" style="border:1px solid #c7d2fe">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span style="font-size:1.2rem">🛰</span>
+                    <span class="text-xs font-bold text-indigo-900 uppercase tracking-wide">Παρακολούθηση — alerts</span>
+                    <span class="is-badge" x-text="sec('sentinel').count"></span>
+                </div>
+                <a href="/investsense#sentinel" class="text-xs text-indigo-600 hover:underline">Όλα →</a>
+            </div>
+            <div class="space-y-1.5 mt-2">
+                <template x-for="(a, i) in (sec('sentinel').items || [])" :key="i">
+                    <div class="flex items-center justify-between gap-2 rounded-lg border p-2 cursor-pointer hover:shadow-sm"
+                         :class="a.severity === 'high' ? 'border-rose-200 bg-rose-50' : 'border-slate-200 bg-white'"
+                         @click="tsOpenEntityDrawer('company', a.vat, a.company)">
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-slate-800" x-text="a.title"></div>
+                            <div class="text-[11px] text-slate-600 truncate"><b x-text="a.company"></b> — <span x-text="a.detail"></span></div>
+                        </div>
+                        <span class="text-[11px] text-indigo-600 shrink-0">Άνοιξε →</span>
+                    </div>
+                </template>
+            </div>
+        </section>
+    </template>
+
+    <!-- AI ΣΥΝΟΨΗ (1 κλήση/ημέρα — cached) -->
+    <template x-if="data && data.ai_brief">
+        <section class="is-card" style="border:1px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#ffffff)">
+            <div class="flex items-center gap-2">
+                <div style="font-size:1.2rem">🤖</div>
+                <div class="text-xs font-bold text-indigo-900 uppercase tracking-wide">ΚΑΛΧΑΣ — ΣΥΝΟΨΗ ΗΜΕΡΑΣ</div>
+            </div>
+            <p class="text-sm text-slate-700 mt-2 leading-relaxed" style="white-space:pre-line" x-text="data.ai_brief"></p>
+            <p class="text-[11px] text-slate-400 mt-1">AI draft από τα σημερινά δεδομένα — απαιτείται κρίση αναλυτή.</p>
+        </section>
+    </template>
+
+    <!-- FINANCIALS (listed companies) -->
+    <section x-show="data && sec('financials').year" class="is-card">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="ui-module-chip">FINANCIALS &middot; <span x-text="sec('financials').company_name || ''"></span></div>
+            <a href="/investsense" class="ui-link">Company 360 &rarr;</a>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap mt-2">
+            <span class="is-badge" x-text="'FY ' + sec('financials').year"></span>
+            <span class="text-[11px] text-slate-500" x-text="sec('financials').provider || sec('financials').source || ''"></span>
+            <span class="text-[11px] text-slate-400" x-text="sec('financials').as_of ? ('as of ' + String(sec('financials').as_of).slice(0,10)) : ''"></span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3 text-xs">
+            <div class="rounded-lg bg-slate-50 px-3 py-2">
+                <div class="text-slate-500">Revenue</div>
+                <div class="font-bold text-slate-900" x-text="tsEuroShort(sec('financials').revenue_eur) || '-'"></div>
+            </div>
+            <div class="rounded-lg bg-slate-50 px-3 py-2">
+                <div class="text-slate-500">EBITDA</div>
+                <div class="font-bold text-slate-900" x-text="tsEuroShort(sec('financials').ebitda_eur) || '-'"></div>
+            </div>
+            <div class="rounded-lg bg-slate-50 px-3 py-2">
+                <div class="text-slate-500">Net Debt / EBITDA</div>
+                <div class="font-bold text-slate-900" x-text="sec('financials').ratios?.net_debt_ebitda ?? '-'"></div>
+            </div>
+            <div class="rounded-lg bg-slate-50 px-3 py-2">
+                <div class="text-slate-500">Current ratio</div>
+                <div class="font-bold text-slate-900" x-text="sec('financials').ratios?.current_ratio ?? '-'"></div>
+            </div>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-400">
+            <a x-show="sec('financials').source_url" :href="sec('financials').source_url" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">source filing</a>
+            <span class="ml-2">Vendor extraction; verify the source filing before decisions.</span>
+        </div>
+    </section>
+
+    <!-- MODULES -->
+    <div x-show="data" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- TenderSense -->
+        <section class="is-card space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="ui-module-chip">🎯 TENDERSENSE — ΔΙΑΓΩΝΙΣΜΟΙ</div>
+                <a href="/matches" class="ui-link">Όλα τα matches →</a>
+            </div>
+            <template x-if="sec('tendersense').urgent && sec('tendersense').urgent.length">
+                <div class="space-y-2">
+                    <template x-for="(u, i) in sec('tendersense').urgent" :key="i">
+                        <div class="rounded-lg border border-amber-200 bg-amber-50 p-3">
+                            <div class="text-xs font-semibold text-amber-800" x-text="u.hours < 72 ? '⏰ Λήγει σε ' + u.hours + ' ώρες' : '📅 Λήγει σε ' + Math.round(u.hours/24) + ' ημέρες'"></div>
+                            <div class="text-sm font-medium text-slate-800 mt-0.5" x-text="u.title"></div>
+                            <div class="text-xs text-slate-500" x-text="u.authority + ' · ' + u.value_text + ' · match ' + u.match_pct + '%'"></div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <template x-if="sec('tendersense').fresh && sec('tendersense').fresh.length">
+                <div>
+                    <div class="text-xs font-semibold text-slate-500 mb-1" x-text="'+' + sec('tendersense').fresh_count + ' νέα matches τις τελευταίες 48 ώρες'"></div>
+                    <template x-for="(m, i) in sec('tendersense').fresh" :key="i">
+                        <div class="text-sm text-slate-700 py-1 border-b border-slate-100">
+                            <span x-text="m.title"></span>
+                            <span class="text-xs text-slate-400" x-text="' · ' + m.value_text + ' · ' + m.match_pct + '%'"></span>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <p x-show="!(sec('tendersense').urgent||[]).length && !(sec('tendersense').fresh||[]).length" class="text-xs text-slate-400">Καμία κρίσιμη εξέλιξη σήμερα — τα matches ενημερώνονται αυτόματα.</p>
+        </section>
+
+        <!-- FundSense -->
+        <section class="is-card space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="ui-module-chip">💶 FUNDSENSE — ΧΡΗΜΑΤΟΔΟΤΗΣΕΙΣ</div>
+                <a href="/fundsense" class="ui-link">Άνοιξε →</a>
+            </div>
+            <template x-if="(sec('fundsense').recent||[]).length">
+                <div class="space-y-2">
+                    <template x-for="(f, i) in sec('fundsense').recent" :key="i">
+                        <div class="py-1 border-b border-slate-100">
+                            <div class="text-sm font-medium text-slate-800" x-text="f.title"></div>
+                            <div class="text-xs text-slate-500">
+                                <span x-text="f.organization"></span>
+                                <span x-text="f.amount_text !== '—' ? ' · ' + f.amount_text : ''"></span>
+                                <span x-text="f.call_type ? ' · ' + f.call_type : ''"></span>
+                            </div>
+                            <a x-show="f.url" :href="f.url" target="_blank" rel="noopener" class="text-xs text-indigo-600 hover:underline">Πηγή ↗</a>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <p x-show="!(sec('fundsense').recent||[]).length" class="text-xs text-slate-400">Καμία νέα πρόσκληση.</p>
+        </section>
+
+        <!-- InvestSense -->
+        <section class="is-card space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="ui-module-chip">🏦 INVESTSENSE — ΕΠΕΝΔΥΤΙΚΑ ΣΗΜΑΤΑ</div>
+                <a href="/investsense" class="ui-link">Advisor Portal →</a>
+            </div>
+            <template x-if="(sec('investsense').signals||[]).length">
+                <div class="space-y-2">
+                    <template x-for="(s, i) in sec('investsense').signals" :key="i">
+                        <div class="py-1 border-b border-slate-100">
+                            <div class="text-sm font-medium text-slate-800" x-text="s.title"></div>
+                            <div class="mt-0.5">
+                                <span class="ui-badge" :class="tsStageClass(s.stage)" x-text="tsStageLabel(s.stage)"></span>
+                                <span class="text-xs text-slate-400" x-text="' · ' + s.source"></span>
+                                <span x-show="s.budget_text !== '—'" class="text-xs text-slate-400" x-text="' · ' + s.budget_text"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <div class="text-xs text-slate-500" x-text="num(sec('investsense').total) + ' ενεργά σήματα στην πλατφόρμα'"></div>
+        </section>
+
+        <!-- RiskOS (V2 §121-122) -->
+        <section class="is-card space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="ui-module-chip">🛡️ RISKOS — RISK &amp; PLACEMENT</div>
+                <a href="/investsense" class="ui-link">Surety tab →</a>
+            </div>
+            <template x-if="(sec('riskos').surety||[]).length">
+                <div>
+                    <div class="text-xs font-semibold text-slate-500 mb-1">Κορυφαίες surety ευκαιρίες</div>
+                    <template x-for="(s, i) in sec('riskos').surety" :key="i">
+                        <div class="py-1 border-b border-slate-100">
+                            <div class="text-sm text-slate-800" x-text="s.contractor"></div>
+                            <div class="text-xs text-amber-700">
+                                <span x-text="'εγγύηση ~' + s.guarantee_text"></span>
+                                <span x-text="' · ' + s.contracts_count + ' συμβάσεις'"></span>
+                                <span class="text-[10px] text-slate-400"
+                                      x-text="s.last_seen ? ' · ' + String(s.last_seen).slice(0, 10) : ''"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <template x-if="(sec('riskos').ma_recent||[]).length">
+                <div>
+                    <div class="text-xs font-semibold text-slate-500 mb-1">Πρόσφατες M&amp;A συναλλαγές</div>
+                    <template x-for="(m, i) in sec('riskos').ma_recent" :key="i">
+                        <div class="py-1 border-b border-slate-100">
+                            <div class="text-sm text-slate-800" x-text="m.title"></div>
+                            <div class="text-[11px] text-slate-400">
+                                <span x-show="m.target" x-text="'στόχος: ' + m.target"></span>
+                                <span x-show="m.buyer" x-text="(m.target ? ' · ' : '') + 'αγοραστής: ' + m.buyer"></span>
+                                <span class="text-[10px] text-slate-400"
+                                      x-text="m.observed_at ? ' · ' + String(m.observed_at).slice(0, 10) : ''"></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <p x-show="!(sec('riskos').surety||[]).length && !(sec('riskos').ma_recent||[]).length" class="text-xs text-slate-400">Καμία ευκαιρία/συναλλαγή σήμερα.</p>
+        </section>
+
+        <!-- 🌍 WATCHTOWER (Perception — εξωτερικά γεγονότα με έκθεση) -->
+        <section class="is-card space-y-3" x-show="sec('watchtower').with_exposure">
+            <div class="flex items-center justify-between">
+                <div class="ui-module-chip">🌍 ΚΟΣΜΟΣ — ΕΞΩΤΕΡΙΚΑ ΓΕΓΟΝΟΤΑ</div>
+                <span class="text-[11px] text-slate-400" x-text="sec('watchtower').count + ' γεγονότα / 7ημ · USGS/NASA/GDACS/GDELT'"></span>
+            </div>
+            <template x-for="(e, i) in (sec('watchtower').events||[])" :key="i">
+                <div class="text-sm text-slate-700 py-1 border-b border-slate-100">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="ui-badge" :class="e.severity==='critical' ? 'ui-stage-rose' : (e.severity==='high' ? 'ui-stage-amber' : 'ui-stage-slate')" x-text="e.severity"></span>
+                        <span class="font-medium" x-text="e.title"></span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">
+                        <span class="font-semibold text-amber-700" x-text="e.signals_total + ' σήματα/έργα κοντά'"></span>
+                        <span class="text-[10px] text-slate-400"
+                              x-text="e.date ? ' · ' + String(e.date).slice(0, 10) : ''"></span>
+                        <template x-for="(n, j) in (e.near||[])" :key="j">
+                            <span x-text="' · ' + n.location + ' (' + n.distance_km + 'km · ' + n.signals + 'σ)'"></span>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </section>
+
+        <!-- 📈 SPIKES — Σήματα που εκρήγνυνται (deterministic μηχανή Αίολου!) -->
+        <section class="is-card space-y-3" x-show="spikesData && (spikesData.spikes||[]).length">
+            <div class="flex items-center justify-between">
+                <div class="ui-module-chip">📈 ΤΑ ΣΗΜΑΤΑ ΠΟΥ ΕΚΡΗΓΝΥΝΤΑΙ</div>
+                <span class="text-[11px] text-slate-400" x-text="spikesData ? ('7ημ vs 90ημ baseline · ' + (spikesData.spikes||[]).length + ' εκρήξεις') : ''"></span>
+            </div>
+            <template x-for="(th, i) in ((spikesData||{}).themes||[]).slice(0,6)" :key="'th' + i">
+                <div class="py-1 border-b border-slate-100">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="ui-badge" :class="th.heat === 'high' ? 'ui-stage-rose' : 'ui-stage-amber'" x-text="th.heat === 'high' ? '🔥' : '•'"></span>
+                        <span class="text-sm font-semibold text-slate-800" x-text="th.title"></span>
+                        <span class="text-[10px] text-indigo-600 font-medium" x-text="th.category"></span>
+                    </div>
+                    <div class="text-[11px] text-slate-500" x-show="th.why" x-text="th.why"></div>
+                </div>
+            </template>
+            <template x-for="(s, i) in ((spikesData||{}).themes||[]).length ? [] : ((spikesData||{}).spikes||[]).slice(0,5)" :key="i">
+                <div class="py-1 border-b border-slate-100">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="ui-badge ui-stage-amber" x-text="'×' + s.surge"></span>
+                        <span class="text-sm font-semibold text-slate-800" x-text="s.term"></span>
+                        <span class="text-[11px] text-slate-400" x-text="s.count_7d + ' εμφανίσεις · ' + s.sources + ' πηγές'"></span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 truncate" x-show="(s.sample_titles||[]).length" x-text="(s.sample_titles||[])[0]"></div>
+                </div>
+            </template>
+            <p class="text-[10px] text-slate-400" x-text="(spikesData||{}).note || ''"></p>
+        </section>
+
+        <!-- Advisor (μόνο για advisor orgs) -->
+        <template x-if="sec('advisor') && sec('advisor').org">
+            <section class="is-card space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="ui-module-chip">🏛️ ADVISOR — <span x-text="sec('advisor').org || ''"></span></div>
+                    <a href="/investsense" class="ui-link">Portal →</a>
+                </div>
+                <div class="text-sm text-slate-700">
+                    <span class="font-semibold" x-text="sec('advisor').mandates_count"></span> mandates στον οργανισμό σου
+                </div>
+                <template x-for="(m, i) in (sec('advisor').mandates||[])" :key="i">
+                    <div class="text-sm text-slate-600 py-1 border-b border-slate-100">
+                        <span x-text="m.title"></span>
+                        <span class="text-xs text-slate-400" x-text="' · ' + m.status"></span>
+                    </div>
+                </template>
+            </section>
+        </template>
+    </div>
+
+    <p class="text-[11px] text-slate-400">
+        TenderSense OS — Briefing Room (deterministic εκτός του Κάλχα) · Ενημερώνεται αυτόματα από τους crawlers.
+    </p>
+</div>
+
+<script>
+function morningPage() {
+    return {
+        token: null, data: null, error: '', busy: true,
+        brief: null, briefError: '',
+        meaningAll: [], meaningIdx: 0, meaningTotal: 0, meaningDisclaimer: '',
+        flowOpen: false, flowScale: 1, flowX: 0, flowY: 0,
+        flowDragging: false, flowLastX: 0, flowLastY: 0, flowTitle: '',
+        meaningAllOriginal: [], meaningTotalOriginal: 0,
+        meaningCustom: '', meaningNote: '',
+        searchQ: '', searchResults: [],
+        spikesData: null,
+        narration: '', narrBusy: false, askOpen: false, askQ: '', askA: '', askBusy: false,
+        async init() {
+            this.token = localStorage.getItem('ts_token');
+            if (!this.token) { window.location.href = '/login'; return; }
+            try {
+                const r = await fetch('/api/morning', { headers: { 'Authorization': 'Bearer ' + this.token } });
+                if (r.status === 401) { localStorage.removeItem('ts_token'); window.location.href = '/login'; return; }
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                this.data = await r.json();
+            } catch (e) { this.error = 'Το Briefing Room δεν φόρτωσε — δοκίμασε ξανά.'; }
+            finally { this.busy = false; }
+            this.loadMeaning();
+            this.loadSpikes();
+            this.loadBrief();
+        },
+        async loadBrief() {
+            try {
+                const r = await fetch('/api/intel/brief', {
+                    headers: { 'Authorization': 'Bearer ' + this.token }
+                });
+                if (!r.ok) return;
+                this.brief = await r.json();
+            } catch (e) { this.brief = null; }
+        },
+        get briefIntro() {
+            const b = this.brief || {};
+            const m = b.monitoring || {};
+            if (m.entities) {
+                return 'Παρακολούθηση ' + m.entities
+                    + (m.entities === 1 ? ' οντότητας · ' : ' οντοτήτων · ')
+                    + ((m.sources || []).join(' · '));
+            }
+            return 'Intel Brief — ενεργό για τον οργανισμό σου.';
+        },
+        async briefFeedback(itemId, useful, actioned) {
+            try {
+                await fetch('/api/intel/brief/feedback', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + this.token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ item_id: itemId, useful: useful, actioned: actioned })
+                });
+            } catch (e) { /* ignore */ }
+        },
+        async briefOutcome(itemId, outcome, control) {
+            if (!itemId || !outcome) return;
+            control.disabled = true;
+            try {
+                await fetch('/api/intel/brief/outcome', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + this.token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ item_id: itemId, outcome: outcome })
+                });
+                control.style.borderColor = '#86efac';
+                control.style.background = '#ecfdf5';
+            } catch (e) {
+                control.disabled = false;
+                control.value = '';
+            }
+        },
+        async loadSpikes() {
+            try {
+                const r = await fetch('/api/investsense/spikes', { headers: { 'Authorization': 'Bearer ' + this.token } });
+                if (!r.ok) return;
+                this.spikesData = await r.json();
+            } catch (e) { /* ακίνδυνο */ }
+        },
+        get greeting() { return (this.data && this.data.greeting) || 'Καλημέρα'; },
+        get name() { return (this.data && this.data.name) || ''; },
+        get summary() { return (this.data && this.data.summary) || ''; },
+        get value() { return (this.data && this.data.value) || {}; },
+        sec(name) { return (((this.data || {}).sections) || {})[name] || {}; },
+        num(v) { return (v === undefined || v === null) ? '—' : Number(v).toLocaleString('el-GR'); },
+        get currentMeaning() { return this.meaningAll[this.meaningIdx] || {}; },
+        get meaningList() { return this.meaningCustom ? this.meaningAllOriginal : this.meaningAll; },
+        async loadMeaning() {
+            try {
+                const r = await fetch('/api/morning/meaning', { headers: { 'Authorization': 'Bearer ' + this.token } });
+                if (!r.ok) return;
+                const m = await r.json();
+                if (m && m.meaning) {
+                    this.meaningAll = [m.meaning, ...(m.runners_up || [])];
+                    this.meaningAllOriginal = this.meaningAll.slice();
+                    this.meaningTotal = m.total_chains || this.meaningAll.length;
+                    this.meaningTotalOriginal = this.meaningTotal;
+                    this.meaningDisclaimer = m.disclaimer || '';
+                }
+            } catch (e) { /* ακίνδυνο */ }
+        },
+        selectMeaning(i) {
+            if (this.meaningCustom) {
+                this.meaningAll = this.meaningAllOriginal.slice();
+                this.meaningTotal = this.meaningTotalOriginal;
+                this.meaningCustom = '';
+            }
+            this.meaningIdx = i; this.narration = ''; this.askA = ''; this.meaningNote = '';
+        },
+        async openFlow() {
+            const spec = this.currentMeaning;
+            if (!spec || !spec.flow) return;
+            this.flowTitle = spec.title || '';
+            this.flowScale = 1; this.flowX = 0; this.flowY = 0;
+            this.flowOpen = true;
+            const self = this;
+            setTimeout(async function () {
+                const el = document.getElementById('flow-modal-canvas');
+                if (!el || typeof mermaid === 'undefined') return;
+                try {
+                    const id = 'flowbig-' + Math.random().toString(36).slice(2, 9);
+                    // ΚΑΘΕΤΗ διάταξη στο modal — γεμίζει το ψηλό παράθυρο
+                    // (η LR αλυσίδα βγαίνει λεπτή οριζόντια λωρίδα!)
+                    const bigFlow = String(spec.flow || '')
+                        .replace(/flowchart\s+LR/, 'flowchart TB');
+                    const { svg } = await mermaid.render(id, bigFlow);
+                    el.innerHTML = svg;
+                    const svgEl = el.querySelector('svg');
+                    if (svgEl) {
+                        svgEl.style.maxWidth = 'none';
+                        svgEl.style.height = 'auto';
+                        svgEl.style.width = 'auto';
+                        // AUTO-FIT: ΟΛΟΚΛΗΡΗ η αλυσίδα ορατή στο άνοιγμα!
+                        const box = svgEl.getBoundingClientRect();
+                        const cw = el.clientWidth || 1200;
+                        const ch = el.clientHeight || 700;
+                        if (box.width > 10 && box.height > 10) {
+                            const fit = Math.min(cw / box.width,
+                                                 ch / box.height) * 0.94;
+                            self.flowScale = Math.max(
+                                0.15, Math.min(4, fit));
+                        }
+                    }
+                } catch (e) {
+                    el.innerHTML = '<pre class="text-xs text-rose-600">Σφάλμα διαγράμματος</pre>';
+                }
+            }, 60);
+        },
+        closeFlow() { this.flowOpen = false; this.flowDragging = false; },
+        flowWheel(e) {
+            const k = e.deltaY < 0 ? 1.12 : 0.89;
+            this.flowScale = Math.min(8, Math.max(0.4, this.flowScale * k));
+        },
+        flowDragStart(e) {
+            if (e.button !== 0) return;
+            this.flowDragging = true;
+            this.flowLastX = e.clientX; this.flowLastY = e.clientY;
+        },
+        flowDragMove(e) {
+            if (!this.flowDragging) return;
+            this.flowX += e.clientX - this.flowLastX;
+            this.flowY += e.clientY - this.flowLastY;
+            this.flowLastX = e.clientX; this.flowLastY = e.clientY;
+        },
+        flowDragEnd() { this.flowDragging = false; },
+        restoreMeaning() {
+            this.meaningAll = this.meaningAllOriginal.slice();
+            this.meaningTotal = this.meaningTotalOriginal;
+            this.meaningCustom = ''; this.meaningIdx = 0;
+            this.narration = ''; this.askA = ''; this.meaningNote = '';
+        },
+        async loadMeaningFor(vat) {
+            this.meaningNote = '';
+            try {
+                const r = await fetch('/api/morning/meaning/for?q=' + encodeURIComponent(vat),
+                                      { headers: { 'Authorization': 'Bearer ' + this.token } });
+                const d = await r.json();
+                if (d && d.meaning) {
+                    this.meaningAll = [d.meaning];
+                    this.meaningCustom = d.name || d.afm || 'εταιρεία';
+                    this.meaningTotal = d.total_chains || 1;
+                    this.meaningIdx = 0; this.narration = ''; this.askA = '';
+                    const el = document.getElementById('panoptis');
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    this.meaningNote = (d && d.reason) || 'Δεν βρέθηκε αλυσίδα για την εταιρεία.';
+                }
+            } catch (e) {
+                this.meaningNote = 'Σφάλμα φόρτωσης αλυσίδας.';
+            }
+        },
+        async searchRun() {
+            const q = (this.searchQ || '').trim();
+            if (q.length < 2) { this.searchResults = []; return; }
+            try {
+                const r = await fetch('/api/target-radar/search?q=' + encodeURIComponent(q),
+                                      { headers: { 'Authorization': 'Bearer ' + this.token } });
+                if (!r.ok) { this.searchResults = []; return; }
+                const d = await r.json();
+                this.searchResults = d.items || [];
+            } catch (e) { this.searchResults = []; }
+        },
+        searchOpen(s) {
+            this.searchResults = [];
+            this.searchQ = '';
+            if (typeof tsOpenEntityDrawer === 'function') {
+                tsOpenEntityDrawer('company', s.vat, s.name);
+            }
+            this.loadMeaningFor(s.vat);
+        },
+        async openMeaningCompany() {
+            const t = String((this.currentMeaning || {}).title || '').trim();
+            if (!t) return;
+            try {
+                const r = await fetch('/api/target-radar/search?q=' + encodeURIComponent(t.slice(0, 70)),
+                                      { headers: { 'Authorization': 'Bearer ' + this.token } });
+                const d = await r.json();
+                const it = (d.items || [])[0];
+                if (it && typeof tsOpenEntityDrawer === 'function') {
+                    tsOpenEntityDrawer('company', it.vat, it.name);
+                } else {
+                    alert('Δεν βρέθηκε εταιρεία στον γράφο για αυτό το νόημα.');
+                }
+            } catch (e) { /* ακίνδυνο */ }
+        },
+        async renderFlow(el) {
+            const spec = this.currentMeaning;
+            if (!el || !spec || !spec.flow || typeof mermaid === 'undefined') return;
+            try {
+                if (!window._tsMermaidReady) {
+                    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose' });
+                    window._tsMermaidReady = true;
+                }
+                const id = 'mmd-' + Math.random().toString(36).slice(2, 9);
+                const { svg } = await mermaid.render(id, spec.flow);
+                el.innerHTML = svg;
+            } catch (e) {
+                el.innerHTML = '<pre class="text-xs text-rose-600">Σφάλμα διαγράμματος</pre>';
+            }
+        },
+        _chainContext(spec) {
+            const lines = ['👁️ ΑΛΥΣΙΔΑ: ' + spec.title + ' (score ' + spec.score + ')'];
+            (spec.links || []).forEach(lk => lines.push('- ' + lk.type + ': ' + lk.label
+                + (lk.value_eur ? ' · €' + Math.round(lk.value_eur).toLocaleString('el-GR') : '')));
+            (spec.gaps || []).forEach(g => lines.push('- ΕΚΚΡΕΜΕΙ: ' + g.note));
+            (spec.candidates || []).forEach(c => lines.push('- ΥΠΟΨΗΦΙΟΣ (βάσει ιστορικού, όχι βεβαιότητα): ' + c.name + ' — ' + c.n + ' αναθέσεις'));
+            (((spec.relevance || {}).reasons) || []).forEach(r => lines.push('- ΓΙΑ ΣΕΝΑ: ' + r));
+            return lines.join('\n');
+        },
+        async _inlineChat(message, field) {
+            this[field] = '';
+            const res = await fetch('/api/chat/stream', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token },
+                body: JSON.stringify({
+                    message: message, history: [], session_id: null,
+                    surface: (window.__tsSurface
+                        || (window.tsSurfaceFromPath
+                            ? window.tsSurfaceFromPath(location.pathname)
+                            : 'tendersense')),
+                    path: location.pathname,
+                }),
+            });
+            if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder('utf-8');
+            let buffer = '';
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                let idx;
+                while ((idx = buffer.indexOf('\n\n')) !== -1) {
+                    const raw = buffer.slice(0, idx);
+                    buffer = buffer.slice(idx + 2);
+                    const line = raw.split('\n').find(l => l.startsWith('data:'));
+                    if (!line) continue;
+                    let ev;
+                    try { ev = JSON.parse(line.slice(5).trim()); } catch (e) { continue; }
+                    if (ev.type === 'delta') { this[field] += ev.content || ''; }
+                    else if (ev.type === 'error') { this[field] += '\n⚠️ ' + ev.message; }
+                }
+            }
+        },
+        async narrateCurrent() {
+            const spec = this.currentMeaning;
+            if (!spec || !spec.id || this.narrBusy) return;
+            this.narrBusy = true;
+            try {
+                await this._inlineChat(this._chainContext(spec)
+                    + '\n\nΟΛΑ τα στοιχεία της αλυσίδας είναι παραπάνω — ΑΠΑΝΤΗΣΕ ΑΠΕΥΘΕΙΑΣ ΧΩΡΙΣ ΕΡΓΑΛΕΙΑ. '
+                    + 'Περιέγραψέ μου σε 3-4 στεγνές προτάσεις: τι δείχνει η αλυσίδα, γιατί αξίζει προσοχή, τι εκκρεμεί και ΜΙΑ επόμενη ενέργεια.',
+                    'narration');
+            } catch (e) {
+                this.narration = '⚠️ ' + (e.message || 'σφάλμα');
+            } finally { this.narrBusy = false; }
+        },
+        async askChain() {
+            const spec = this.currentMeaning;
+            const q = (this.askQ || '').trim();
+            if (!spec || !q || this.askBusy) return;
+            this.askBusy = true;
+            this.askQ = '';
+            try {
+                await this._inlineChat(this._chainContext(spec) + '\n\nΕρώτηση: ' + q, 'askA');
+            } catch (e) {
+                this.askA = '⚠️ ' + (e.message || 'σφάλμα');
+            } finally { this.askBusy = false; }
+        }
+    };
+}
+</script>
+
+<div id="kalchas-brief" class="hidden fixed inset-0 z-50 bg-slate-900/50 p-4">
+    <div class="max-w-xl mx-auto mt-16 bg-white rounded-2xl border border-indigo-200 shadow-2xl p-5">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <div class="text-lg font-bold text-slate-900">🕵️ Κάλχας — Σημερινό Briefing</div>
+                <div class="text-xs text-slate-500 mt-1">Graph-backed. Ό,τι βλέπεις εδώ έχει πηγή.</div>
+            </div>
+            <button id="kalchas-brief-close" type="button" class="text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
+        </div>
+        <div id="kalchas-brief-body" class="mt-4 space-y-2"></div>
+        <div class="flex items-center justify-between gap-2 mt-4">
+            <a href="/cases" class="text-sm font-semibold text-indigo-700 hover:underline">Άνοιγμα Cases →</a>
+            <a href="/chat" class="text-sm bg-slate-900 hover:bg-slate-700 text-white font-semibold px-3 py-2 rounded-lg">Ρώτα τον Κάλχα</a>
+        </div>
+    </div>
+</div>
+<script src="/static/js/kalchas_brief.js?v=20261026-brief1"></script>
+</body>
+</html>

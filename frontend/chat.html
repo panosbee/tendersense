@@ -1,0 +1,249 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Κάλχας</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/vendor/chart.umd.min.js?v=1"></script>
+    <script src="/static/vendor/mermaid.min.js?v=1"></script>
+    <script src="/static/js/chat.js?v=20261022-context4"></script>
+    <style>
+        .msg-bubble pre { white-space: pre-wrap; word-break: break-word; }
+        .tool-card { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/overview" class="text-slate-600 hover:text-slate-900">Overview</a>
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+                <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+                <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/chat" class="text-indigo-600 font-medium">🔮 Κάλχας<span id="kalchas-dot" style="display:none" title="Ο Κάλχας βρήκε κάτι για σένα!">🔴</span></a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+                <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()"
+               class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="chatPage()" x-init="init()" class="max-w-4xl mx-auto p-6">
+    <div class="mb-3 flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-slate-900">🔮 Κάλχας</h1>
+        <div class="flex items-center gap-3 text-xs text-slate-500">
+            <button @click="reset()" class="text-rose-600 hover:underline">Καθαρισμός</button>
+        </div>
+    </div>
+
+    <div class="mb-3 flex items-center gap-2 flex-wrap text-xs" x-show="context" x-cloak>
+        <span class="text-slate-500">Μιλάω για:</span>
+        <span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold"
+              x-text="context && context.label"></span>
+        <span class="text-[10px] text-slate-400"
+              x-text="context ? '(' + context.surface + ' · ' + context.mode + ')' : ''"></span>
+        <span x-show="context && context.entity && (context.entity.name || context.entity.id)"
+              class="text-[10px] text-amber-700"
+              x-text="context && context.entity ? 'entity: ' + (context.entity.name || context.entity.id) : ''"></span>
+    </div>
+
+    <div class="bg-amber-50 border-l-4 border-amber-500 px-4 py-2 rounded text-sm text-amber-900 mb-3">
+        Ο agent χρησιμοποιεί AI εργαλεία πάνω στα δικά σου δεδομένα. Drafts απαιτούν πάντα ανθρώπινο έλεγχο.
+    </div>
+
+    <div class="bg-white rounded-lg shadow-sm border border-slate-200 flex flex-col" style="min-height: 60vh;">
+        <div class="flex-1 overflow-y-auto p-4 space-y-4" x-ref="scroll">
+            <template x-if="messages.length === 0">
+                <div class="text-slate-400 text-sm text-center py-12">
+                    <div class="text-3xl mb-2">🔮</div>
+                    Ο Κάλχας ξέρει τα πάντα για τον λογαριασμό σου.<br>Δοκίμασε:<br>
+                    <em>«Δείξε μου τα top matches μου»</em><br>
+                    <em>«Ψάξε διαγωνισμούς για γάζες αποστειρωμένες»</em><br>
+                    <em>«Βρες το νοσοκομείο Αττικόν»</em>
+                </div>
+            </template>
+
+            <template x-for="(m, i) in messages" :key="i">
+                <div :class="m.role === 'user' ? 'flex justify-end' : 'flex'">
+                    <div class="msg-bubble max-w-[85%] rounded-lg px-4 py-2 text-sm"
+                         :class="m.role === 'user'
+                                   ? 'bg-indigo-600 text-white'
+                                   : (m.role === 'tool' ? 'bg-slate-100 text-slate-700 tool-card text-xs' : 'bg-slate-50 text-slate-900 border border-slate-200')">
+                        <template x-if="m.role === 'tool'">
+                            <div>
+                                <button type="button" @click="toggleTool(i)"
+                                        class="w-full flex items-center gap-2 font-semibold text-violet-700 text-left">
+                                    <span x-text="expandedTools[i] ? '▾' : '▸'"></span>
+                                    <span>🔧</span>
+                                    <span x-text="m.name"></span>
+                                    <span class="text-emerald-600">✓</span>
+                                    <span class="text-slate-400 font-normal truncate"
+                                          x-text="toolSummary(m)"></span>
+                                </button>
+                                <div x-show="expandedTools[i]" class="mt-1 opacity-70 whitespace-pre-wrap"
+                                     x-text="m.resultText"></div>
+                            </div>
+                        </template>
+                        <div x-show="m.role !== 'tool'" x-html="m.html || escapeHtml(m.content)"></div>
+                        <template x-if="m.chart">
+                            <div style="height:280px" class="mt-2 bg-white rounded-lg border border-slate-200 p-2"
+                                 x-init="$nextTick(() => drawChart($el.querySelector('canvas'), m.chart))"><canvas></canvas></div>
+                        </template>
+                        <template x-if="m.card">
+                                <div class="mt-2 bg-white rounded-lg border-2 border-indigo-100 shadow-sm p-4 max-w-lg">
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <div class="font-bold text-slate-900" x-text="m.card.title"></div>
+                                        <span x-show="m.card.badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                                              :class="m.card.badge && m.card.badge.tone === 'red' ? 'bg-rose-100 text-rose-700' : (m.card.badge && m.card.badge.tone === 'amber' ? 'bg-amber-100 text-amber-700' : (m.card.badge && m.card.badge.tone === 'green' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'))"
+                                              x-text="m.card.badge ? m.card.badge.label : ''"></span>
+                                    </div>
+                                    <div class="text-xs text-slate-500" x-show="m.card.subtitle" x-text="m.card.subtitle"></div>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3" x-show="(m.card.metrics||[]).length">
+                                        <template x-for="(kpi, ki) in m.card.metrics" :key="ki">
+                                            <div class="bg-slate-50 rounded-lg p-2 border border-slate-100">
+                                                <div class="text-[10px] text-slate-500 uppercase" x-text="kpi.label"></div>
+                                                <div class="text-sm font-bold text-slate-800" x-text="kpi.value"></div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <ul class="mt-3 space-y-1 text-sm text-slate-700" x-show="(m.card.bullets||[]).length">
+                                        <template x-for="(b, bi) in m.card.bullets" :key="bi">
+                                            <li class="flex gap-1"><span class="text-indigo-400">·</span><span x-text="b"></span></li>
+                                        </template>
+                                    </ul>
+                                    <div class="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-100" x-show="m.card.footer" x-text="m.card.footer"></div>
+                                </div>
+                            </template>
+                            <template x-if="m.flow">
+                            <div class="mt-2 bg-white rounded-lg border border-slate-200 p-2 overflow-x-auto"
+                                 x-init="$nextTick(() => drawFlow($el, m.flow.code))"></div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <template x-if="busy">
+                <div class="flex">
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-sm text-slate-500">
+                        <span class="inline-block animate-pulse">●●●</span>
+                    </div>
+                </div>
+            </template>
+
+            <template x-if="error">
+                <div class="bg-rose-50 border-l-4 border-rose-500 text-rose-800 px-4 py-2 rounded text-sm" x-text="error"></div>
+            </template>
+        </div>
+
+        
+                <!-- ❓ ΤΙ ΜΠΟΡΩ — οδηγός δυνατοτήτων Κάλχα -->
+                <div x-show="helpOpen" x-cloak @click.self="helpOpen = false"
+                     class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+                    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-slate-900">🔮 Τι μπορεί ο Κάλχας</h3>
+                            <button @click="helpOpen = false" class="text-slate-400 hover:text-slate-800 text-xl leading-none">×</button>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4 text-sm">
+                            <div class="bg-slate-50 rounded-xl p-3">
+                                <div class="font-bold text-slate-800 mb-1">📚 Τι ξέρει</div>
+                                <ul class="space-y-0.5 text-slate-600 text-[13px]">
+                                    <li>· 212.000+ διαγωνισμοί (ΚΗΜΔΗΣ/ΕΣΗΔΗΣ/TED)</li>
+                                    <li>· 15.800+ αναθέσεις (ΔΙΑΥΓΕΙΑ)</li>
+                                    <li>· 6.400+ σήματα (ΕΣΠΑ, Ελλάδα 2.0…)</li>
+                                    <li>· 2.500+ εταιρείες (ΓΕΜΗ, κυρώσεις FISMA)</li>
+                                    <li>· GLEIF όμιλοι · FDI screening</li>
+                                    <li>· Telegram κανάλια · cyber threats (OTX)</li>
+                                    <li>· <b>Τον κατάλογο και τους πελάτες σου</b></li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3">
+                                <div class="font-bold text-slate-800 mb-1">⚡ Τι κάνει</div>
+                                <ul class="space-y-0.5 text-slate-600 text-[13px]">
+                                    <li>· Matches & ευκαιρίες για σένα</li>
+                                    <li>· Bid/No-Bid («να μπω;» — blockers!)</li>
+                                    <li>· Compliance, pricing, drafts</li>
+                                    <li>· Τι έρχεται (pre-tender, n έργα)</li>
+                                    <li>· Κίνδυνος: risk, σενάρια, factors</li>
+                                    <li>· Hidden concentration</li>
+                                    <li>· CASE & PORTFOLIO</li>
+                                </ul>
+                            </div>
+                            <div class="bg-indigo-50 rounded-xl p-3 md:col-span-2">
+                                <div class="font-bold text-indigo-900 mb-1">📊 Τι δημιουργεί</div>
+                                <div class="flex flex-wrap gap-2 text-[13px] text-indigo-800">
+                                    <span class="bg-white rounded-full px-3 py-1 border border-indigo-100">📊 Charts</span>
+                                    <span class="bg-white rounded-full px-3 py-1 border border-indigo-100">🔀 Flowcharts</span>
+                                    <span class="bg-white rounded-full px-3 py-1 border border-indigo-100">🃏 Cards</span>
+                                    <span class="bg-white rounded-full px-3 py-1 border border-indigo-100">📄 Exports Word</span>
+                                    <span class="bg-white rounded-full px-3 py-1 border border-indigo-100">🧠 Μνήμη</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-800 mb-2 text-sm">💡 Δοκίμασε (κλικ = συμπλήρωση!)</div>
+                            <div class="flex flex-wrap gap-2">
+                                <button @click="usePrompt('Τι πρέπει να κάνω σήμερα;')" class="text-xs bg-slate-100 hover:bg-indigo-100 rounded-full px-3 py-1.5">Τι πρέπει να κάνω σήμερα;</button>
+                                <button @click="usePrompt('Ανάλυσε τον διαγωνισμό X — να μπω ή όχι;')" class="text-xs bg-slate-100 hover:bg-indigo-100 rounded-full px-3 py-1.5">Να μπω ή όχι;</button>
+                                <button @click="usePrompt('Hidden concentration — ποιοι ανάδοχοι είναι μονόδρομοι;')" class="text-xs bg-slate-100 hover:bg-indigo-100 rounded-full px-3 py-1.5">Hidden concentration</button>
+                                <button @click="usePrompt('CASE buildings')" class="text-xs bg-slate-100 hover:bg-indigo-100 rounded-full px-3 py-1.5">CASE buildings</button>
+                                <button @click="usePrompt('Stress test ενέργεια +40% στην εταιρεία μου')" class="text-xs bg-slate-100 hover:bg-indigo-100 rounded-full px-3 py-1.5">Stress test</button>
+                                <button @click="usePrompt('Φτιάξε κάρτα για την εταιρεία μου')" class="text-xs bg-slate-100 hover:bg-indigo-100 rounded-full px-3 py-1.5">Φτιάξε κάρτα</button>
+                                <button @click="usePrompt('Θυμήσου ότι...')" class="text-xs bg-slate-100 hover:bg-indigo-100 rounded-full px-3 py-1.5">Θυμήσου…</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Ό,τι δεν υπάρχει στα δεδομένα, ο Κάλχας το λέει ρητά — ποτέ επινόηση.</p>
+                    </div>
+                </div>
+                <form @submit.prevent="send()" class="border-t border-slate-200 p-3 flex gap-2">
+            <input x-model="input" :disabled="busy" type="text" autocomplete="off"
+                   placeholder="Ρώτησέ με οτιδήποτε — π.χ. «τι ξέρουμε για τον Δήμο Αθηναίων;»"
+                   class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+            <button type="submit" :disabled="busy || !input.trim()"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
+                Στείλε
+            </button>
+        </form>
+    </div>
+</main>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+</body>
+</html>

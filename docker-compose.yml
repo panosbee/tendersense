@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: tendersense_mongo
+    restart: unless-stopped
+    ports:
+      # Bind only on localhost — η Mongo πρέπει να είναι ΠΟΤΕ εκτεθειμένη
+      # εξωτερικά χωρίς auth. Ο nginx/το backend μιλάνε από τον ίδιο host.
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    # Ασφάλεια: αν οριστούν MONGO_ROOT_USER/MONGO_ROOT_PASSWORD στο .env,
+    # η Mongo ξεκινάει ΜΕ auth. Στο MONGO_URI του app βάλε:
+    # mongodb://<user>:<password>@127.0.0.1:27017
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-}
+    command: >
+      bash -c "
+      if [ -n \"\$${MONGO_INITDB_ROOT_USERNAME}\" ] && [ -n \"\$${MONGO_INITDB_ROOT_PASSWORD}\" ]; then
+        exec mongod --auth --bind_ip 127.0.0.1
+      else
+        exec mongod --bind_ip 127.0.0.1
+      fi
+      "
+
+volumes:
+  mongo_data:

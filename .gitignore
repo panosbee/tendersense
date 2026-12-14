@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.pem
+*.key
+*.p12
+secrets/
+credentials/
+*.bak
+
+# Runtime data / generated artifacts
+storage/
+exports/
+logs/
+*.log
+*.out
+logs.txt
+catalog.txt
+data/cpv_tmp/
+*.zip
+*.pdf
+
+# Frontend / tooling
+node_modules/
+dist/
+build/
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

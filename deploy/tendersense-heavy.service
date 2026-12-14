@@ -1,0 +1,14 @@
+[Unit]
+Description=TenderSense heavy worker (rematch queue — ωράριο Δευ 06:00-Παρ 15:00)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/tendersense
+ExecStart=/var/www/tendersense/.venv/bin/python -m scripts.run_rematch_worker
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

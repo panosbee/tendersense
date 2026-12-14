@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unified Graph — η απόδειξη πίσω από κάθε απάντηση | TenderSense OS</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/enterprise.css" />
+    <meta name="description" content="Το Unified Graph του TenderSense OS συνδέει δημόσιες συμβάσεις, αναθέσεις, πληρωμές και εταιρείες με provenance. Δείτε τι απαντά, τι δεν απαντά και πώς ελέγχεται το ML." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://tendersense.gr/unified-graph" />
+    <meta property="og:title" content="Unified Graph — η απόδειξη πίσω από κάθε απάντηση" />
+    <meta property="og:description" content="Δημόσιες συμβάσεις, αναθέσεις, πληρωμές και εταιρείες σε έναν ελεγχόμενο γράφο με provenance — και σαφή όρια στο τι δεν προβλέπεται ακόμα." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://tendersense.gr/unified-graph" />
+    <meta property="og:image" content="https://tendersense.gr/static/og-image.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Unified Graph — η απόδειξη πίσω από κάθε απάντηση",
+  "description": "Το Unified Graph του TenderSense OS συνδέει δημόσιες συμβάσεις, αναθέσεις, πληρωμές και εταιρείες με provenance. Δείτε τι απαντά, τι δεν απαντά και πώς ελέγχεται το ML.",
+  "url": "https://tendersense.gr/unified-graph",
+  "inLanguage": "el",
+  "datePublished": "2026-10-30",
+  "dateModified": "2026-10-30",
+  "author": {"@type": "Organization", "name": "Infosphere Technologies", "url": "https://tendersense.gr/about"},
+  "publisher": {"@type": "Organization", "name": "Infosphere Technologies", "url": "https://tendersense.gr/about"},
+  "isPartOf": {"@type": "WebSite", "name": "TenderSense OS", "url": "https://tendersense.gr/"},
+  "about": ["Δημόσιες συμβάσεις", "Graph analytics", "Provenance", "Model governance"]
+}
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "el",
+  "mainEntity": [
+    {"@type": "Question", "name": "Τι είναι το Unified Graph;", "acceptedAnswer": {"@type": "Answer", "text": "Είναι το ενιαίο, org-scoped γράφημα του TenderSense που συνδέει δημόσιες συμβάσεις, αναθέσεις, πληρωμές, φορείς και εταιρείες. Κάθε σχέση κρατά την πηγή και το αναγνωριστικό της."}},
+    {"@type": "Question", "name": "Παράγει πιθανότητα νίκης (P(win));", "acceptedAnswer": {"@type": "Answer", "text": "Όχι σε παραγωγή. Το P(win) είναι research preview και δεν εκτίθεται ως εμπορική πρόβλεψη. Απαιτούνται πραγματικά outcomes, βαθμονόμηση ανά segment και πλήρης περίοδος αξιολόγησης."}},
+    {"@type": "Question", "name": "Πόσο μεγάλο είναι το γράφημα;", "acceptedAnswer": {"@type": "Answer", "text": "Το δημόσιο γράφημα περιλαμβάνει πάνω από 1,2 εκατομμύρια σχέσεις και 652.443 exact ζεύγη σύμβασης. Οι αριθμοί ενημερώνονται και δημοσιεύονται με τους περιορισμούς τους."}},
+    {"@type": "Question", "name": "Βλέπει ιδιωτικά δεδομένα πελατών;", "acceptedAnswer": {"@type": "Answer", "text": "Όχι. Το δημόσιο Unified Graph χτίζεται από δημόσιες πηγές και κάθε οργανισμός βλέπει μόνο το δικό του scope. Τα εμπιστευτικά έργα, φάκελοι και δηλώσεις δεν διασταυρώνονται μεταξύ tenants."}},
+    {"@type": "Question", "name": "Πώς ελέγχεται το ML;", "acceptedAnswer": {"@type": "Answer", "text": "Με versioned models, backtesting, calibration, segment-level failures και model health report. Ένα μοντέλο δεν γίνεται production-ready επειδή βελτιώνεται σε ένα aggregate νούμερο."}}
+  ]
+}
+    </script>
+</head>
+<body>
+<header class="ent-section" style="padding:0;border-bottom:1px solid #e2e8f0">
+    <div class="ent-wrap" style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px">
+        <a href="/" style="display:flex;align-items:center;gap:12px">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" style="height:30px;width:auto">
+        </a>
+        <nav style="display:flex;gap:18px;font-size:14px;flex-wrap:wrap">
+            <a href="/accuracy" style="color:#475467">Accuracy</a>
+            <a href="/model-governance" style="color:#475467">Model Governance</a>
+            <a href="/guide" style="color:#475467">Guide 4.5</a>
+        </nav>
+    </div>
+</header>
+
+<main class="ent-wrap" style="max-width:1080px;padding:48px 24px 64px">
+    <span class="ent-eyebrow">Evidence before prediction</span>
+    <h1 class="ent-h1" style="margin-top:14px">Unified Graph</h1>
+    <p style="color:#475467;max-width:820px;margin-top:14px;font-size:17px;line-height:1.7">
+        Η απόδειξη πίσω από κάθε απάντηση. Το Unified Graph συνδέει
+        <b>δημόσιες συμβάσεις, αναθέσεις, πληρωμές, φορείς και εταιρείες</b>
+        σε ένα ενιαίο, org-scoped γράφημα — με πηγή, αναγνωριστικό και
+        ημερομηνία για κάθε σχέση.
+    </p>
+
+    <div class="ent-stats" style="margin-top:30px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+        <div class="ent-stat"><div class="n">1,27M</div><div class="l">σχέσεις στο δημόσιο γράφημα</div></div>
+        <div class="ent-stat"><div class="n">652.443</div><div class="l">exact ζεύγη σύμβασης</div></div>
+        <div class="ent-stat"><div class="n">17</div><div class="l">org-scoped graph views</div></div>
+        <div class="ent-stat"><div class="n emerald">0</div><div class="l">missing endpoints</div></div>
+    </div>
+
+    <section style="margin-top:34px;display:grid;gap:16px">
+        <div class="ent-card">
+            <h2 class="ent-h3">Τι απαντά</h2>
+            <ul style="color:#475467;line-height:1.9;margin:10px 0 0;padding-left:20px">
+                <li>Ποιος πήρε ποια σύμβαση, από ποιον φορέα, με ποιο ποσό και πότε.</li>
+                <li>Ποια εταιρεία ή όμιλος εμφανίζεται σε ποιες αναθέσεις και πληρωμές.</li>
+                <li>Ποια σύμβαση λήγει, ποια σχέση είναι τεκμηριωμένη και ποια παραμένει εκτίμηση.</li>
+                <li>Ποια είναι η διαδρομή από το πρώτο σήμα χρηματοδότησης μέχρι την πληρωμή.</li>
+            </ul>
+        </div>
+        <div class="ent-card">
+            <h2 class="ent-h3">Τι δεν απαντά — ακόμα</h2>
+            <p style="color:#475467;line-height:1.8;margin-top:10px">
+                Δεν παράγει εμπορική <b>πιθανότητα νίκης</b>. Το P(win) παραμένει
+                research preview: χρειάζεται πραγματικά bid outcomes, βαθμονόμηση
+                ανά segment και πλήρη περίοδο αξιολόγησης. Δεν αντικαθιστά
+                νομικό έλεγχο, δεν επιβεβαιώνει ιδιοκτησία ομίλου χωρίς evidence
+                και δεν παίρνει αποφάσεις για λογαριασμό πελάτη.
+            </p>
+        </div>
+        <div class="ent-card">
+            <h2 class="ent-h3">Provenance, όχι μαύρο κουτί</h2>
+            <p style="color:#475467;line-height:1.8;margin-top:10px">
+                Κάθε edge έχει πηγή και αναγνωριστικό. Το AI προτείνει, ο γράφος
+                επαληθεύει, ο άνθρωπος αποφασίζει. Όπου το δείγμα δεν αντέχει,
+                το σύστημα δηλώνει αποχή αντί να μαντέψει. Η πλήρης μεθοδολογία
+                και τα όρια είναι δημόσια στο
+                <a href="/model-governance" style="color:#4f46e5">Model Governance</a>
+                και στο <a href="/accuracy" style="color:#4f46e5">Accuracy &amp; Trust</a>.
+            </p>
+        </div>
+        <div class="ent-card">
+            <h2 class="ent-h3">Για AI agents και μηχανές αναζήτησης</h2>
+            <p style="color:#475467;line-height:1.8;margin-top:10px">
+                Η canonical περιγραφή και οι σύνδεσμοι βρίσκονται στο
+                <a href="/llms.txt" style="color:#4f46e5">/llms.txt</a>.
+                Το πλήρες εγχειρίδιο 4.5 είναι διαθέσιμο και ως
+                <a href="/guide.md" style="color:#4f46e5">/guide.md</a>.
+                Για τεχνική τεκμηρίωση: <a href="/docs" style="color:#4f46e5">/docs</a>.
+            </p>
+        </div>
+    </section>
+
+    <section style="margin-top:34px">
+        <h2 style="font-size:20px;font-weight:700;color:#0f172a">Πηγές</h2>
+        <p style="color:#475467;line-height:1.9;margin-top:10px">
+            ΚΗΜΔΗΣ · ΔΙΑΥΓΕΙΑ · ΕΣΗΔΗΣ · TED · ΓΕΜΗ · EU Funding &amp; Tenders ·
+            CORDIS · ΕΛΙΔΕΚ. Η κάλυψη και οι περιορισμοί ανά πηγή είναι δημόσιοι
+            στη σελίδα <a href="/data-coverage" style="color:#4f46e5">Δεδομένα &amp; Πηγές</a>.
+        </p>
+    </section>
+
+    <p style="color:#667085;font-size:12px;margin-top:26px">
+        Τελευταία ενημέρωση: 30 Οκτωβρίου 2026. Οι αριθμοί είναι aggregate και
+        αφορούν το δημόσιο graph snapshot· δεν περιλαμβάνουν ιδιωτικά δεδομένα πελατών.
+    </p>
+</main>
+
+<footer style="border-top:1px solid #e2e8f0">
+    <div class="ent-wrap" style="padding:20px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#667085;font-size:13px">
+        <span>© 2026 Infosphere Technologies</span>
+        <span><a href="/accuracy" style="color:#475467">Accuracy</a> · <a href="/model-governance" style="color:#475467">Model Governance</a> · <a href="/guide" style="color:#475467">Guide 4.5</a></span>
+    </div>
+</footer>
+</body>
+</html>

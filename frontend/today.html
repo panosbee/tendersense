@@ -1,0 +1,170 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Σήμερα</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/drawer.js?v=20261030-exposure3"></script>
+    <script src="/static/js/today.js?v=20261030-intelbrief1"></script>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+<script src="/static/js/home_hub.js?v=20261006-ia3"></script>
+    <style>
+        .story-card { transition: transform .12s, box-shadow .12s; }
+        .story-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,.08); }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header data-ts-app="1" class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-7 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">Σήμερα</span>
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/cases" class="text-slate-600 hover:text-slate-900">Cases</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/radar" class="text-slate-600 hover:text-slate-900">Radar</a>
+            <a href="/graph" class="text-slate-600 hover:text-slate-900">🕸 Γράφος</a>
+            <a href="/darkroom?tab=intel" class="text-slate-600 hover:text-slate-900">🕵️ Intel</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="#" id="today-logout" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto p-6 space-y-5">
+    <div class="text-center py-6">
+        <div id="today-greeting" class="text-2xl font-bold text-slate-900">Φόρτωση…</div>
+        <div id="today-company" class="mt-2"></div>
+    </div>
+
+    <div id="today-error" class="hidden bg-rose-50 border-l-4 border-rose-500 text-rose-800 px-4 py-3 rounded"></div>
+
+    <!-- ⏰ Επείγον -->
+    <section id="sec-financials" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-indigo-700 mb-2">Financials</h2>
+        <div id="list-financials" class="space-y-3"></div>
+    </section>
+
+    <section id="sec-intel" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-violet-700 mb-2">Intel Brief — τι αλλάζει για εσένα</h2>
+        <div id="list-intel" class="space-y-3"></div>
+    </section>
+
+    <section id="sec-cases" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-indigo-700 mb-2">📊 CPV Reports</h2>
+        <div id="list-cases" class="space-y-3"></div>
+    </section>
+
+    <section id="sec-urgent" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-rose-700 mb-2">⏰ Τελειώνει — απόφαση σήμερα</h2>
+        <div id="list-urgent" class="space-y-3"></div>
+    </section>
+
+    <!-- ⚠️ Κινδυνεύει -->
+    <section id="sec-risk" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-orange-700 mb-2">⚠️ Κινδυνεύει να περάσει</h2>
+        <div id="list-risk" class="space-y-3"></div>
+    </section>
+
+    <!-- 🆕 Χθες όσο κοιμόσουν -->
+    <section id="sec-overnight" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-indigo-700 mb-2">🆕 Χθες όσο κοιμόσουν</h2>
+        <div id="list-overnight" class="space-y-3"></div>
+    </section>
+
+    <!-- 🔮 Πριν τους άλλους -->
+    <section id="sec-ahead" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-violet-700 mb-2">🔮 Πριν τους άλλους</h2>
+        <div id="list-ahead" class="space-y-3"></div>
+    </section>
+
+    <!-- 🔭 Scout — τι βρήκε πριν την προκήρυξη -->
+    <section id="sec-scout" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-fuchsia-700 mb-2">🔭 Το Scout εντόπισε πριν την προκήρυξη</h2>
+        <div id="list-scout" class="space-y-3"></div>
+    </section>
+
+    <!-- 🧾 Καθημερινή ροή εξόδων -->
+    <section id="sec-expenses" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-lime-700 mb-2">🧾 Τα έξοδά σου αυτή την εβδομάδα</h2>
+        <div id="list-expenses" class="space-y-3"></div>
+    </section>
+
+    <!-- 🧾 Κόστη υλικών — τι ανέβηκε -->
+    <section id="sec-margin" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-lime-700 mb-2">🧾 Τιμολόγια &amp; τιμές υλικών</h2>
+        <div id="list-margin" class="space-y-3"></div>
+    </section>
+
+    <!-- 🕵️ Νέα σήματα για έργα σου (συνδετήρας — isolated, «προς διερεύνηση»!) -->
+    <section id="sec-dark" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-700 mb-2">🕵️ Νέα σήματα για έργα σου</h2>
+        <div id="list-dark" class="space-y-3"></div>
+    </section>
+
+    <!-- 🧰 Υπηρεσίες που ταιριάζουν (Φ2) -->
+    <section id="sec-services" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-teal-700 mb-2">🧰 Υπηρεσίες που ταιριάζουν σε έργα</h2>
+        <div id="list-services" class="space-y-3"></div>
+    </section>
+
+    <!-- 🏢 Προφίλ ικανοτήτων -->
+    <section id="sec-capabilities" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-amber-700 mb-2">🏢 Το προφίλ ικανοτήτων σου</h2>
+        <div id="list-capabilities" class="space-y-3"></div>
+    </section>
+
+    <!-- 📄 Έτοιμη δουλειά -->
+    <section id="sec-ready" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-emerald-700 mb-2">📄 Έτοιμη δουλειά</h2>
+        <div id="list-ready" class="space-y-3"></div>
+    </section>
+
+    <!-- 🧪 Ποιότητα δεδομένων πηγής (data-quality report) -->
+    <section id="sec-quality" class="hidden">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-600 mb-2">🧪 Ποιότητα δεδομένων πηγής</h2>
+        <div id="quality-card" class="bg-white border border-amber-200 rounded-xl p-4"></div>
+    </section>
+
+    <div class="text-center pt-4 pb-8">
+        <a href="/opportunities" class="text-indigo-600 hover:underline text-sm">Δες όλες τις ευκαιρίες ↗</a>
+        <span class="text-slate-300 mx-2">·</span>
+        <a href="/radar" class="text-indigo-600 hover:underline text-sm">Το πλήρες ραντάρ ↗</a>
+    </div>
+</main>
+
+<div id="kalchas-brief" class="hidden fixed inset-0 z-50 bg-slate-900/50 p-4">
+    <div class="max-w-xl mx-auto mt-16 bg-white rounded-2xl border border-indigo-200 shadow-2xl p-5">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <div class="text-lg font-bold text-slate-900">🕵️ Κάλχας — Σημερινό Briefing</div>
+                <div class="text-xs text-slate-500 mt-1">Graph-backed. Ό,τι βλέπεις εδώ έχει πηγή.</div>
+            </div>
+            <button id="kalchas-brief-close" type="button" class="text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
+        </div>
+        <div id="kalchas-brief-body" class="mt-4 space-y-2"></div>
+        <div class="flex items-center justify-between gap-2 mt-4">
+            <a href="/cases" class="text-sm font-semibold text-indigo-700 hover:underline">Άνοιγμα Cases →</a>
+            <a href="/chat" class="text-sm bg-slate-900 hover:bg-slate-700 text-white font-semibold px-3 py-2 rounded-lg">Ρώτα τον Κάλχα</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

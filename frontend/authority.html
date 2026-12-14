@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Authority Command Center</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js?v=2"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/vis-network.min.js"></script>
+    <script src="/static/js/chat.js?v=20261022-context4"></script>
+    <script src="/static/js/authority.js?v=20261019-naN"></script>
+    <style>
+        .msg-bubble pre { white-space: pre-wrap; word-break: break-word; }
+        .tool-card { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .col-scroll { max-height: calc(100vh - 150px); overflow-y: auto; }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-[1400px] mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-7 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Authority Command Center</span>
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/authority" class="text-emerald-600 font-medium">🏛 Φορέας</a>
+            <a href="/graph" class="text-slate-600 hover:text-slate-900">🕸 Γράφος</a>
+            <a href="/command?surface=authority" class="text-slate-600 hover:text-slate-900">🔮 Κάλχας</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="#" onclick="tsLogout(); return false;" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="authorityPage()" x-init="init()" class="max-w-[1400px] mx-auto p-4">
+    <!-- 🎉 WOW — Πρώτη είσοδος: το σύστημα ΣΕ ΞΕΡΕΙ ήδη -->
+    <div x-show="welcomeOpen" x-cloak
+         class="mb-4 bg-gradient-to-r from-emerald-700 to-indigo-700 text-white rounded-2xl p-5">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-bold">👋 Καλώς ήρθατε στο TenderSense Authority OS</h2>
+                <p class="text-sm mt-1 opacity-90 max-w-3xl">
+                    Δεν χρειάστηκε να ανεβάσετε <b>τίποτα</b>. Από το ΑΦΜ σας,
+                    το σύστημα βρήκε στα δημόσια μητρώα (ΚΗΜΔΗΣ, Διαύγεια):
+                </p>
+            </div>
+            <button @click="dismissWelcome()"
+                    class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg shrink-0">
+                Το είδα ✓
+            </button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4 text-center">
+            <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-2xl font-extrabold tabular-nums"
+                     x-text="overview?.portfolio?.stats?.contracts_total || 0"></div>
+                <div class="text-[11px] opacity-80">συμβάσεις σας</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-2xl font-extrabold"
+                     x-text="fmtEuro(overview?.portfolio?.stats?.value_total_eur)"></div>
+                <div class="text-[11px] opacity-80">συνολική αξία</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-2xl font-extrabold tabular-nums"
+                     x-text="overview?.portfolio?.stats?.active || 0"></div>
+                <div class="text-[11px] opacity-80">ενεργές συμβάσεις</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-2xl font-extrabold tabular-nums"
+                     x-text="overview?.portfolio?.stats?.expiring_180 || 0"></div>
+                <div class="text-[11px] opacity-80">λήγουν σε 180 ημέρες</div>
+            </div>
+        </div>
+        <p class="text-xs opacity-80 mt-3">
+            Όλα τεκμηριωμένα — κάθε στοιχείο με την πηγή και τον κωδικό του (ΑΔΑΜ/ΑΔΑ).
+            Ερωτήστε το σύστημα από τα κουμπιά αριστερά — οι απαντήσεις έρχονται με στοιχεία.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)_400px] gap-4">
+
+        <!-- ═══ Στήλη 1: Κατάσταση + κουμπιά ερωτήσεων ═══ -->
+        <section class="col-scroll space-y-3">
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">🏛 Ο φορέας μου</h2>
+                    <button @click="loadOverview()" class="text-xs text-slate-500 hover:text-emerald-600" x-text="overviewBusy ? '…' : '↻'"></button>
+                </div>
+                <p class="text-sm font-semibold text-slate-800 mt-1" x-text="overview?.authority || '—'"></p>
+                <div class="grid grid-cols-2 gap-2 mt-3 text-center">
+                    <div class="bg-slate-50 rounded-lg p-2">
+                        <div class="text-xl font-bold text-slate-900 tabular-nums" x-text="s('projects_total')"></div>
+                        <div class="text-[10px] text-slate-500">Έργα γράφου</div>
+                    </div>
+                    <div class="bg-amber-50 rounded-lg p-2">
+                        <div class="text-xl font-bold text-amber-700 tabular-nums" x-text="s('projects_half')"></div>
+                        <div class="text-[10px] text-amber-600">Ένταξη χωρίς προκήρυξη</div>
+                    </div>
+                    <div class="bg-rose-50 rounded-lg p-2">
+                        <div class="text-xl font-bold text-rose-700 tabular-nums" x-text="s('expiring_180')"></div>
+                        <div class="text-[10px] text-rose-600">Λήξεις 180ημ</div>
+                    </div>
+                    <div class="bg-sky-50 rounded-lg p-2">
+                        <div class="text-xl font-bold text-sky-700 tabular-nums" x-text="s('deadlines_30')"></div>
+                        <div class="text-[10px] text-sky-600">Προθεσμίες 30ημ</div>
+                    </div>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-2" x-show="s('contracts_history_value_eur')">
+                    Ιστορικό ΚΗΜΔΗΣ: <b x-text="fmtEuro(s('contracts_history_value_eur'))"></b>
+                </div>
+                <button @click="openGraph()"
+                        class="mt-3 w-full text-xs px-3 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-700">
+                    🕸 Ο γράφος μας — τα έργα και οι συνδέσεις
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-4"
+                 x-show="overview?.portfolio?.stats?.contracts_total">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">📊 Το χαρτοφυλάκιό μας</h2>
+                    <span class="text-[10px] text-slate-400" x-text="'πηγή: ' + (overview?.portfolio?.source || '—')"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-3 text-center">
+                    <div class="bg-indigo-50 rounded-lg p-2">
+                        <div class="text-xl font-bold text-indigo-800 tabular-nums"
+                             x-text="overview?.portfolio?.stats?.contracts_total || 0"></div>
+                        <div class="text-[10px] text-indigo-600">συμβάσεις στο μητρώο</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-lg p-2">
+                        <div class="text-xl font-bold text-emerald-800 tabular-nums"
+                             x-text="overview?.portfolio?.stats?.active || 0"></div>
+                        <div class="text-[10px] text-emerald-600">ενεργές</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-2 col-span-2">
+                        <div class="text-lg font-bold text-slate-900" x-text="fmtEuro(overview?.portfolio?.stats?.value_total_eur)"></div>
+                        <div class="text-[10px] text-slate-500">συνολική αξία συμβάσεων (χωρίς ΦΠΑ)</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-2">
+                        <div class="text-sm font-bold text-slate-800" x-text="fmtEuro(overview?.portfolio?.stats?.payments_total_eur)"></div>
+                        <div class="text-[10px] text-slate-500">πληρωμές</div>
+                    </div>
+                    <div class="bg-rose-50 rounded-lg p-2">
+                        <div class="text-sm font-bold text-rose-700 tabular-nums"
+                             x-text="overview?.portfolio?.stats?.expiring_180 || 0"></div>
+                        <div class="text-[10px] text-rose-600">λήγουν σε 180ημ</div>
+                    </div>
+                </div>
+                <div x-show="(overview?.portfolio?.top_contractors || []).length" class="mt-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Κύριοι ανάδοχοι</div>
+                    <template x-for="(t, i) in (overview?.portfolio?.top_contractors || []).slice(0, 4)" :key="i">
+                        <div class="flex justify-between text-[11px] mt-1">
+                            <span class="text-slate-700 truncate mr-2" x-text="t.name"></span>
+                            <span class="text-slate-500 shrink-0" x-text="fmtEuro(t.total_eur)"></span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-4"
+                 x-show="(overview?.portfolio?.recent_contracts || []).length">
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">📄 Πρόσφατες συμβάσεις μας</h2>
+                <template x-for="(c, i) in (overview?.portfolio?.recent_contracts || []).slice(0, 6)" :key="c.adam || i">
+                    <div class="mt-2 border-l-2 pl-2 border-indigo-200">
+                        <div class="text-xs font-semibold text-slate-800 line-clamp-2" :title="c.title" x-text="c.title"></div>
+                        <div class="flex items-center justify-between mt-0.5">
+                            <span class="text-[10px] text-slate-500 truncate mr-2" x-text="(c.contractors || []).join(', ') || '—'"></span>
+                            <span class="text-[10px] text-slate-600 shrink-0" x-text="fmtEuro(c.value_eur)"></span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">
+                            <span x-text="c.adam || ''"></span>
+                            <span x-show="c.expires_at" x-text="' · λήξη ' + fmtDate(c.expires_at)"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-4" x-show="(overview?.projects || []).length">
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">📂 Τα έργα μας</h2>
+                <template x-for="p in (overview?.projects || []).slice(0, 8)" :key="p.key">
+                    <div class="mt-2 border-l-2 pl-2 border-slate-200">
+                        <div class="text-xs font-semibold text-slate-800 line-clamp-2" :title="p.title" x-text="p.title"></div>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-[10px] text-slate-400" x-text="stageLabel(p.stage)"></span>
+                            <button @click="openTwin(p.key)"
+                                    class="text-[10px] px-2 py-0.5 rounded bg-indigo-600 text-white hover:bg-indigo-700"
+                                    :disabled="twinBusy[p.key]">
+                                <span x-text="twinBusy[p.key] ? '…' : '🧬 Twin'"></span>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="bg-white rounded-xl border border-amber-200 p-4"
+                 x-show="intel?.available" x-cloak>
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">🔎 Πληροφορίες γράφου</h2>
+                <p class="text-[10px] text-slate-500 mt-1"
+                   x-text="(intel?.signals_total || 0) + ' σήματα · ' + (intel?.reports_total || 0) + ' συνθέσεις'"></p>
+                <template x-for="(s, i) in (intel?.signals || []).slice(0, 4)" :key="i">
+                    <div class="mt-2 border-l-2 border-amber-400 pl-2">
+                        <div class="text-xs text-slate-800 line-clamp-3" x-text="s.summary"></div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">
+                            <span x-text="s.source || '?'"></span>
+                            <span x-show="(s.themes || []).length" x-text="' · ' + (s.themes || []).join(', ')"></span>
+                            <a x-show="s.url" :href="s.url" target="_blank" rel="noopener" class="text-indigo-600 hover:underline"> · πηγή ↗</a>
+                        </div>
+                    </div>
+                </template>
+                <template x-if="(intel?.chain || []).length">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase text-slate-500 mt-3">⛓️ Αλυσίδα γράφου</div>
+                        <template x-for="(c, i) in (intel?.chain || []).slice(0, 3)" :key="i">
+                            <div class="mt-2 border-l-2 border-sky-400 pl-2">
+                                <div class="text-xs text-slate-800">
+                                    🔗 <b x-text="c.subject"></b>
+                                    <span class="text-amber-700"
+                                          x-text="c.relation === 'FUNDED_BY' ? 'χρηματοδοτείται από' : (c.relation === 'SUPPLIES' ? 'προμηθεύει' : 'αγοράζει')"></span>
+                                    «<span x-text="c.object"></span>»
+                                </div>
+                                <div class="text-[10px] text-slate-400 italic mt-0.5 line-clamp-2"
+                                     x-show="c.evidence" x-text="'📄 «' + c.evidence + '…»'"></div>
+                                <div class="text-[10px] text-sky-700 mt-0.5" x-show="(c.others || []).length">
+                                    Άλλοι το ίδιο:
+                                    <template x-for="(o, j) in (c.others || []).slice(0, 3)" :key="j">
+                                        <span class="inline-block rounded px-1 mr-1"
+                                              :class="o.signal_count ? 'bg-rose-50 text-rose-700 font-semibold' : 'bg-sky-50'"
+                                              :title="(o.signals && o.signals[0]) ? o.signals[0].summary : ''"
+                                              x-text="o.name + (o.signal_count ? ' ⚠️' + o.signal_count : '')"></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <p class="text-[10px] text-amber-700 mt-2 leading-snug">
+                    Συσχετίσεις από δημόσιες πηγές με επαληθευμένη αναφορά του
+                    φορέα σας — πάντα <b>«προς διερεύνηση»</b>· η αξιολόγηση
+                    ανήκει στον άνθρωπο.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide">⚡ Ρωτήστε τον φορέα σας</h3>
+                <p class="text-[11px] text-slate-400 mt-1">Κάθε κουμπί ρίχνει το ερώτημα στο κέντρο — η απάντηση έρχεται με τεκμήρια.</p>
+                <div class="mt-2 space-y-1.5">
+                    <button @click="ask('Ποια έργα μας είναι σε εξέλιξη και σε ποιο στάδιο βρίσκεται το καθένα;')"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-700">
+                        📂 Ποια έργα έχουμε;
+                    </button>
+                    <button @click="ask('Τι καθυστερεί ή κινδυνεύει στα έργα μας;')"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-700">
+                        ⚠️ Τι καθυστερεί ή κινδυνεύει;
+                    </button>
+                    <button @click="ask('Ποιες συμβάσεις μας λήγουν τους επόμενους έξι μήνες;')"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-700">
+                        ⏰ Ποιες συμβάσεις λήγουν;
+                    </button>
+                    <button @click="ask('Σε ποια έργα μας υπάρχει απόφαση ένταξης αλλά δεν εντοπίστηκε προκήρυξη;')"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-700">
+                        🔍 Ένταξη χωρίς προκήρυξη;
+                    </button>
+                    <button @click="ask('Ποιες προθεσμίες προκηρύξεών μας λήγουν τις επόμενες 30 ημέρες;')"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-700">
+                        📅 Προθεσμίες 30 ημερών;
+                    </button>
+                    <button @click="ask('Τι νέο τεκμήριο εμφανίστηκε για τον φορέα μας από Διαύγεια, ΚΗΜΔΗΣ ή ΕΣΠΑ;')"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-700">
+                        🆕 Νέο τεκμήριο;
+                    </button>
+                    <button @click="ask('Ποιοι άλλοι δημόσιοι φορείς έχουν υλοποιήσει παρόμοια έργα με τα δικά μας; Δώσε παραδείγματα με ποσά και CPV.')"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-700">
+                        🌐 Τι έκαναν άλλοι φορείς;
+                    </button>
+                    <button @click="ask('Ποιες χρηματοδοτικές προσκλήσεις (ΕΣΠΑ, Ελλάδα 2.0) είναι ανοιχτές ή έρχονται και ταιριάζουν με τις αρμοδιότητες και τα CPV του φορέα μας;')"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-700">
+                        💰 Διαθέσιμες χρηματοδοτήσεις;
+                    </button>
+                    <button @click="ask('Πόσο κράτησαν αντίστοιχες διαδικασίες άλλων φορέων από την προκήρυξη ως τη σύμβαση; Δώσε διάμεσες διάρκειες με n.')"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-700">
+                        ⏱ Πόσο κρατούν οι διαδικασίες;
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-emerald-200 p-3">
+                <p class="text-[11px] text-emerald-800 leading-snug">
+                    Οι απαντήσεις βασίζονται σε <b>δημόσια έγγραφα</b> (Διαύγεια, ΚΗΜΔΗΣ,
+                    ΕΣΠΑ, ΕΣΗΔΗΣ). Το σύστημα εντοπίζει και τεκμηριώνει — η
+                    <b>διοικητική απόφαση ανήκει στον αρμόδιο υπάλληλο</b>.
+                </p>
+            </div>
+        </section>
+
+        <!-- ═══ Στήλη 2: Συνομιλία ═══ -->
+        <section class="col-scroll">
+            <div x-data="chatPage()" x-init="init()" class="bg-white rounded-xl border border-slate-200 flex flex-col" style="min-height: calc(100vh - 170px);">
+                <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-900">💬 Ρωτήστε τον φορέα σας</h2>
+                    <button @click="reset()" class="text-xs text-rose-600 hover:underline">Καθαρισμός</button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4 space-y-4" x-ref="scroll" style="max-height: calc(100vh - 300px);">
+                    <template x-if="messages.length === 0">
+                        <div class="text-slate-400 text-sm text-center py-10">
+                            <div class="text-3xl mb-2">🏛</div>
+                            Από τα διάσπαρτα δημόσια έγγραφα σε μία ενιαία,<br>
+                            τεκμηριωμένη εικόνα έργων, υποχρεώσεων και επόμενων ενεργειών.
+                        </div>
+                    </template>
+                    <template x-for="(m, i) in messages" :key="i">
+                        <div :class="m.role === 'user' ? 'flex justify-end' : 'flex'">
+                            <div class="msg-bubble max-w-[92%] rounded-lg px-3 py-2 text-sm"
+                                 :class="m.role === 'user'
+                                           ? 'bg-emerald-700 text-white'
+                                           : (m.role === 'tool' ? 'bg-slate-100 text-slate-700 tool-card text-xs' : 'bg-slate-50 text-slate-900 border border-slate-200')">
+                                <template x-if="m.role === 'tool'">
+                                    <div>
+                                        <button type="button" @click="toggleTool(i)"
+                                                class="w-full flex items-center gap-2 font-semibold text-violet-700 text-left">
+                                            <span x-text="expandedTools[i] ? '▾' : '▸'"></span>
+                                            <span>🔧</span>
+                                            <span x-text="m.name"></span>
+                                            <span class="text-emerald-600">✓</span>
+                                            <span class="text-slate-400 font-normal truncate" x-text="toolSummary(m)"></span>
+                                        </button>
+                                        <div x-show="expandedTools[i]" class="mt-1 opacity-70 whitespace-pre-wrap" x-text="m.resultText"></div>
+                                    </div>
+                                </template>
+                                <div x-show="m.role !== 'tool'" x-html="m.html || escapeHtml(m.content)"></div>
+                            </div>
+                        </div>
+                    </template>
+                    <template x-if="busy">
+                        <div class="flex">
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-sm text-slate-500">
+                                <span class="inline-block animate-pulse">●●●</span>
+                            </div>
+                        </div>
+                    </template>
+                    <template x-if="error">
+                        <div class="bg-rose-50 border-l-4 border-rose-500 text-rose-800 px-4 py-2 rounded text-sm" x-text="error"></div>
+                    </template>
+                </div>
+                <form @submit.prevent="send()" class="border-t border-slate-200 p-3 flex gap-2">
+                    <input x-model="input" :disabled="busy" type="text" autocomplete="off"
+                           placeholder="Ρωτήστε — π.χ. «ποια έργα κυβερνοασφάλειας βρίσκονται πριν την προκήρυξη;»"
+                           class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+                    <button type="submit" :disabled="busy || !input.trim()"
+                            class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
+                        Στείλε
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ═══ Στήλη 3: Εξαγωγές ═══ -->
+        <section class="col-scroll space-y-3">
+            <div class="bg-white rounded-xl border border-slate-200 p-4">
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">📤 Εξαγωγές</h2>
+                <p class="text-[11px] text-slate-400 mt-1">Από τα ίδια δεδομένα της οθόνης — έτοιμα για τον φάκελο της υπηρεσίας.</p>
+                <div class="mt-3 space-y-2">
+                    <button @click="exportDoc('report', 'docx')" :disabled="exportBusy"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 disabled:opacity-50">
+                        📄 Έκθεση φορέα — <b>Word</b>
+                    </button>
+                    <button @click="exportDoc('report', 'pdf')" :disabled="exportBusy"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 disabled:opacity-50">
+                        📑 Αναφορά ελέγχου — <b>PDF</b>
+                    </button>
+                    <button @click="exportDoc('projects', 'xlsx')" :disabled="exportBusy"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 disabled:opacity-50">
+                        📊 Έργα & στάδια — <b>Excel</b>
+                    </button>
+                    <button @click="exportDoc('expiring', 'xlsx')" :disabled="exportBusy"
+                            class="w-full text-left text-xs px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 disabled:opacity-50">
+                        ⏰ Συμβάσεις που λήγουν — <b>Excel</b>
+                    </button>
+                </div>
+                <p x-show="exportMsg" x-text="exportMsg" class="text-[11px] mt-2"
+                   :class="exportOk ? 'text-emerald-600' : 'text-rose-600'"></p>
+            </div>
+
+            <!-- ⏱ Στάδια & καθυστερήσεις (benchmarks) -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4"
+                 x-data="benchCard()" x-init="load()">
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">⏱ Στάδια & καθυστερήσεις</h2>
+                <div x-show="busy" class="text-[11px] text-slate-400 mt-2">Φόρτωση…</div>
+                <template x-if="data">
+                    <div class="mt-2 space-y-2">
+                        <p class="text-[11px] text-slate-600" x-text="data.summary"></p>
+                        <table class="w-full text-[11px]">
+                            <thead><tr class="text-slate-400">
+                                <th class="text-left">Στάδιο</th>
+                                <th class="text-right">Φορέας</th>
+                                <th class="text-right">Εθνικό</th>
+                                <th class="text-right">Δ</th>
+                            </tr></thead>
+                            <tbody>
+                            <template x-for="s in (data.stages || [])" :key="s.from_stage + s.to_stage">
+                                <tr class="border-t border-slate-100">
+                                    <td class="py-0.5" x-text="s.label"></td>
+                                    <td class="text-right font-semibold"
+                                        x-text="s.authority.median != null ? s.authority.median + 'μ' : '—'"></td>
+                                    <td class="text-right text-slate-500"
+                                        x-text="s.national.median != null ? s.national.median + 'μ' : '—'"></td>
+                                    <td class="text-right font-semibold"
+                                        :class="s.status === 'slower' ? 'text-rose-600' : (s.status === 'faster' ? 'text-emerald-600' : 'text-slate-400')"
+                                        x-text="s.status === 'slower' ? '+' + s.delta_days + 'μ' : (s.status === 'faster' ? s.delta_days + 'μ' : '—')"></td>
+                                </tr>
+                            </template>
+                            </tbody>
+                        </table>
+                        <template x-if="(data.stuck_projects || []).length">
+                            <div>
+                                <div class="text-[10px] font-bold text-slate-500 uppercase mt-1">Κολλάνε</div>
+                                <template x-for="p in data.stuck_projects.slice(0, 5)" :key="p.project_key">
+                                    <div class="text-[11px] text-slate-600 py-0.5">
+                                        <b x-text="p.title"></b> — <span x-text="p.stage_label + ' · ' + p.days + ' ημέρες'"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <div class="text-[10px] text-slate-400" x-text="data.disclaimer"></div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-4" x-show="(overview?.alerts || []).length">
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">⚠️ Απαιτεί την προσοχή μου</h2>
+                <template x-for="a in (overview?.alerts || []).slice(0, 8)" :key="a.kind + a.project">
+                    <div class="mt-2 border-l-2 pl-2" :class="a.kind === 'stalled_chain' ? 'border-amber-400' : 'border-rose-400'">
+                        <div class="text-xs font-semibold text-slate-800" x-text="a.title"></div>
+                        <div class="text-[11px] text-slate-600 line-clamp-2" x-text="a.project"></div>
+                        <div class="text-[10px] text-slate-400 mt-0.5" x-text="a.source"></div>
+                        <div x-show="a.kind === 'stalled_chain' && !fbBusy[a.key]" class="mt-1.5 flex gap-1.5">
+                            <button @click="sendFeedback(a, 'confirm_tendered')"
+                                    class="text-[10px] px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700">
+                                ✓ Προκηρύχθηκε
+                            </button>
+                            <button @click="sendFeedback(a, 'reject_project')"
+                                    class="text-[10px] px-2 py-1 rounded border border-slate-300 text-slate-500 hover:bg-slate-50">
+                                ✗ Δεν είναι δικό μας
+                            </button>
+                        </div>
+                        <div x-show="a.kind === 'stalled_chain' && fbBusy[a.key]" class="mt-1 text-[10px] text-slate-400">Καταγράφεται…</div>
+                    </div>
+                </template>
+                <p class="text-[10px] text-slate-400 mt-2 leading-snug">
+                    «Προκηρύχθηκε» ενημερώνει τον γράφο με δική σου μαρτυρία (confidence 0.9) —
+                    «Δεν είναι δικό μας» σημειώνει την ένσταση. Καμία ενέργεια δεν διαγράφει δεδομένα.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-4" x-show="(overview?.expiring || []).length">
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">⏰ Συμβάσεις που λήγουν</h2>
+                <template x-for="e in (overview?.expiring || []).slice(0, 6)" :key="e.adam || e.title">
+                    <div class="mt-2 text-[11px]">
+                        <div class="font-semibold text-slate-800 line-clamp-2" :title="e.title" x-text="e.title"></div>
+                        <div class="text-rose-600" x-text="fmtDate(e.expires_at) + (e.days_until_expiry != null ? ' · ' + e.days_until_expiry + ' ημ' : '')"></div>
+                    </div>
+                </template>
+            </div>
+        </section>
+    </div>
+
+    <!-- 🕸 Γράφος φορέα (modal) -->
+    <div x-show="graphOpen" x-cloak class="fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4"
+         @keydown.escape.window="graphOpen=false">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[85vh] flex flex-col overflow-hidden" @click.outside="graphOpen=false">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200">
+                <div>
+                    <h3 class="font-bold text-slate-900">🕸 Ο γράφος του φορέα</h3>
+                    <p class="text-xs text-slate-500" x-text="graphStats"></p>
+                </div>
+                <button @click="graphOpen=false" class="text-slate-500 hover:text-slate-800 text-xl">✕</button>
+            </div>
+            <div id="authority-graph-canvas" class="flex-1" style="background:#f8fafc"></div>
+        </div>
+    </div>
+
+    <!-- 🧬 Project Twin (modal) -->
+    <div x-show="twinOpen" x-cloak class="fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4"
+         @keydown.escape.window="twinOpen=false">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl h-[85vh] flex flex-col overflow-hidden" @click.outside="twinOpen=false">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-slate-200">
+                <div class="min-w-0">
+                    <h3 class="font-bold text-slate-900 truncate" x-text="twin?.title || 'Project Twin'"></h3>
+                    <p class="text-xs text-slate-500" x-text="twin ? (twin.authorities || []).join(', ') : ''"></p>
+                </div>
+                <button @click="twinOpen=false" class="text-slate-500 hover:text-slate-800 text-xl">✕</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-5 space-y-4">
+                <div>
+                    <div class="text-xs font-bold uppercase text-slate-500">Χρονολόγιο</div>
+                    <div class="mt-2 space-y-1">
+                        <template x-for="(t, i) in (twin?.timeline || [])" :key="i">
+                            <div class="flex items-start gap-2 text-sm">
+                                <span class="text-slate-400 text-[10px] shrink-0 w-20 pt-0.5" x-text="fmtDate(t.date)"></span>
+                                <span class="text-slate-700" x-text="stageLabel(t.stage)"></span>
+                                <span class="text-[10px] text-slate-400 ml-auto shrink-0" x-text="t.source"></span>
+                            </div>
+                        </template>
+                        <p x-show="!(twin?.timeline || []).length" class="text-xs text-slate-400">—</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-xs font-bold uppercase text-slate-500">Έγγραφα & κωδικοί</div>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <template x-for="(d, i) in (twin?.documents || [])" :key="i">
+                            <a x-show="d.kind === 'ΑΔΑ'" :href="diavgeiaUrl(d.value)" target="_blank" rel="noopener"
+                               class="text-[11px] bg-slate-100 hover:bg-indigo-50 rounded px-2 py-1"
+                               title="Άνοιγμα στη Διαύγεια">
+                                <b x-text="d.kind"></b> <span class="font-mono text-indigo-700 underline" x-text="d.value"></span> ↗
+                            </a>
+                            <span x-show="d.kind !== 'ΑΔΑ'" class="text-[11px] bg-slate-100 rounded px-2 py-1">
+                                <b x-text="d.kind"></b> <span class="font-mono" x-text="d.value"></span>
+                            </span>
+                        </template>
+                        <p x-show="!(twin?.documents || []).length" class="text-xs text-slate-400">—</p>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-1">Τα ΑΔΑ ανοίγουν στο πρωτότυπο έγγραφο της Διαύγειας.</p>
+                </div>
+                <div x-show="(twin?.contracts || []).length">
+                    <div class="text-xs font-bold uppercase text-slate-500">Συμβάσεις</div>
+                    <template x-for="(c, i) in (twin?.contracts || [])" :key="i">
+                        <div class="mt-1.5 text-sm border-l-2 border-emerald-400 pl-2">
+                            <div class="text-slate-800"><b x-text="(c.contractors || []).join(', ') || '—'"></b> · <span x-text="fmtEuro(c.value_eur)"></span></div>
+                            <div class="text-[11px] text-slate-400" x-text="'υπογραφή ' + fmtDate(c.signed_at) + (c.expiry ? ' · λήξη ' + fmtDate(c.expiry) : '')"></div>
+                        </div>
+                    </template>
+                </div>
+                <div>
+                    <div class="text-xs font-bold uppercase text-slate-500">Πληρωμές</div>
+                    <div class="text-sm text-slate-700 mt-1">
+                        <span x-text="twin?.payments?.count || 0"></span> πληρωμές ·
+                        <b x-text="fmtEuro(twin?.payments?.total_paid_eur)"></b>
+                        <span x-show="twin?.payments?.last_paid_at" class="text-[11px] text-slate-400" x-text="' · τελευταία ' + fmtDate(twin?.payments?.last_paid_at)"></span>
+                    </div>
+                </div>
+                <div x-show="(twin?.audit_events || []).length">
+                    <div class="text-xs font-bold uppercase text-slate-500">Audit trail (ledger)</div>
+                    <div class="mt-2 space-y-1">
+                        <template x-for="(e, i) in (twin?.audit_events || []).slice(0, 12)" :key="i">
+                            <div class="text-[11px] text-slate-600 flex justify-between gap-2">
+                                <span class="font-mono" x-text="e.event_type"></span>
+                                <span class="text-slate-400" x-text="fmtDate(e.created_at)"></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+function benchCard() {
+    return {
+        data: null, busy: false,
+        async load() {
+            this.busy = true;
+            try { this.data = await tsApi('/api/authority/benchmarks'); }
+            catch (e) { this.data = null; }
+            finally { this.busy = false; }
+        },
+    };
+}
+</script>
+</body>
+</html>

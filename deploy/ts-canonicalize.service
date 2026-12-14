@@ -1,0 +1,19 @@
+[Unit]
+Description=TenderSense Canonicalization worker (semantic layer Phase 3 — entity resolution)
+After=network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/tendersense
+ExecStart=/opt/ts-ner-bench/venv/bin/python scripts/canonicalize_worker.py --continuous --limit 4000 --sleep 300
+Restart=always
+RestartSec=20
+Nice=15
+CPUWeight=25
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

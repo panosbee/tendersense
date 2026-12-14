@@ -1,0 +1,10 @@
+[Unit]
+Description=Ημερήσιο offsite backup του TenderSense (04:15 UTC)
+
+[Timer]
+OnCalendar=*-*-* 04:15:00 UTC
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

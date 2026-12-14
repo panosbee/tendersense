@@ -1,0 +1,293 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Ενεργοποίηση κλειδιού</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6">
+
+<div x-data="activatePage()" x-init="init()" x-cloak class="w-full max-w-xl">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <a href="/" class="flex items-center gap-3 group">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">TenderSense</h1>
+                <p class="text-xs text-slate-500">Ενεργοποίηση συνδρομής</p>
+            </div>
+        </a>
+        <button @click="logout()" class="text-xs text-slate-500 hover:text-slate-800">Αποσύνδεση</button>
+    </div>
+
+    <!-- Loading -->
+    <template x-if="loading">
+        <div class="bg-white rounded-2xl p-8 border border-slate-200 text-center text-slate-500">
+            Φόρτωση…
+        </div>
+    </template>
+
+    <!-- Status card -->
+    <template x-if="!loading && me">
+        <div class="bg-white rounded-2xl p-8 border border-slate-200 shadow-xl space-y-6">
+
+            <div>
+                <p class="text-xs uppercase tracking-wider text-slate-500">Λογαριασμός</p>
+                <p class="font-semibold text-lg" x-text="me.email"></p>
+                <p class="text-sm text-slate-600" x-text="me.company_name"></p>
+            </div>
+
+            <!-- Status indicator -->
+            <div class="flex items-center gap-3 p-4 rounded-xl border"
+                 :class="{
+                    'bg-amber-50 border-amber-200': me.license_status === 'pending',
+                    'bg-emerald-50 border-emerald-200': me.license_status === 'active',
+                    'bg-red-50 border-red-200': me.license_status === 'expired' || me.license_status === 'revoked',
+                 }">
+                <div class="w-3 h-3 rounded-full"
+                     :class="{
+                        'bg-amber-500': me.license_status === 'pending',
+                        'bg-emerald-500 animate-pulse': me.license_status === 'active',
+                        'bg-red-500': me.license_status === 'expired' || me.license_status === 'revoked',
+                     }"></div>
+                <div class="flex-1">
+                    <div class="font-semibold" x-text="statusLabel(me.license_status)"></div>
+                    <div class="text-xs text-slate-600" x-text="statusHint()"></div>
+                </div>
+            </div>
+
+            <!-- Countdown timer (when active) -->
+            <template x-if="me.license_status === 'active' && me.license_expires_at">
+                <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-xl p-5 text-center">
+                    <div class="text-xs uppercase tracking-wider opacity-80">Υπολειπόμενος χρόνος</div>
+                    <div class="grid grid-cols-4 gap-2 mt-3">
+                        <div>
+                            <div class="text-3xl font-bold tabular-nums" x-text="countdown.days"></div>
+                            <div class="text-xs opacity-80">μέρες</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold tabular-nums" x-text="countdown.hours"></div>
+                            <div class="text-xs opacity-80">ώρες</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold tabular-nums" x-text="countdown.minutes"></div>
+                            <div class="text-xs opacity-80">λεπτά</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold tabular-nums" x-text="countdown.seconds"></div>
+                            <div class="text-xs opacity-80">δευτ.</div>
+                        </div>
+                    </div>
+                    <div class="text-xs opacity-80 mt-3">Λήγει: <span x-text="formatDate(me.license_expires_at)"></span></div>
+                </div>
+            </template>
+
+            <!-- Active → go to app + renew -->
+            <template x-if="me.license_status === 'active' && !justActivated">
+                <div class="space-y-2">
+                    <a href="/app" class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl">
+                        Είσοδος στην εφαρμογή →
+                    </a>
+                    <a href="/contact?edition=enterprise" class="ts-hide-pricing block w-full text-center bg-white border border-emerald-500 text-emerald-700 hover:bg-emerald-50 font-semibold py-3 rounded-xl">
+                        Επικοινωνία για ανανέωση πρόσβασης
+                    </a>
+                </div>
+            </template>
+
+            <!-- Expired → δοκιμή έκλεισε -->
+            <template x-if="me.license_status === 'expired'">
+                <div class="bg-slate-900 text-white rounded-xl p-5 text-center">
+                    <div class="text-2xl mb-1">🔒</div>
+                    <p class="font-bold">Ο δοκιμαστικός λογαριασμός έκλεισε.</p>
+                    <p class="text-sm text-slate-300 mt-1 leading-relaxed">
+                        Σας ευχαριστούμε που δοκιμάσατε το TenderSense.<br>
+                        Για συνδρομή, επικοινωνήστε με την <b>Infosphere Technologies</b>.
+                    </p>
+                </div>
+            </template>
+
+            <!-- Expired/Revoked → renew prominent -->
+            <template x-if="me.license_status === 'expired' || me.license_status === 'revoked'">
+                <a href="/contact?edition=enterprise" class="ts-hide-pricing block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl">
+                    Επικοινωνία για πρόσβαση
+                </a>
+            </template>
+
+            <!-- Pending/expired/revoked → δοκιμή + key form -->
+            <template x-if="me.license_status !== 'active'">
+                <div class="space-y-4">
+
+                    <form @submit.prevent="redeem()" class="space-y-4 pt-2 border-t border-slate-200">
+                    <div class="text-xs uppercase text-slate-500 font-semibold">Έχετε κλειδί ενεργοποίησης;</div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Κλειδί</label>
+                        <input type="text" required x-model="key"
+                               @input="key = key.toUpperCase()"
+                               placeholder="TS-XXXX-XXXX-XXXX-XXXX"
+                               class="w-full rounded-lg border-slate-300 font-mono uppercase tracking-wider text-center text-lg focus:ring-indigo-500 focus:border-indigo-500" />
+                    </div>
+                    <p x-show="error" x-text="error" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded p-2"></p>
+                    <button type="submit" :disabled="busy"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition">
+                        <span x-text="busy ? 'Επιβεβαίωση…' : 'Ενεργοποίηση'"></span>
+                    </button>
+                    </form>
+                </div>
+            </template>
+
+            <!-- Just activated success -->
+            <template x-if="justActivated">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-center">
+                    <div class="text-3xl mb-2">🎉</div>
+                    <p class="font-bold text-emerald-900">Επιτυχής ενεργοποίηση!</p>
+                    <p class="text-sm text-emerald-800 mt-1">Η συνδρομή λήγει: <strong x-text="formatDate(me.license_expires_at)"></strong></p>
+                    <a href="/app" class="inline-block mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-lg">
+                        Συνέχεια →
+                    </a>
+                </div>
+            </template>
+
+        </div>
+    </template>
+
+    <p class="text-xs text-center text-slate-500 mt-6">
+        Δεν έχεις κλειδί; <a href="mailto:sales@tendersense.gr" class="text-indigo-600 underline">Ζήτησε προσφορά</a>
+    </p>
+</div>
+
+<script>
+function activatePage() {
+    return {
+        loading: true,
+        busy: false,
+        me: null,
+        key: '',
+        error: '',
+        justActivated: false,
+        countdown: { days: '00', hours: '00', minutes: '00', seconds: '00' },
+        _tick: null,
+
+        async init() {
+            const token = localStorage.getItem('ts_token');
+            if (!token) { window.location.href = '/login'; return; }
+            try {
+                const r = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!r.ok) {
+                    localStorage.removeItem('ts_token');
+                    window.location.href = '/login';
+                    return;
+                }
+                this.me = await r.json();
+                if (this.me.is_admin) {
+                    window.location.href = '/admin';
+                    return;
+                }
+                this._startCountdown();
+            } catch (e) {
+                this.error = 'Σφάλμα δικτύου: ' + e.message;
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        _startCountdown() {
+            if (this._tick) clearInterval(this._tick);
+            const update = () => {
+                if (!this.me?.license_expires_at) return;
+                const exp = new Date(this.me.license_expires_at).getTime();
+                const now = Date.now();
+                let diff = Math.max(0, exp - now);
+                const days = Math.floor(diff / 86400000); diff -= days * 86400000;
+                const hours = Math.floor(diff / 3600000); diff -= hours * 3600000;
+                const minutes = Math.floor(diff / 60000); diff -= minutes * 60000;
+                const seconds = Math.floor(diff / 1000);
+                const pad = n => String(n).padStart(2, '0');
+                this.countdown = { days: pad(days), hours: pad(hours), minutes: pad(minutes), seconds: pad(seconds) };
+                if (exp - now <= 0 && this.me.license_status === 'active') {
+                    // Refresh server-side state
+                    this.init();
+                }
+            };
+            update();
+            this._tick = setInterval(update, 1000);
+        },
+
+        async redeem() {
+            this.error = '';
+            this.busy = true;
+            try {
+                const token = localStorage.getItem('ts_token');
+                const r = await fetch('/api/auth/redeem', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ key: this.key.trim().toUpperCase() }),
+                });
+                if (!r.ok) {
+                    const j = await r.json().catch(() => ({}));
+                    throw new Error(j.detail || 'Άκυρο κλειδί');
+                }
+                this.me = await r.json();
+                this.justActivated = true;
+                this.key = '';
+                this._startCountdown();
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.busy = false;
+            }
+        },
+
+        logout() {
+            if (window.tsLogout) { window.tsLogout(); return; }
+            localStorage.removeItem('ts_token');
+            window.location.href = '/';
+        },
+
+        statusLabel(s) {
+            return {
+                'pending': 'Σε αναμονή ενεργοποίησης',
+                'active': 'Ενεργή συνδρομή',
+                'expired': 'Έχει λήξει',
+                'revoked': 'Ανακλήθηκε',
+            }[s] || s;
+        },
+        statusHint() {
+            const s = this.me.license_status;
+            if (s === 'pending') return 'Πληκτρολόγησε το κλειδί που έλαβες με email.';
+            if (s === 'active') return 'Λήγει: ' + this.formatDate(this.me.license_expires_at);
+            if (s === 'expired') return 'Πληκτρολόγησε νέο κλειδί για ανανέωση.';
+            if (s === 'revoked') return 'Επικοινώνησε με τον διαχειριστή.';
+            return '';
+        },
+        formatDate(iso) {
+            if (!iso) return '—';
+            try { return new Date(iso).toLocaleString('el-GR'); }
+            catch { return iso; }
+        },
+    }
+}
+</script>
+</body>
+</html>

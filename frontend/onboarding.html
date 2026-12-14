@@ -1,0 +1,468 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Onboarding</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <style>
+        [x-cloak] { display: none !important; }
+        @keyframes ts-indeterminate {
+            0%   { left: -40%; }
+            50%  { left: 30%;  }
+            100% { left: 100%; }
+        }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav id="main-nav" class="flex gap-4 text-sm" style="display:none!important">
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+            <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="/onboarding" class="text-indigo-600 font-medium">+ Νέο ingestion</a>
+            <a href="#" onclick="tsLogout(); return false;"
+               class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+        <div id="wizard-label" class="text-sm text-slate-500">Onboarding wizard</div>
+    </div>
+</header>
+<script>
+    // Αν ο χρήστης έχει ήδη κάνει onboarding (έχει token), εμφάνισε πλήρες nav menu
+    if (localStorage.getItem('ts_token')) {
+        document.getElementById('main-nav').style.removeProperty('display');
+        document.getElementById('wizard-label').style.display = 'none';
+    }
+</script>
+
+<main x-data="onboarding()" x-init="init()" class="max-w-6xl mx-auto p-6">
+    <!-- Stepper -->
+    <ol class="flex items-center gap-3 mb-8 text-sm">
+        <li :class="step>=1 ? 'text-indigo-600 font-semibold' : 'text-slate-400'">1. Επιλογή τρόπου</li>
+        <li class="text-slate-300">›</li>
+        <li :class="step>=2 ? 'text-indigo-600 font-semibold' : 'text-slate-400'">2. Επεξεργασία</li>
+        <li class="text-slate-300">›</li>
+        <li :class="step>=3 ? 'text-indigo-600 font-semibold' : 'text-slate-400'">3. Έλεγχος & Approval</li>
+        <li class="text-slate-300">›</li>
+        <li :class="step>=4 ? 'text-indigo-600 font-semibold' : 'text-slate-400'">4. Ολοκλήρωση</li>
+    </ol>
+
+    <!-- ── Step 1 ── -->
+    <section x-show="step===1" class="space-y-6">
+
+        <!-- Portfolio panel (recent ingestion sessions) -->
+        <div x-show="portfolio.length > 0 || portfolioLoading" x-cloak
+             class="bg-white rounded-2xl shadow border border-slate-200 p-6">
+            <div class="flex items-center justify-between mb-4 gap-3 flex-wrap">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">📦 Το χαρτοφυλάκιό σας</h2>
+                    <p class="text-sm text-slate-500">Προηγούμενες σαρώσεις — κάντε κλικ για άμεση πρόσβαση χωρίς να ξεκινήσετε από την αρχή.</p>
+                </div>
+                <div class="flex items-center gap-2 text-sm">
+                    <label x-show="failedCount > 0" class="flex items-center gap-1 text-slate-600 cursor-pointer">
+                        <input type="checkbox" x-model="showFailed" class="rounded">
+                        <span>Εμφάνιση αποτυχημένων (<span x-text="failedCount"></span>)</span>
+                    </label>
+                    <button x-show="failedCount > 0" @click="cleanupFailed()"
+                            class="text-rose-600 hover:text-rose-800 px-2 py-1 rounded hover:bg-rose-50">
+                        🗑️ Καθάρισε αποτυχημένα
+                    </button>
+                    <button @click="loadPortfolio()" :disabled="portfolioLoading"
+                            class="text-slate-500 hover:text-indigo-600 disabled:opacity-50 px-2 py-1">
+                        <span x-show="!portfolioLoading">🔄 Ανανέωση</span>
+                        <span x-show="portfolioLoading">Φόρτωση…</span>
+                    </button>
+                </div>
+            </div>
+
+            <div x-show="portfolioError" x-text="portfolioError"
+                 class="mb-3 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3"></div>
+
+            <ul class="divide-y divide-slate-100">
+                <template x-for="s in visiblePortfolio" :key="s.session_id">
+                    <li class="py-3 flex items-center gap-3 hover:bg-slate-50 -mx-2 px-2 rounded-lg cursor-pointer group"
+                        @click="openPortfolioSession(s)">
+                        <div class="text-2xl shrink-0">
+                            <span x-show="s.mode==='website'">🌐</span>
+                            <span x-show="s.mode==='pdf'">📄</span>
+                            <span x-show="s.mode==='chat'">💬</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-medium text-slate-800 truncate" x-text="portfolioLabel(s)"></span>
+                                <span class="text-xs px-2 py-0.5 rounded-full"
+                                      :class="portfolioStatusBadge(s).cls"
+                                      x-text="portfolioStatusBadge(s).txt"></span>
+                            </div>
+                            <div class="text-xs text-slate-500 mt-0.5">
+                                <span x-show="s.drafts_count > 0">
+                                    <span x-text="s.drafts_count"></span> προϊόντα
+                                </span>
+                                <span x-show="s.approved_count > 0">
+                                    · <span x-text="s.approved_count"></span> εγκεκριμένα
+                                </span>
+                                <span x-show="s.pages_crawled > 0">
+                                    · <span x-text="s.pages_crawled"></span> σελίδες
+                                </span>
+                                <span class="text-slate-400">· <span x-text="portfolioWhen(s)"></span></span>
+                            </div>
+                        </div>
+                        <button @click="deleteSession(s, $event)"
+                                class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-600 p-1 rounded transition"
+                                title="Διαγραφή">🗑️</button>
+                        <div class="text-slate-400 text-lg">›</div>
+                    </li>
+                </template>
+            </ul>
+        </div>
+
+        <!-- New scan options -->
+        <div>
+            <h2 class="text-base font-semibold text-slate-700 mb-3">
+                <span x-show="portfolio.length > 0">➕ Νέα σάρωση</span>
+                <span x-show="portfolio.length === 0 && !portfolioLoading">Πώς θέλετε να ξεκινήσετε;</span>
+            </h2>
+            <div class="grid md:grid-cols-3 gap-4">
+                <button @click="startNewScan('gemi')" class="card text-left ring-2 ring-violet-300">
+                    <div class="text-3xl mb-2">🏢</div>
+                    <h3 class="font-bold text-lg mb-1">Πες μας το ΑΦΜ σου</h3>
+                    <p class="text-sm text-slate-600">Από το ΓΕΜΗ (ΚΑΔ + σκοπός) φτιάχνουμε αυτόματα το σχέδιο του καταλόγου σου με CPV — θα το ελέγξεις και θα το εγκρίνεις εσύ!</p>
+                </button>
+                <button @click="startNewScan('pdf')" class="card text-left">
+                    <div class="text-3xl mb-2">📄</div>
+                    <h3 class="font-bold text-lg mb-1">Ανέβασε PDF</h3>
+                    <p class="text-sm text-slate-600">Catalog, datasheet, price list. Πολλαπλά αρχεία υποστηρίζονται.</p>
+                </button>
+                <button @click="startNewScan('website')" class="card text-left">
+                    <div class="text-3xl mb-2">🌐</div>
+                    <h3 class="font-bold text-lg mb-1">Δείξε website</h3>
+                    <p class="text-sm text-slate-600">Δώσε το URL της εταιρείας — θα ανακαλύψουμε τα προϊόντα μόνοι μας.</p>
+                </button>
+                <button @click="startNewScan('chat')" class="card text-left">
+                    <div class="text-3xl mb-2">💬</div>
+                    <h3 class="font-bold text-lg mb-1">Πες με λόγια</h3>
+                    <p class="text-sm text-slate-600">Περίγραψε τι πουλάτε σε φυσική γλώσσα. Ιδανικό για γρήγορο start.</p>
+                </button>
+                <a href="/knowledge#margin" class="card text-left block">
+                    <div class="text-3xl mb-2">🧾</div>
+                    <h3 class="font-bold text-lg mb-1">Τιμολόγια αγοράς</h3>
+                    <p class="text-sm text-slate-600">Ανέβασε τιμολόγια υλικών — το σύστημα διαβάζει τιμές &amp; ποσότητες και ξεκλειδώνει το πραγματικό κόστος έργων (Margin Sentinel) στο Company BI.</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Step 2 ── -->
+    <section x-show="step===2" class="bg-white rounded-2xl shadow border border-slate-200 p-6">
+        <button @click="step=1" class="text-sm text-slate-500 hover:text-slate-800 mb-4">← Πίσω</button>
+
+        <!-- PDF input -->
+        <template x-if="mode==='pdf'">
+            <div>
+                <h2 class="text-xl font-bold mb-4">Ανέβασε PDF αρχεία καταλόγου</h2>
+                <input type="file" multiple accept="application/pdf" @change="filesPicked($event)"
+                       class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-medium hover:file:bg-indigo-100" />
+                <p x-show="files.length" class="mt-3 text-sm text-slate-600">
+                    <span x-text="files.length"></span> αρχείο/α έτοιμα.
+                </p>
+                <button @click="submitPdf()" :disabled="!files.length || busy"
+                        class="mt-4 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold px-5 py-2.5 rounded-lg">
+                    <span x-text="busy ? 'Επεξεργασία…' : 'Ξεκίνα'"></span>
+                </button>
+            </div>
+        </template>
+
+        <!-- Website input -->
+        <!-- GEMI input -->
+        <template x-if="mode==='gemi'">
+            <div class="bg-white rounded-2xl shadow border border-slate-200 p-6 space-y-4">
+                <h2 class="text-xl font-bold mb-1">🏢 Πες μας το ΑΦΜ σου</h2>
+                <p class="text-sm text-slate-500">Από το ΓΕΜΗ (ΚΑΔ + σκοπός) θα φτιάξουμε το σχέδιο του καταλόγου σου με CPV — μετά το ελέγχεις και εγκρίνεις εσύ!</p>
+                <div class="flex gap-3 flex-wrap items-center">
+                    <input type="text" inputmode="numeric" maxlength="9" x-model="gemiAfm"
+                           placeholder="ΑΦΜ (9 ψηφία)"
+                           class="rounded-lg border border-slate-300 px-3 py-2 text-sm w-44">
+                    <button @click="submitGemi()" :disabled="!gemiAfm || busy"
+                            class="px-4 py-2 rounded-lg bg-violet-700 hover:bg-violet-800 disabled:opacity-50 text-white text-sm font-semibold">
+                        🤖 Ανάλυση ΓΕΜΗ
+                    </button>
+                    <button @click="step=1" class="text-sm text-slate-500 hover:text-slate-800">← Πίσω</button>
+                </div>
+            </div>
+        </template>
+
+        <template x-if="mode==='website'">
+            <div>
+                <h2 class="text-xl font-bold mb-4">Δείξε μας το website σας</h2>
+                <input type="url" required x-model="websiteUrl" placeholder="https://mycompany.gr/products"
+                       class="w-full rounded-lg border-slate-300 focus:ring-indigo-500 focus:border-indigo-500" />
+                <p class="text-xs text-slate-500 mt-2">Ο agent θα κάνει polite parallel crawl (max 200 σελίδες, 8 ταυτόχρονα requests). Σε μεγάλα sites χρησιμοποιεί πρώτα το <code>sitemap.xml</code> για ταχύτητα.</p>
+                <button @click="submitWebsite()" :disabled="!websiteUrl || busy"
+                        class="mt-4 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold px-5 py-2.5 rounded-lg">
+                    <span x-text="busy ? 'Crawling…' : 'Ξεκίνα crawl'"></span>
+                </button>
+            </div>
+        </template>
+
+        <!-- Chat input -->
+        <template x-if="mode==='chat'">
+            <div>
+                <h2 class="text-xl font-bold mb-4">Περίγραψε τι πουλάτε</h2>
+                <textarea x-model="chatText" rows="8" placeholder="π.χ. Πουλάμε servers HP/Dell, switches Cisco, UPS APC, cabling, racks. Επίσης είμαστε αντιπρόσωποι Fortinet."
+                          class="w-full rounded-lg border-slate-300 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                <button @click="submitChat()" :disabled="!chatText.trim() || busy"
+                        class="mt-4 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold px-5 py-2.5 rounded-lg">
+                    <span x-text="busy ? 'Σκέφτομαι…' : 'Δημιούργησε κατάλογο'"></span>
+                </button>
+            </div>
+        </template>
+
+        <!-- ── Συνέντευξη (clarifying questions) ── -->
+        <div x-show="awaitingInterview" x-cloak
+             class="mt-6 bg-indigo-50 border border-indigo-200 rounded-xl p-5 space-y-4">
+            <div class="font-semibold text-indigo-900">Ο agent θέλει να γίνει πιο ακριβής — 2-3 γρήγορες ερωτήσεις:</div>
+            <template x-for="(q, i) in clarifyingQuestions" :key="i">
+                <div class="flex items-start gap-2 text-sm text-slate-800">
+                    <span class="font-bold text-indigo-600" x-text="(i+1) + '.'"></span>
+                    <span x-text="q"></span>
+                </div>
+            </template>
+            <textarea x-model="interviewAnswers" rows="4"
+                      placeholder="Απάντησέ τα ελεύθερα — π.χ. «Ναι, νοικιάζουμε και διαχειριζόμαστε. Εμπορικά και κατοικίες. Με πιστοποιημένο προσωπικό.»"
+                      class="w-full rounded-lg border-slate-300 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+            <button @click="submitInterview()" :disabled="!interviewAnswers.trim() || busy"
+                    class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold px-5 py-2.5 rounded-lg">
+                <span x-text="busy ? 'Σκέφτομαι…' : 'Συνέχισε →'"></span>
+            </button>
+        </div>
+
+        <!-- ── Live progress panel (visible while busy) ── -->
+        <div x-show="busy && progressPhase" x-cloak
+             class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+            <div class="flex items-center gap-3">
+                <!-- Animated spinner — visible whenever busy -->
+                <svg class="w-5 h-5 animate-spin text-indigo-600" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4zm2 5.3A8 8 0 014 12H0c0 3 1.1 5.8 3 7.9l3-2.6z"></path>
+                </svg>
+                <div class="font-semibold text-slate-800">
+                    <span x-show="progressPhase==='starting'">Προετοιμασία…</span>
+                    <span x-show="progressPhase==='sitemap'">🗺️ Αναζήτηση sitemap</span>
+                    <span x-show="progressPhase==='crawling'">🕷️ Σάρωση σελίδων</span>
+                    <span x-show="progressPhase==='extracting'">📄 Σύνθεση κειμένου</span>
+                    <span x-show="progressPhase==='embedding'">🧠 Embedding καταλόγου</span>
+                    <span x-show="progressPhase==='normalizing'">🤖 Εξαγωγή προϊόντων (AI)</span>
+                    <span x-show="progressPhase==='synonyms'">🔤 Παραγωγή συνωνύμων (AI)</span>
+                    <span x-show="progressPhase==='cpv'">🏷️ Αντιστοίχιση CPV κωδικών (AI)</span>
+                    <span x-show="progressPhase==='done'">✅ Ολοκληρώθηκε</span>
+                    <span x-show="progressPhase==='failed'" class="text-rose-600">❌ Αποτυχία</span>
+                </div>
+                <span x-show="progressPhase==='crawling' && progressTotal > 0"
+                      class="ml-auto text-sm text-slate-600 tabular-nums">
+                    <span x-text="progressDone"></span> / <span x-text="progressTotal"></span>
+                </span>
+                    <span x-show="progressPhase==='embedding' && progressTotal > 0"
+                        class="ml-auto text-sm text-slate-600 tabular-nums">
+                      chunks <span x-text="sourceEmbeddingCount || progressDone"></span> / <span x-text="progressTotal"></span>
+                    </span>
+                <span x-show="['normalizing','synonyms','cpv'].includes(progressPhase) && progressTotal > 0"
+                      class="ml-auto text-sm text-slate-600 tabular-nums">
+                    batch <span x-text="progressDone"></span> / <span x-text="progressTotal"></span>
+                </span>
+                <span x-show="progressPhase!=='crawling' && elapsedSec > 0"
+                      class="ml-auto text-sm text-slate-500 tabular-nums">
+                    ⏱ <span x-text="Math.floor(elapsedSec/60)+':'+String(elapsedSec%60).padStart(2,'0')"></span>
+                </span>
+            </div>
+
+            <!-- Determinate bar for crawling -->
+            <div x-show="progressPhase==='crawling'" class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div class="bg-indigo-500 h-2 transition-all duration-300"
+                     :style="`width: ${progressTotal > 0 ? Math.min(100, (progressDone / progressTotal) * 100) : 5}%`"></div>
+            </div>
+
+            <!-- Determinate bar for AI phases when total known -->
+              <div x-show="['embedding','normalizing','synonyms','cpv'].includes(progressPhase) && progressTotal > 0"
+                 class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div class="bg-indigo-500 h-2 transition-all duration-300"
+                     :style="`width: ${Math.min(100, (((progressPhase==='embedding' ? (sourceEmbeddingCount || progressDone) : progressDone) || 0) / progressTotal) * 100)}%`"></div>
+            </div>
+
+            <!-- Indeterminate bar fallback (AI phases without known total) -->
+              <div x-show="['embedding','normalizing','synonyms','cpv','extracting'].includes(progressPhase) && progressTotal === 0"
+                 class="w-full bg-slate-200 rounded-full h-2 overflow-hidden relative">
+                <div class="absolute inset-y-0 bg-indigo-500 rounded-full"
+                     style="width: 35%; animation: ts-indeterminate 1.6s ease-in-out infinite;"></div>
+            </div>
+
+            <p x-show="progressMessage" class="text-sm text-slate-700" x-text="progressMessage"></p>
+            <p x-show="progressUrl && progressPhase==='crawling'"
+               class="text-xs text-slate-500 font-mono truncate" :title="progressUrl">
+                ↳ <span x-text="progressUrl"></span>
+            </p>
+            <p x-show="['normalizing','synonyms','cpv'].includes(progressPhase)"
+               class="text-xs text-slate-500 italic">
+                Το AI επεξεργάζεται το περιεχόμενο σε batches. Αυτό μπορεί να διαρκέσει 1-5 λεπτά για μεγάλα websites — παρακαλούμε μην κλείσετε τη σελίδα.
+            </p>
+            <p x-show="pagesCrawled > 0 && progressPhase !== 'crawling'" class="text-xs text-slate-500">
+                Σαρώθηκαν <span class="font-semibold" x-text="pagesCrawled"></span> σελίδες ·
+                <span x-text="rawChars.toLocaleString('el-GR')"></span> χαρακτήρες
+            </p>
+        </div>
+
+        <p x-show="error" x-text="error" class="mt-4 text-sm text-red-600"></p>
+    </section>
+
+    <!-- ── Step 3: Review ── -->
+    <section x-show="step===3" class="space-y-4">
+        <!-- Cached-result banner -->
+        <div x-show="cachedSession" x-cloak
+             class="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm text-amber-900">
+                <span class="font-semibold">💾 Έτοιμα αποτελέσματα από προηγούμενη σάρωση.</span>
+                Δεν χρειάστηκε νέα σάρωση. Αν θες φρέσκα δεδομένα, πάτα <em>Νέα σάρωση</em>.
+            </div>
+            <button @click="step=1; cachedSession=false; submitWebsite(true)"
+                    :disabled="busy"
+                    class="px-3 py-2 text-sm rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-amber-900 font-semibold">
+                🔄 Νέα σάρωση
+            </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-lg font-bold">Βρήκα <span x-text="drafts.length"></span> προϊόντα</h2>
+                <p class="text-sm text-slate-500">
+                    <span x-text="rawChars.toLocaleString('el-GR')"></span> χαρακτήρες
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <button @click="toggleAll(true)" class="px-3 py-2 text-sm rounded-lg border border-slate-300 hover:bg-slate-50">Επιλογή όλων</button>
+                <button @click="toggleAll(false)" class="px-3 py-2 text-sm rounded-lg border border-slate-300 hover:bg-slate-50">Καμία</button>
+                <button @click="approve()" :disabled="approvedCount===0 || busy"
+                        class="px-4 py-2 text-sm rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold">
+                    <span x-text="busy ? 'Αποθήκευση…' : `Αποθήκευση & Ολοκλήρωση (${approvedCount})`"></span>
+                </button>
+            </div>
+        </div>
+        <p x-show="busy" class="text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+            Αποθηκεύουμε τον κατάλογο και ξεκινάμε indexing + AI στο background — σε λίγα δευτερόλεπτα θα δεις το βήμα «Ολοκλήρωση».
+        </p>
+
+        <div class="bg-white rounded-2xl shadow border border-slate-200 overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-700 text-left">
+                    <tr>
+                        <th class="px-3 py-2 w-10"></th>
+                        <th class="px-3 py-2">SKU</th>
+                        <th class="px-3 py-2">Όνομα</th>
+                        <th class="px-3 py-2">Κατηγορία</th>
+                        <th class="px-3 py-2">Brand</th>
+                        <th class="px-3 py-2">Synonyms (AI)</th>
+                        <th class="px-3 py-2">CPV</th>
+                        <th class="px-3 py-2">Conf.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="(d, i) in drafts" :key="d.sku">
+                        <tr :class="d.needs_review ? 'bg-amber-50' : ''" class="border-t border-slate-100">
+                            <td class="px-3 py-2"><input type="checkbox" x-model="approvals[d.sku]" /></td>
+                            <td class="px-3 py-2 font-mono text-xs" x-text="d.sku"></td>
+                            <td class="px-3 py-2">
+                                <input class="w-full bg-transparent border-0 focus:ring-0 p-0" x-model="d.name" />
+                                <div x-show="d.benchmark" class="text-[10px] text-emerald-700 font-semibold mt-0.5"
+                                     x-text="d.benchmark ? (d.benchmark.note + ': €' + d.benchmark.avg_eur.toLocaleString('el-GR') + ' (n=' + d.benchmark.n_contracts + ')') : ''"></div>
+                            </td>
+                            <td class="px-3 py-2"><input class="w-full bg-transparent border-0 focus:ring-0 p-0" x-model="d.category" /></td>
+                            <td class="px-3 py-2"><input class="w-full bg-transparent border-0 focus:ring-0 p-0" x-model="d.manufacturer" /></td>
+                            <td class="px-3 py-2 text-xs">
+                                <div class="flex flex-wrap gap-1">
+                                    <template x-for="s in (d.ai_generated_synonyms||[]).slice(0,5)">
+                                        <span class="px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded" x-text="s"></span>
+                                    </template>
+                                </div>
+                            </td>
+                            <td class="px-3 py-2 text-xs font-mono" x-text="(d.ai_generated_cpv||[]).join(', ')"></td>
+                            <td class="px-3 py-2 text-xs" x-text="(d.confidence||0).toFixed(2)"></td>
+                        </tr>
+                    </template>
+                    <tr x-show="!drafts.length">
+                        <td colspan="8" class="px-3 py-6 text-center text-slate-500">
+                            Δεν βρέθηκαν προϊόντα. Δοκίμασε άλλο τρόπο εισαγωγής.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ── Step 4: Done ── -->
+    <section x-show="step===4" class="bg-white rounded-2xl shadow border border-slate-200 p-8">
+        <div class="text-center">
+            <div class="text-5xl mb-3">✅</div>
+            <h2 class="text-2xl font-bold text-slate-900">Έτοιμο</h2>
+            <p class="text-slate-600 mt-2">Αποθηκεύτηκαν <span x-text="savedCount" class="font-semibold"></span> προϊόντα στον κατάλογό σου.</p>
+            <p class="text-sm text-slate-500 mt-2">Οι πηγές σαρώνουν στο background και τα matches ενημερώνονται αυτόματα.</p>
+        </div>
+
+        <!-- Γραμμική ροή: Κατάλογος ✅ → Knowledge Base → Matches -->
+        <div class="mt-8 grid md:grid-cols-3 gap-4 max-w-3xl mx-auto">
+            <div class="border-2 border-emerald-200 bg-emerald-50 rounded-xl p-5 text-center">
+                <div class="text-xs font-bold text-emerald-700 mb-1">ΒΗΜΑ 1 ✓</div>
+                <div class="text-2xl mb-1">📦</div>
+                <div class="font-bold text-slate-800">Κατάλογος</div>
+                <div class="text-xs text-slate-600 mt-1">Έτοιμος</div>
+            </div>
+            <div class="border-2 border-indigo-300 bg-indigo-50 rounded-xl p-5 text-center">
+                <div class="text-xs font-bold text-indigo-700 mb-1">ΒΗΜΑ 2 — ΕΠΟΜΕΝΟ</div>
+                <div class="text-2xl mb-1">📚</div>
+                <div class="font-bold text-slate-800">Knowledge Base</div>
+                <div class="text-xs text-slate-600 mt-1">Ανέβασε τεχνικά φυλλάδια &amp; πιστοποιητικά</div>
+                <a href="/knowledge" class="mt-3 inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">Πήγαινε στο Knowledge Base →</a>
+            </div>
+            <div class="border-2 border-slate-200 bg-slate-50 rounded-xl p-5 text-center">
+                <div class="text-xs font-bold text-slate-500 mb-1">ΒΗΜΑ 3</div>
+                <div class="text-2xl mb-1">🎯</div>
+                <div class="font-bold text-slate-800">Matches</div>
+                <div class="text-xs text-slate-600 mt-1">Τα matches ενημερώνονται αυτόματα μετά το KB</div>
+                <a href="/matches" class="mt-3 inline-block bg-white hover:bg-slate-100 text-slate-700 font-semibold px-4 py-2 rounded-lg text-sm border border-slate-300">Πήγαινε στα Matches →</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="/static/js/api.js?v=20261022-context3"></script>
+<script src="/static/js/onboarding.js"></script>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+</body>
+</html>

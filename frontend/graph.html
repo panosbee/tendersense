@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Γράφος Δημόσιων Έργων</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script src="/static/js/vis-network.min.js"></script>
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/graph.js?v=20261028-graph4"></script>
+    <style>
+        #graph-canvas { width: 100%; height: calc(100vh - 190px); min-height: 480px; background: #f8fafc; border-radius: 12px; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 9999px; display: inline-block; }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-[1400px] mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-7 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">Γράφος Δημόσιων Έργων</span>
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/app" data-role="supplier" class="text-slate-600 hover:text-slate-900">Catalog</a>
+            <a href="/opportunities" data-role="supplier" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/radar" data-role="supplier" class="text-slate-600 hover:text-slate-900">Radar</a>
+            <a href="/authority" data-role="authority" style="display:none" class="text-emerald-600 font-medium">🏛 Φορέας</a>
+            <a href="/graph" class="text-indigo-600 font-medium">🕸 Γράφος</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="#" id="graph-logout" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-[1400px] mx-auto p-4">
+    <section id="unified-graph-panel" class="bg-white border border-indigo-200 rounded-xl p-4 mb-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+                <div class="font-bold text-slate-900">Unified Cross-Graph
+                    <span class="text-[10px] align-middle px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">NEW</span>
+                </div>
+                <div class="text-xs text-slate-500">
+                    Ενιαίο edge ledger από procurement, market, ownership, intel και project graphs.
+                    Η παλιά project-only προβολή παραμένει παρακάτω ως «Project Lifecycle».
+                </div>
+            </div>
+            <div class="text-right">
+                <div id="unified-quality" class="text-xs text-slate-500">Φόρτωση unified graph…</div>
+                <div id="unified-model" class="text-[10px] text-amber-700 mt-1">Model: φόρτωση…</div>
+            </div>
+        </div>
+        <div class="grid md:grid-cols-3 gap-2 mt-3 text-[11px] text-slate-600">
+            <div class="bg-slate-50 rounded-lg p-2"><b>Ο γράφος είναι evidence, όχι απάντηση.</b> Δείχνει από πού προκύπτει μια σχέση.</div>
+            <div class="bg-slate-50 rounded-lg p-2"><b>Ξεκίνα από entity ή path.</b> Οι κοινοί κόμβοι χωρίς evidence path δεν είναι συμπέρασμα.</div>
+            <div class="bg-slate-50 rounded-lg p-2"><b>Research Preview ≠ probability.</b> Είναι ranked candidates με disclaimer, όχι automated decision.</div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-3 mt-4">
+            <div class="border border-slate-200 rounded-lg p-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Entity graph</label>
+                <div class="flex gap-2">
+                    <input id="unified-entity" type="text"
+                           placeholder="company:094289349 · authority:… · tender:…"
+                           class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs flex-1" />
+                    <button id="unified-entity-load"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Φόρτωση</button>
+                </div>
+                <div id="unified-entity-result" class="mt-2 text-xs text-slate-500"></div>
+            </div>
+            <div class="border border-slate-200 rounded-lg p-3">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Path finder</label>
+                <div class="flex gap-2">
+                    <input id="unified-src" type="text" placeholder="src entity"
+                           class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs flex-1" />
+                    <input id="unified-dst" type="text" placeholder="dst entity"
+                           class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs flex-1" />
+                    <button id="unified-path-load"
+                            class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Path</button>
+                </div>
+                <div id="unified-path-result" class="mt-2 text-xs text-slate-500"></div>
+            </div>
+        </div>
+        <div id="unified-preview" class="hidden mt-4 border border-amber-200 bg-amber-50 rounded-lg p-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                    <div class="text-sm font-bold text-amber-900">Research Preview — experimental ranking</div>
+                    <div class="text-xs text-amber-800">
+                        Όχι production probability, όχι επενδυτική/νομική συμβουλή, όχι automated decision.
+                        Επιλέγει candidate authorities από το unified graph και τις κατατάσσει.
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2 mt-2">
+                <input id="unified-preview-company" type="text" placeholder="ΑΦΜ εταιρείας, π.χ. 094289349"
+                       class="border border-amber-300 rounded-lg px-3 py-1.5 text-xs flex-1 bg-white" />
+                <button id="unified-preview-load"
+                        class="bg-amber-700 hover:bg-amber-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Preview</button>
+            </div>
+            <div id="unified-preview-result" class="mt-2 text-xs text-amber-900"></div>
+        </div>
+        <div id="unified-brief" class="hidden mt-4 border border-emerald-200 bg-emerald-50 rounded-lg p-3">
+            <div class="text-sm font-bold text-emerald-900">Τι σημαίνει για το group σας</div>
+            <div class="text-[11px] text-emerald-800">Δημόσιο αποτύπωμα από ΚΗΜΔΗΣ/Διαύγεια. Δεν περιλαμβάνονται ιδιωτικές δραστηριότητες — δεν είναι πρόβλεψη ή επενδυτική συμβουλή.</div>
+            <div id="unified-brief-period" class="text-[10px] text-emerald-700 mt-0.5"></div>
+            <div id="unified-brief-items" class="grid md:grid-cols-2 gap-2 mt-2"></div>
+            <div id="unified-brief-context" class="text-[10px] text-emerald-800 mt-1"></div>
+            <div id="unified-brief-note" class="text-[10px] text-emerald-700 mt-2"></div>
+            <div class="flex gap-2 mt-2">
+                <button type="button" data-brief-feedback="useful" class="px-2 py-1 rounded bg-emerald-700 text-white text-[10px]">Χρήσιμο</button>
+                <button type="button" data-brief-feedback="not_useful" class="px-2 py-1 rounded bg-slate-700 text-white text-[10px]">Δεν είναι ακριβές</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="flex items-center justify-between mb-2">
+        <div class="font-bold text-slate-900">Project Lifecycle <span class="text-xs font-normal text-slate-500">(legacy project graph)</span></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+        <select id="graph-stage" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+            <option value="live">Live — ζωντανές προκηρύξεις</option>
+            <option value="all">Όλα τα στάδια</option>
+            <option value="funding_call">Μόνο: Πρόσκληση/χρηματοδότηση</option>
+            <option value="included">Μόνο: Ένταξη</option>
+            <option value="tendered">Μόνο: Προκήρυξη/Σύμβαση</option>
+            <option value="paid">Μόνο: Πληρωμές</option>
+        </select>
+        <input id="graph-authority" type="text" placeholder="Φιλτράρισμα φορέα (π.χ. ΘΕΣΣΑΛΙΑΣ)…"
+               class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64" />
+        <button id="graph-apply" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg text-sm">Εφαρμογή</button>
+        <button id="graph-reset" class="border border-slate-300 text-slate-600 hover:bg-slate-50 px-4 py-1.5 rounded-lg text-sm">↻ Καθαρισμός</button>
+        <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 ml-1">
+            <input type="checkbox" id="graph-authnodes" class="accent-indigo-600" /> Κόμβοι φορέων
+        </label>
+        <span id="graph-stats" class="text-xs text-slate-500"></span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4">
+        <div>
+            <div id="graph-canvas"></div>
+            <div class="flex flex-wrap gap-4 mt-3 text-xs" id="graph-legend"></div>
+        </div>
+        <aside class="space-y-3">
+            <!-- 📋 Review Queue — fuzzy contract links! -->
+<section class="mt-5 bg-white border border-slate-200 rounded-xl p-4">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+            <div class="font-bold text-slate-900">📋 Πιθανές συνδέσεις συμβάσεων — κρίνε εσύ</div>
+            <div class="text-xs text-slate-500">Το σύστημα βρήκε ύποπτες-αλλά-όχι-βέβαιες συνδέσεις (score 0.6–0.75). Μόνο με την έγκρισή σου πάνε στο έργο (link_method: human_approved!).</div>
+        </div>
+        <span id="review-count" class="text-xs px-2 py-1 rounded-full bg-amber-50 text-amber-700 font-bold">…</span>
+    </div>
+    <div id="review-list" class="mt-3 space-y-2"></div>
+</section>
+
+<div id="graph-node-info" class="bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-500">
+                Κάνε κλικ σε κόμβο για λεπτομέρειες. Τράβηξε/ζουμ για πλοήγηση.
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-500 leading-relaxed">
+                <b class="text-slate-700">Τι βλέπεις:</b> κάθε έγχρωμος κόμβος = ένα δημόσιο έργο
+                του γράφου (χρώμα = στάδιο ζωής, μέγεθος = αξία) — οι σκούροι κόμβοι =
+                φορείς. Κάθε ακμή είναι ντετερμινιστική συμμετοχή φορέα σε έργο
+                (κωδικοί ΟΠΣ/ΑΔΑ/ΑΔΑΜ — confidence 1.0). Το δίκτυο αποκαλύπτει ποιοι
+                φορείς μοιράζονται χρηματοδοτικά προγράμματα και έργα.
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

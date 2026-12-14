@@ -1,0 +1,21 @@
+# /etc/systemd/system/tendersense-2.service
+# WEB instance #2 — ίδιο app, port 8302, ΠΟΤΕ crawlers (CRAWLER_ENABLED=false).
+[Unit]
+Description=TenderSense web backend #2 (FastAPI, 6 workers)
+After=network.target docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/tendersense
+EnvironmentFile=/var/www/tendersense/.env
+Environment=CRAWLER_ENABLED=false
+ExecStart=/var/www/tendersense/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 6 --bind 127.0.0.1:8302 --timeout 300 --graceful-timeout 15 backend.main:app
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=30
+MemoryMax=8G
+MemoryHigh=6G
+
+[Install]
+WantedBy=multi-user.target

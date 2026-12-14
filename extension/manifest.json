@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "TenderSense — Δημόσια Έργα & Εταιρείες",
+  "version": "1.0.0",
+  "description": "Γρήγορη αναζήτηση εταιρειών, συμβάσεων και κινδύνου από το TenderSense, με το API key σου.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": [
+    "https://tendersense.gr/*",
+    "https://*.tendersense.gr/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TenderSense"
+  }
+}

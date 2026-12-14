@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <title>TenderSense</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <strong>TenderSense</strong>
+    <span class="sub">Δημόσια έργα &amp; εταιρείες</span>
+  </header>
+
+  <section id="keyBox">
+    <label for="apiKey">API Key (από Settings → API &amp; MCP)</label>
+    <div class="row">
+      <input id="apiKey" type="password" placeholder="ts_live_…" autocomplete="off" />
+      <button id="saveKey">Αποθήκευση</button>
+    </div>
+    <p class="hint">Κάθε αναζήτηση καταναλώνει credits του οργανισμού σου.</p>
+  </section>
+
+  <section id="searchBox">
+    <div class="row">
+      <input id="query" type="text" placeholder="ΑΦΜ ή επωνυμία…" />
+      <button id="search">Αναζήτηση</button>
+    </div>
+    <div id="status" class="hint"></div>
+    <div id="results"></div>
+  </section>
+
+  <footer>
+    <a id="openApp" href="https://tendersense.gr" target="_blank" rel="noopener">Άνοιγμα TenderSense</a>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

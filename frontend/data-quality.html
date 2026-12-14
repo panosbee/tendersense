@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data Quality — TenderSense OS</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/enterprise.css" />
+    <meta name="description" content="Data quality του TenderSense: deterministic ευρήματα, κάλυψη πηγών, φρεσκάδα και διαφάνεια — χωρίς εικασίες." />
+
+    <link rel="canonical" href="https://tendersense.gr/data-quality" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta property="og:title" content="Data Quality — TenderSense OS" />
+    <meta property="og:description" content="Data quality του TenderSense: deterministic ευρήματα, κάλυψη πηγών, φρεσκάδα και διαφάνεια — χωρίς εικασίες." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tendersense.gr/data-quality" />
+    <meta property="og:image" content="https://tendersense.gr/static/og-image.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Data Quality — TenderSense OS",
+  "description": "Data quality του TenderSense: deterministic ευρήματα, κάλυψη πηγών, φρεσκάδα και διαφάνεια — χωρίς εικασίες.",
+  "url": "https://tendersense.gr/data-quality",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "TenderSense OS",
+    "url": "https://tendersense.gr/"
+  }
+}
+    </script>
+</head>
+<body>
+<header class="ent-section" style="padding:0;border-bottom:1px solid #e2e8f0">
+    <div class="ent-wrap" style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px">
+        <a href="/" style="display:flex;align-items:center;gap:12px">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" style="height:30px;width:auto">
+        </a>
+        <nav style="display:flex;gap:18px;font-size:14px">
+            <a href="/data-coverage" style="color:#475467">Κάλυψη</a>
+            <a href="/model-governance" style="color:#475467">Model Governance</a>
+            <a href="/docs" style="color:#475467">Docs</a>
+        </nav>
+    </div>
+</header>
+
+<main class="ent-wrap" style="max-width:1080px;padding:48px 24px 64px">
+    <span class="ent-eyebrow">Honest data</span>
+    <h1 class="ent-h1" style="margin-top:14px">Data Quality</h1>
+    <p style="color:#475467;max-width:780px;margin-top:14px;font-size:17px;line-height:1.7">
+        Δεν κρύβουμε τα κενά. Εδώ βλέπετε <b>τι λείπει, τι είναι ύποπτο και πόσο
+        φρέσκα</b> είναι τα δεδομένα — με deterministic ελέγχους και ρητή
+        σήμανση. Ό,τι δεν τεκμηριώνεται, δηλώνεται.
+    </p>
+
+    <div class="ent-stats" style="margin-top:30px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <div class="ent-stat"><div class="n" id="dq-companies">—</div><div class="l">εταιρείες γράφου</div></div>
+        <div class="ent-stat"><div class="n" id="dq-awards-companies">—</div><div class="l">από Διαύγεια</div></div>
+        <div class="ent-stat"><div class="n" id="dq-edges">—</div><div class="l">σχέσεις</div></div>
+        <div class="ent-stat"><div class="n" id="dq-financials">—</div><div class="l">με οικονομικά</div></div>
+        <div class="ent-stat"><div class="n emerald" id="dq-amounts">—</div><div class="l">ύποπτα ποσά</div></div>
+    </div>
+
+    <section style="margin-top:36px">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px">
+            <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px">Σύνοψη</div>
+            <div id="dq-summary" style="font-size:14px;color:#475467;line-height:1.7">Φόρτωση…</div>
+            <div id="dq-narration" style="font-size:14px;color:#334155;line-height:1.8;margin-top:10px;display:none"></div>
+        </div>
+    </section>
+
+    <section style="margin-top:28px">
+        <h2 style="font-size:20px;font-weight:700;color:#0f172a">Κενά &amp; κάλυψη</h2>
+        <div id="dq-gaps" style="margin-top:14px;display:grid;gap:10px"></div>
+    </section>
+
+    <section style="margin-top:28px">
+        <h2 style="font-size:20px;font-weight:700;color:#0f172a">Φρεσκάδα πηγών</h2>
+        <div id="dq-fresh" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
+    </section>
+
+    <section id="dq-amounts-section" style="margin-top:28px;display:none">
+        <h2 style="font-size:20px;font-weight:700;color:#0f172a">Ύποπτα ποσά (δείγμα)</h2>
+        <div style="overflow-x:auto;margin-top:12px">
+            <table class="ent-table" style="width:100%;font-size:12.5px">
+                <thead><tr>
+                    <th style="text-align:left">ΑΔΑΜ</th>
+                    <th style="text-align:left">Φορέας</th>
+                    <th style="text-align:right">Ποσό πηγής</th>
+                    <th style="text-align:right">Εναλλακτικό</th>
+                </tr></thead>
+                <tbody id="dq-amounts-body"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer style="border-top:1px solid #e2e8f0">
+    <div class="ent-wrap" style="padding:20px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#667085;font-size:13px">
+        <span>© 2026 Infosphere Technologies</span>
+        <span><a href="/data-coverage" style="color:#475467">Κάλυψη</a> · <a href="/model-governance" style="color:#475467">Model Governance</a> · <a href="/docs" style="color:#475467">Docs</a></span>
+    </div>
+</footer>
+
+<script>
+(function () {
+    function fmt(n) {
+        if (n === null || n === undefined) return "—";
+        return new Intl.NumberFormat("el-GR").format(n);
+    }
+    function set(id, v) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = v;
+    }
+    fetch("/api/public/data-quality").then(function (r) {
+        return r.ok ? r.json() : null;
+    }).then(function (d) {
+        if (!d) return;
+        var f = (d.findings || {});
+        var cov = f.coverage || {};
+        set("dq-companies", fmt(cov.market_companies));
+        set("dq-awards-companies", fmt(cov.awards_companies));
+        set("dq-edges", fmt(cov.graph_edges));
+        set("dq-financials", fmt(cov.financials));
+        set("dq-amounts", fmt((f.amounts || {}).n_contracts));
+        set("dq-summary", d.summary_line || "");
+        if (d.narration) {
+            var n = document.getElementById("dq-narration");
+            n.style.display = "block";
+            n.textContent = d.narration;
+        }
+        var g = document.getElementById("dq-gaps");
+        (f.gaps || []).forEach(function (x) {
+            var row = document.createElement("div");
+            row.style.cssText = "background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px";
+            row.innerHTML = "<div style='font-weight:700;color:#0f172a;font-size:13px'>"
+                + x.label + "</div>"
+                + "<div style='font-size:12px;color:#475467;margin-top:3px'>"
+                + fmt(x.value) + " από " + fmt(x.of)
+                + (x.pct != null ? " · " + x.pct + "%" : "")
+                + "</div>"
+                + "<div style='font-size:11.5px;color:#667085;margin-top:4px'>"
+                + (x.note || "") + "</div>";
+            g.appendChild(row);
+        });
+        var fr = document.getElementById("dq-fresh");
+        var keys = Object.keys(f.freshness || {});
+        keys.sort();
+        keys.forEach(function (k) {
+            var v = f.freshness[k];
+            var row = document.createElement("div");
+            row.style.cssText = "background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px";
+            var failed = v.state === "failed" || v.last_status === "failed";
+            var ok = v.age_hours != null && v.age_hours <= 24 && !failed;
+            row.title = v.last_error || "";
+            row.innerHTML = "<div style='font-size:12px;font-weight:700;color:#0f172a'>"
+                + k + "</div><div style='font-size:11.5px;color:"
+                + (failed ? "#b91c1c" : (ok ? "#047857" : "#b45309")) + "'>"
+                + (failed ? "FAILED · " : "")
+                + (v.age_hours != null ? v.age_hours + " ώρες πριν" : "—")
+                + "</div>";
+            fr.appendChild(row);
+        });
+        var rows = ((f.amounts || {}).contracts || []);
+        if (rows.length) {
+            document.getElementById("dq-amounts-section").style.display = "block";
+            var tb = document.getElementById("dq-amounts-body");
+            rows.slice(0, 20).forEach(function (c) {
+                var tr = document.createElement("tr");
+                tr.innerHTML = "<td style='padding:6px 8px;font-family:monospace;font-size:11px'>"
+                    + (c.adam || "") + "</td>"
+                    + "<td style='padding:6px 8px'>" + (c.organization || "") + "</td>"
+                    + "<td style='padding:6px 8px;text-align:right'>" + (c.value_text || "") + "</td>"
+                    + "<td style='padding:6px 8px;text-align:right'>"
+                    + (c.display_text || "—") + "</td>";
+                tb.appendChild(tr);
+            });
+        }
+    }).catch(function () {});
+})();
+</script>
+</body>
+</html>

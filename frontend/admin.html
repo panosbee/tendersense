@@ -1,0 +1,1408 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Admin Dashboard</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js?v=3"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+<div x-data="adminPage()" x-init="init()" x-cloak class="max-w-7xl mx-auto p-6 space-y-6">
+
+    <!-- Top bar -->
+    <header class="flex items-center justify-between">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+        <a href="/" class="flex items-center gap-3">
+            <div>
+                <h1 class="text-xl font-bold">TenderSense Admin</h1>
+                <p class="text-xs text-slate-500" x-text="me?.email"></p>
+            </div>
+        </a>
+        <div class="flex gap-2">
+            <a href="/admin/quarantine" class="text-sm bg-white border border-slate-300 hover:border-amber-500 px-3 py-1.5 rounded-lg">
+                🧯 Quarantine
+            </a>
+            <a href="/admin/graph-review" class="text-sm bg-white border border-slate-300 hover:border-emerald-500 px-3 py-1.5 rounded-lg">
+                Graph review
+            </a>
+            <a href="/admin/impersonation" class="text-sm bg-white border border-slate-300 hover:border-indigo-500 px-3 py-1.5 rounded-lg">
+                🕵️ Impersonation
+            </a>
+            <button @click="refresh()" class="text-sm bg-white border border-slate-300 hover:border-slate-500 px-3 py-1.5 rounded-lg">↻ Refresh</button>
+            <button @click="logout()" class="text-sm bg-white border border-slate-300 hover:border-red-500 hover:text-red-600 px-3 py-1.5 rounded-lg">Έξοδος</button>
+        </div>
+    </header>
+
+    <!-- Loading -->
+    <template x-if="loading">
+        <div class="text-center text-slate-500 py-20">Φόρτωση…</div>
+    </template>
+
+    <template x-if="!loading">
+        <div class="space-y-6">
+
+            <!-- Stats -->
+            <section class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                <div class="card !p-4">
+                    <div class="text-xs uppercase text-slate-500">Χρήστες</div>
+                    <div class="text-2xl font-bold mt-1" x-text="stats.users_total"></div>
+                </div>
+                <div class="card !p-4">
+                    <div class="text-xs uppercase text-emerald-600">Ενεργοί</div>
+                    <div class="text-2xl font-bold mt-1 text-emerald-700" x-text="stats.users_by_status?.active || 0"></div>
+                </div>
+                <div class="card !p-4">
+                    <div class="text-xs uppercase text-amber-600">Αναμονή</div>
+                    <div class="text-2xl font-bold mt-1 text-amber-700" x-text="stats.users_by_status?.pending || 0"></div>
+                </div>
+                <div class="card !p-4 cursor-pointer hover:border-amber-400" @click="tab='purchases'">
+                    <div class="text-xs uppercase text-amber-600">📦 Αιτήματα αγοράς</div>
+                    <div class="text-2xl font-bold mt-1 text-amber-700" x-text="stats.purchases_pending || 0"></div>
+                </div>
+                <div class="card !p-4 cursor-pointer hover:border-blue-400" @click="tab='resets'">
+                    <div class="text-xs uppercase text-blue-600">🔑 Reset κωδικού</div>
+                    <div class="text-2xl font-bold mt-1 text-blue-700" x-text="stats.resets_pending || 0"></div>
+                </div>
+                <div class="card !p-4">
+                    <div class="text-xs uppercase text-indigo-600">Έσοδα</div>
+                    <div class="text-2xl font-bold mt-1 text-indigo-700">€<span x-text="formatMoney(stats.revenue_eur)"></span></div>
+                </div>
+            </section>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-300 gap-1 flex-wrap">
+                <button @click="tab='users'" :class="tab==='users' ? 'bg-white border-slate-300 border-b-white' : 'text-slate-500 hover:text-slate-800'"
+                        class="px-5 py-2 border border-transparent rounded-t-lg font-medium -mb-px">Χρήστες</button>
+                <button @click="tab='purchases'" :class="tab==='purchases' ? 'bg-white border-slate-300 border-b-white' : 'text-slate-500 hover:text-slate-800'"
+                        class="px-5 py-2 border border-transparent rounded-t-lg font-medium -mb-px">
+                    Αιτήματα αγοράς
+                    <span x-show="stats.purchases_pending" class="ml-1 bg-amber-500 text-white text-xs px-2 py-0.5 rounded-full" x-text="stats.purchases_pending"></span>
+                </button>
+                <button @click="tab='resets'" :class="tab==='resets' ? 'bg-white border-slate-300 border-b-white' : 'text-slate-500 hover:text-slate-800'"
+                        class="px-5 py-2 border border-transparent rounded-t-lg font-medium -mb-px">
+                    Reset κωδικού
+                    <span x-show="stats.resets_pending" class="ml-1 bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full" x-text="stats.resets_pending"></span>
+                </button>
+                <button @click="tab='keys'" :class="tab==='keys' ? 'bg-white border-slate-300 border-b-white' : 'text-slate-500 hover:text-slate-800'"
+                        class="px-5 py-2 border border-transparent rounded-t-lg font-medium -mb-px">Κλειδιά</button>
+                <button @click="tab='issue'" :class="tab==='issue' ? 'bg-white border-slate-300 border-b-white' : 'text-slate-500 hover:text-slate-800'"
+                        class="px-5 py-2 border border-transparent rounded-t-lg font-medium -mb-px">+ Manual κλειδί</button>
+                <button @click="tab='ops'" :class="tab==='ops' ? 'bg-white border-slate-300 border-b-white' : 'text-slate-500 hover:text-slate-800'"
+                        class="px-5 py-2 border border-transparent rounded-t-lg font-medium -mb-px">⚙ Operations</button>
+                <button @click="tab='costs'; loadCosts()" :class="tab==='costs' ? 'bg-white border-slate-300 border-b-white' : 'text-slate-500 hover:text-slate-800'"
+                        class="px-5 py-2 border border-transparent rounded-t-lg font-medium -mb-px">💰 Κόστος AI</button>
+                <button @click="tab='matcher'; loadMatcherQuality()" :class="tab==='matcher' ? 'bg-white border-slate-300 border-b-white' : 'text-slate-500 hover:text-slate-800'"
+                        class="px-5 py-2 border border-transparent rounded-t-lg font-medium -mb-px">🎯 Matcher Quality</button>
+                <button @click="tab='orgs'; loadOrgs()" :class="tab==='orgs' ? 'bg-white border-slate-300 border-b-white' : 'text-slate-500 hover:text-slate-800'"
+                        class="px-5 py-2 border border-transparent rounded-t-lg font-medium -mb-px">🏢 Οργανισμοί</button>
+            </div>
+
+            <!-- COSTS TAB -->
+            <section x-show="tab==='costs'" class="bg-white rounded-xl border border-slate-300 p-5">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+                    <div class="card !p-4">
+                        <div class="text-xs uppercase text-slate-500">Συνολικό (ιστορικό)</div>
+                        <div class="text-xl font-bold mt-1">€<span x-text="formatMoney(costs.totals?.total_eur)"></span></div>
+                    </div>
+                    <div class="card !p-4">
+                        <div class="text-xs uppercase text-slate-500">Τελευταίες 7 μέρες</div>
+                        <div class="text-xl font-bold mt-1">€<span x-text="formatMoney(costs.totals?.last_7d_eur)"></span></div>
+                    </div>
+                    <div class="card !p-4">
+                        <div class="text-xs uppercase text-slate-500">Τελευταίες 30 μέρες</div>
+                        <div class="text-xl font-bold mt-1">€<span x-text="formatMoney(costs.totals?.last_30d_eur)"></span></div>
+                    </div>
+                    <div class="card !p-4 border-indigo-300">
+                        <div class="text-xs uppercase text-indigo-600">€ / ημέρα (7d)</div>
+                        <div class="text-xl font-bold mt-1 text-indigo-700">€<span x-text="formatMoney(costs.totals?.per_day_eur)"></span></div>
+                    </div>
+                </div>
+                <table class="w-full text-sm">
+                    <thead>
+                    <tr class="text-left text-xs text-slate-500 border-b border-slate-200">
+                        <th class="py-2">Πελάτης</th>
+                        <th class="py-2 text-right">Σύνολο</th>
+                        <th class="py-2 text-right">7 μέρες</th>
+                        <th class="py-2 text-right">30 μέρες</th>
+                        <th class="py-2 text-right">€/ημέρα (7d)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <template x-for="r in (costs.rows || [])" :key="r.user_id">
+                        <tr class="border-b border-slate-100">
+                            <td class="py-2 font-medium text-slate-800" x-text="r.name || r.user_id"></td>
+                            <td class="py-2 text-right">€<span x-text="r.total?.toFixed(3)"></span></td>
+                            <td class="py-2 text-right">€<span x-text="r.last_7d?.toFixed(3)"></span></td>
+                            <td class="py-2 text-right">€<span x-text="r.last_30d?.toFixed(3)"></span></td>
+                            <td class="py-2 text-right font-semibold text-indigo-700">€<span x-text="r.per_day_7d?.toFixed(3)"></span></td>
+                        </tr>
+                    </template>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- MATCHER QUALITY TAB -->
+            <section x-show="tab==='matcher'" class="bg-white rounded-xl border border-slate-300 p-5">
+                <template x-if="matcherQuality">
+                    <div>
+                        <div x-show="matcherQuality.feedback_total === 0"
+                             class="mb-5 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-4">
+                            <b>Δεν υπάρχει ακόμη feedback.</b>
+                            Η μέτρηση ξεκινά μόλις αξιολογηθούν matches (Ενδιαφέρον / Draft / Υποβολή / Νίκη / Ήττα)
+                            από τη σελίδα Matches — κάθε απόφαση τροφοδοτεί precision & AI gate agreement.
+                            Για γρήγορο δείγμα: 10-15 αποφάσεις σε έναν demo λογαριασμό.
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+                            <div class="card !p-4">
+                                <div class="text-xs uppercase text-slate-500">Precision (feedback χρηστών)</div>
+                                <div class="text-2xl font-bold mt-1 text-emerald-700"
+                                     x-text="matcherQuality.precision_pct != null ? matcherQuality.precision_pct + '%' : '—'"></div>
+                                <div class="text-xs text-slate-400 mt-1" x-text="'δείγμα: ' + matcherQuality.feedback_total + ' αποφάσεις / ' + matcherQuality.window_days + ' ημέρες'"></div>
+                            </div>
+                            <div class="card !p-4">
+                                <div class="text-xs uppercase text-slate-500">Συμφωνία AI gate</div>
+                                <div class="text-2xl font-bold mt-1 text-indigo-700"
+                                     x-text="matcherQuality.gate_agreement_pct != null ? matcherQuality.gate_agreement_pct + '%' : '—'"></div>
+                                <div class="text-xs text-slate-400 mt-1" x-text="'σε ' + matcherQuality.gate_decisions + ' αποφάσεις (' + matcherQuality.gate_missing + ' χωρίς gate)'"></div>
+                            </div>
+                            <div class="card !p-4">
+                                <div class="text-xs uppercase text-slate-500">Feedback σύνολο</div>
+                                <div class="text-2xl font-bold mt-1" x-text="matcherQuality.feedback_total"></div>
+                                <div class="text-xs text-slate-400 mt-1">θετικές vs αρνητικές αποφάσεις</div>
+                            </div>
+                            <div class="card !p-4">
+                                <div class="text-xs uppercase text-slate-500">Παράθυρο</div>
+                                <div class="text-2xl font-bold mt-1" x-text="matcherQuality.window_days + ' ημ.'"></div>
+                                <div class="text-xs text-slate-400 mt-1">κυλιόμενο</div>
+                            </div>
+                        </div>
+                        <table class="w-full text-sm">
+                            <thead>
+                            <tr class="text-left text-xs text-slate-500 border-b border-slate-200">
+                                <th class="py-2">Μήνας</th>
+                                <th class="py-2 text-right">Αποφάσεις</th>
+                                <th class="py-2 text-right">Θετικές</th>
+                                <th class="py-2 text-right">Precision</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <template x-for="m in (matcherQuality.monthly || [])" :key="m.month">
+                                <tr class="border-b border-slate-100">
+                                    <td class="py-2 font-medium text-slate-800" x-text="m.month"></td>
+                                    <td class="py-2 text-right" x-text="m.total"></td>
+                                    <td class="py-2 text-right" x-text="m.positive"></td>
+                                    <td class="py-2 text-right font-semibold text-indigo-700"
+                                        x-text="m.precision_pct != null ? m.precision_pct + '%' : '—'"></td>
+                                </tr>
+                            </template>
+                            </tbody>
+                        </table>
+                        <p class="text-xs text-slate-400 mt-4">Το feedback των χρηστών είναι η «αλήθεια» — precision = θετικές (ενδιαφέρον, draft, υποβολή, νίκη) ÷ όλες τις αποφάσεις. Για A/B αξιολόγηση gate: <code class="bg-slate-100 px-1 rounded">python -m scripts.eval_gate run</code></p>
+                    </div>
+                </template>
+                <div x-show="!matcherQuality" class="text-sm text-slate-500">Φόρτωση…</div>
+            </section>
+
+            <!-- USERS TAB -->
+            <section x-show="tab==='users'" class="bg-white rounded-xl border border-slate-300 p-5">
+                <div class="flex flex-wrap gap-3 mb-4">
+                    <input type="text" x-model="userSearch" @input.debounce.400="loadUsers()" placeholder="🔍 Αναζήτηση email/εταιρεία/ΑΦΜ…"
+                           class="flex-1 min-w-[200px] rounded-lg border-slate-300" />
+                    <select x-model="userStatus" @change="loadUsers()" class="rounded-lg border-slate-300">
+                        <option value="">Όλες οι καταστάσεις</option>
+                        <option value="pending">Σε αναμονή</option>
+                        <option value="active">Ενεργοί</option>
+                        <option value="expired">Ληγμένοι</option>
+                        <option value="revoked">Ανακλημένοι</option>
+                    </select>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-xs uppercase text-slate-600">
+                            <tr>
+                                <th class="text-left p-3">Εταιρεία / Email</th>
+                                <th class="text-left p-3">ΑΦΜ / Τηλ.</th>
+                                <th class="text-left p-3">Status</th>
+                                <th class="text-left p-3">Υπολειπόμενος χρόνος</th>
+                                <th class="text-right p-3">Ενέργειες</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="u in users" :key="u.id">
+                                <tr class="border-t border-slate-200 hover:bg-slate-50">
+                                    <td class="p-3">
+                                        <div class="font-semibold" x-text="u.company_name || '—'"></div>
+                                        <div class="text-xs text-slate-500" x-text="u.email"></div>
+                                    </td>
+                                    <td class="p-3 text-xs">
+                                        <div class="font-mono" x-text="u.vat_number || '—'"></div>
+                                        <div class="text-slate-500" x-text="u.phone || ''"></div>
+                                    </td>
+                                    <td class="p-3">
+                                        <span :class="statusBadge(u.license_status)" class="text-xs px-2 py-1 rounded font-semibold" x-text="u.license_status"></span>
+                                        <template x-if="u.is_admin">
+                                            <span class="ml-1 text-xs px-2 py-1 rounded font-semibold bg-violet-100 text-violet-800">admin</span>
+                                        </template>
+                                    </td>
+                                    <td class="p-3">
+                                        <span class="text-xs px-2 py-1 rounded font-semibold bg-slate-100 text-slate-700"
+                                              x-text="u.plan || 'starter'"></span>
+                                    </td>
+                                    <td class="p-3">
+                                        <template x-if="u.license_status === 'active' && u.license_expires_at">
+                                            <div>
+                                                <div class="font-mono font-semibold tabular-nums text-sm"
+                                                     :class="remainingMs(u.license_expires_at) < 7*86400000 ? 'text-red-600' : 'text-emerald-700'"
+                                                     x-text="remainingText(u.license_expires_at)"></div>
+                                                <div class="text-xs text-slate-500" x-text="formatDate(u.license_expires_at)"></div>
+                                            </div>
+                                        </template>
+                                        <template x-if="!(u.license_status === 'active' && u.license_expires_at)">
+                                            <span class="text-xs text-slate-400">—</span>
+                                        </template>
+                                    </td>
+                                    <td class="p-3 text-right">
+                                        <button @click="openUserModal(u)" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold">Διαχείριση</button>
+                                    </td>
+                                </tr>
+                            </template>
+                            <template x-if="users.length === 0">
+                                <tr><td colspan="6" class="p-10 text-center text-slate-400">Δεν βρέθηκαν χρήστες.</td></tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- PURCHASES TAB -->
+            <section x-show="tab==='purchases'" class="bg-white rounded-xl border border-slate-300 p-5">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold">Αιτήματα αγοράς πακέτων</h3>
+                    <select x-model="purchaseFilter" @change="loadPurchases()" class="rounded-lg border-slate-300 text-sm">
+                        <option value="pending">Σε αναμονή</option>
+                        <option value="fulfilled">Ολοκληρωμένα</option>
+                        <option value="cancelled">Ακυρωμένα</option>
+                        <option value="">Όλα</option>
+                    </select>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-xs uppercase text-slate-600">
+                            <tr>
+                                <th class="text-left p-3">Πελάτης</th>
+                                <th class="text-left p-3">Πακέτο</th>
+                                <th class="text-left p-3">Ποσό</th>
+                                <th class="text-left p-3">Status</th>
+                                <th class="text-left p-3">Ημ/νία</th>
+                                <th class="text-right p-3">Ενέργειες</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="p in purchases" :key="p.id">
+                                <tr class="border-t border-slate-200 hover:bg-slate-50">
+                                    <td class="p-3">
+                                        <div class="font-semibold" x-text="p.user_company"></div>
+                                        <div class="text-xs text-slate-500" x-text="p.user_email"></div>
+                                        <div class="text-xs text-slate-500" x-text="p.user_phone || ''"></div>
+                                    </td>
+                                    <td class="p-3">
+                                        <div class="font-semibold" x-text="p.package_label"></div>
+                                        <div class="text-xs text-slate-500" x-text="p.package_months + ' μήνες'"></div>
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-indigo-50 text-indigo-700" x-text="planLabel(p.plan || 'starter')"></span>
+                                    </td>
+                                    <td class="p-3 font-bold">€<span x-text="formatMoney(p.package_price_eur)"></span></td>
+                                    <td class="p-3">
+                                        <span :class="purchaseBadge(p.status)" class="text-xs px-2 py-1 rounded font-semibold" x-text="p.status"></span>
+                                    </td>
+                                    <td class="p-3 text-xs text-slate-600" x-text="formatDate(p.created_at)"></td>
+                                    <td class="p-3 text-right">
+                                        <template x-if="p.status === 'pending'">
+                                            <div class="flex gap-1 justify-end">
+                                                <button @click="openFulfillModal(p)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2 py-1 rounded">Έκδοση κλειδιού</button>
+                                                <button @click="cancelPurchase(p)" class="text-red-600 hover:text-red-800 text-xs font-semibold px-2 py-1">Ακύρωση</button>
+                                            </div>
+                                        </template>
+                                        <template x-if="p.issued_key">
+                                            <div class="flex items-center gap-1 justify-end">
+                                                <code class="text-xs bg-slate-100 px-2 py-1 rounded" x-text="p.issued_key"></code>
+                                                <button @click="copy(p.issued_key)" class="text-slate-500 hover:text-indigo-600">📋</button>
+                                            </div>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </template>
+                            <template x-if="purchases.length === 0">
+                                <tr><td colspan="6" class="p-10 text-center text-slate-400">Δεν υπάρχουν αιτήματα.</td></tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- RESETS TAB -->
+            <section x-show="tab==='resets'" class="bg-white rounded-xl border border-slate-300 p-5">
+                <h3 class="font-bold mb-4">Αιτήματα επαναφοράς κωδικού</h3>
+                <p class="text-xs text-slate-500 mb-4">
+                    Αντιγράψτε το reset link και στείλτε το χειροκίνητα στον πελάτη (email/τηλέφωνο/Viber κ.λπ.).
+                    Το link λήγει σε 24 ώρες.
+                </p>
+                <div class="space-y-2">
+                    <template x-for="r in resets" :key="r.id">
+                        <div class="border border-slate-200 rounded-lg p-3 flex items-center justify-between gap-3 hover:bg-slate-50">
+                            <div class="min-w-0 flex-1">
+                                <div class="font-semibold text-sm" x-text="r.user_email"></div>
+                                <div class="text-xs text-slate-500" x-text="r.user_company || ''"></div>
+                                <div class="text-xs text-slate-400 mt-1">
+                                    Αίτημα: <span x-text="formatDate(r.created_at)"></span>
+                                    · Λήγει: <span x-text="formatDate(r.expires_at)"></span>
+                                    <span x-show="r.ip_address"> · IP: <code x-text="r.ip_address"></code></span>
+                                </div>
+                            </div>
+                            <button @click="copy(r.reset_link)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded">
+                                📋 Copy reset link
+                            </button>
+                        </div>
+                    </template>
+                    <template x-if="resets.length === 0">
+                        <div class="p-10 text-center text-slate-400 text-sm">Δεν υπάρχουν εκκρεμή αιτήματα.</div>
+                    </template>
+                </div>
+            </section>
+
+            <!-- KEYS TAB -->
+            <section x-show="tab==='keys'" class="bg-white rounded-xl border border-slate-300 p-5">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-xs uppercase text-slate-600">
+                            <tr>
+                                <th class="text-left p-3">Κλειδί</th>
+                                <th class="text-left p-3">Status</th>
+                                <th class="text-left p-3">Διάρκεια</th>
+                                <th class="text-left p-3">Πλάνο</th>
+                                <th class="text-left p-3">Για</th>
+                                <th class="text-left p-3">Τιμολόγιο</th>
+                                <th class="text-left p-3">Ποσό</th>
+                                <th class="text-right p-3">Ενέργειες</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="k in keys" :key="k.id">
+                                <tr class="border-t border-slate-200 hover:bg-slate-50">
+                                    <td class="p-3 font-mono text-xs">
+                                        <span x-text="k.key"></span>
+                                        <button @click="copy(k.key)" class="ml-1 text-slate-400 hover:text-indigo-600" title="Αντιγραφή">📋</button>
+                                    </td>
+                                    <td class="p-3">
+                                        <span :class="keyBadge(k.status)" class="text-xs px-2 py-1 rounded font-semibold" x-text="k.status"></span>
+                                    </td>
+                                    <td class="p-3" x-text="k.duration_days + ' μέρες'"></td>
+                                    <td class="p-3 text-xs font-semibold" x-text="k.plan || 'starter'"></td>
+                                    <td class="p-3 text-xs" x-text="k.created_for_email || '—'"></td>
+                                    <td class="p-3 text-xs font-mono" x-text="k.invoice_number || '—'"></td>
+                                    <td class="p-3 text-xs" x-text="k.amount_eur ? '€' + formatMoney(k.amount_eur) : '—'"></td>
+                                    <td class="p-3 text-right">
+                                        <template x-if="k.status === 'unused'">
+                                            <button @click="revokeKey(k)" class="text-red-600 hover:text-red-800 text-xs font-semibold">Ανάκληση</button>
+                                        </template>
+                                        <template x-if="k.status !== 'unused'">
+                                            <span class="text-xs text-slate-400">—</span>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </template>
+                            <template x-if="keys.length === 0">
+                                <tr><td colspan="8" class="p-10 text-center text-slate-400">Δεν υπάρχουν κλειδιά.</td></tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ISSUE NEW KEY -->
+            <section x-show="tab==='issue'" class="bg-white rounded-xl border border-slate-300 p-6 max-w-2xl">
+                <h2 class="font-bold text-lg mb-4">Έκδοση νέου κλειδιού</h2>
+                <form @submit.prevent="issueKey()" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Διάρκεια (μέρες) *</label>
+                            <input type="number" required min="1" max="3650" x-model.number="newKey.duration_days"
+                                   @input="syncKeyPrice()"
+                                   class="w-full rounded-lg border-slate-300" />
+                            <div class="mt-1 flex gap-1 text-xs">
+                                <button type="button" @click="newKey.duration_days=14" class="text-indigo-600 hover:underline">14</button>·
+                                <button type="button" @click="newKey.duration_days=30" class="text-indigo-600 hover:underline">30</button>·
+                                <button type="button" @click="newKey.duration_days=90" class="text-indigo-600 hover:underline">90</button>·
+                                <button type="button" @click="newKey.duration_days=365" class="text-indigo-600 hover:underline">365</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Email πελάτη</label>
+                            <input type="email" x-model="newKey.created_for_email"
+                                   class="w-full rounded-lg border-slate-300" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Πλάνο *</label>
+                            <select x-model="newKey.plan" @change="syncKeyPrice()"
+                                    class="w-full rounded-lg border-slate-300">
+                                <option value="starter">Starter — 150 €/μήνα</option>
+                                <option value="pro">Pro — 300 €/μήνα</option>
+                                <option value="business">Business — 900 €/μήνα</option>
+                                <option value="enterprise">Enterprise — κατόπιν συνεννόησης</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Αριθμός τιμολογίου</label>
+                            <input type="text" x-model="newKey.invoice_number"
+                                   class="w-full rounded-lg border-slate-300" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Ποσό (€)</label>
+                            <input type="number" step="0.01" min="0" x-model.number="newKey.amount_eur"
+                                   class="w-full rounded-lg border-slate-300" />
+                            <p class="text-xs text-slate-400 mt-1">Αυτόματο: πλάνο × μήνες (−10% ≥6μ, −15% ≥12μ) — editable.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Σημειώσεις</label>
+                        <textarea x-model="newKey.notes" rows="2" class="w-full rounded-lg border-slate-300"></textarea>
+                    </div>
+                    <p x-show="issueError" x-text="issueError" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded p-2"></p>
+                    <button type="submit" :disabled="issuing"
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-3 rounded-lg">
+                        <span x-text="issuing ? 'Έκδοση…' : 'Έκδοση κλειδιού'"></span>
+                    </button>
+                </form>
+
+                <div class="mt-8 border-t border-slate-200 pt-5">
+                    <h3 class="font-bold text-sm mb-3">Πλάνα & features (Plans v1)</h3>
+                    <div id="admin-plans" class="space-y-3 text-xs text-slate-600"></div>
+                </div>
+            </section>
+
+            <!-- OPERATIONS TAB -->
+            <section x-show="tab==='ops'" class="space-y-6">
+                <!-- Source health -->
+                <div class="bg-white rounded-xl border border-slate-300 p-5">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="font-bold text-lg">Source health</h3>
+                            <p class="text-sm text-slate-500">Τελευταίες σαρώσεις, indexed records και scheduler κατάσταση.</p>
+                        </div>
+                        <button @click="loadOperations()" :disabled="ops.health_loading"
+                                class="bg-white border border-slate-300 hover:border-slate-500 disabled:opacity-60 px-3 py-2 rounded-lg text-sm font-semibold">
+                            <span x-text="ops.health_loading ? 'Φόρτωση…' : 'Refresh health'"></span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <template x-for="source in ops.health.sources" :key="source.source">
+                            <div class="border rounded-lg p-4" :class="source.ok ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="font-bold" x-text="sourceLabel(source.source)"></div>
+                                    <span class="text-xs px-2 py-1 rounded font-semibold" :class="source.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                                          x-text="source.last_run ? source.last_run.status : 'no runs'"></span>
+                                </div>
+                                <div class="mt-3 grid grid-cols-2 gap-2 text-sm">
+                                    <div>
+                                        <div class="text-xs text-slate-500">Active</div>
+                                        <div class="font-bold" x-text="source.active_tenders"></div>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-slate-500">Total</div>
+                                        <div class="font-bold" x-text="source.total_tenders"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
+                                    <div>
+                                        <div class="text-slate-500">Undetailed</div>
+                                        <div class="font-semibold" :class="source.undetailed_tenders ? 'text-amber-700' : 'text-slate-700'" x-text="source.undetailed_tenders || 0"></div>
+                                    </div>
+                                    <div>
+                                        <div class="text-slate-500">Detail fails</div>
+                                        <div class="font-semibold" :class="source.detail_failures ? 'text-red-700' : 'text-slate-700'" x-text="source.detail_failures || 0"></div>
+                                    </div>
+                                    <div>
+                                        <div class="text-slate-500">Duplicates</div>
+                                        <div class="font-semibold" x-text="source.duplicate_tenders || 0"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 text-xs text-slate-600">
+                                    <div>Last: <span x-text="formatDate(source.last_run?.started_at)"></span></div>
+                                    <div>Last OK: <span x-text="formatDate(source.last_success?.completed_at || source.last_success?.started_at)"></span> · <span x-text="ageText(source.minutes_since_success)"></span></div>
+                                    <div>Running: <span x-text="source.running ? 'yes' : 'no'"></span> · Failed 24h: <span x-text="source.failed_runs_24h || 0"></span></div>
+                                    <div>Found: <span x-text="source.last_run?.discovered ?? '—'"></span> · Indexed: <span x-text="source.last_run?.indexed ?? '—'"></span></div>
+                                    <div>Duration: <span x-text="formatDuration(source.last_run?.duration_ms)"></span></div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="mt-6">
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                            <h4 class="font-bold">Κάλυψη ενεργών διαγωνισμών (ο υπ' αριθμόν 1 δείκτης)</h4>
+                        </div>
+                        <div x-show="ops.coverage" class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                            <div class="border rounded-lg p-4" :class="ops.coverage.alert ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50'">
+                                <div class="text-xs text-slate-500">Ενεργές προκηρύξεις (δικές μας)</div>
+                                <div class="text-2xl font-bold mt-1" x-text="ops.coverage.live_active_notices ?? ops.coverage.our_active_notices"></div>
+                            </div>
+                            <div class="border rounded-lg p-4 border-indigo-200 bg-indigo-50">
+                                <div class="text-xs text-slate-500">Εκ των οποίων ΕΣΗΔΗΣ</div>
+                                <div class="text-2xl font-bold mt-1 text-indigo-700" x-text="ops.coverage.live_esidis_notices ?? ops.coverage.our_esidis_notices"></div>
+                            </div>
+                            <div class="border rounded-lg p-4 border-slate-200 bg-white">
+                                <div class="text-xs text-slate-500">Διαύγεια Δ.2.1 (30 μέρες) — benchmark</div>
+                                <div class="text-2xl font-bold mt-1" x-text="ops.coverage.diavgeia_d21_last_30d"></div>
+                            </div>
+                            <div class="border rounded-lg p-4 border-slate-200 bg-white">
+                                <div class="text-xs text-slate-500">Λόγος κάλυψης vs Διαύγεια</div>
+                                <div class="text-2xl font-bold mt-1" x-text="ops.coverage.coverage_pct != null ? ops.coverage.coverage_pct + '%' : '—'"></div>
+                                <div class="text-[10px] text-slate-400 mt-1">δικά μας ÷ Διαύγεια 30d — όχι % κάλυψης της αγοράς</div>
+                            </div>
+                            <div class="border rounded-lg p-4 border-slate-200 bg-white">
+                                <div class="text-xs text-slate-500">Benchmark</div>
+                                <div class="text-sm font-semibold mt-1" x-text="formatDate(ops.coverage.built_at)"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                            <h4 class="font-bold">Background jobs</h4>
+                            <span class="text-xs text-slate-500" x-text="(ops.health.background_jobs || []).length + ' tracked jobs'"></span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <template x-for="job in ops.health.background_jobs" :key="job.source">
+                                <div class="border rounded-lg p-3" :class="job.ok ? 'border-slate-200 bg-white' : 'border-amber-200 bg-amber-50'">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="font-semibold text-sm" x-text="sourceLabel(job.source)"></div>
+                                        <span class="text-xs px-2 py-1 rounded font-semibold" :class="job.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                                              x-text="job.last_run ? job.last_run.status : 'no runs'"></span>
+                                    </div>
+                                    <div class="mt-2 text-xs text-slate-600">
+                                        <div>Last: <span x-text="formatDate(job.last_run?.started_at)"></span></div>
+                                        <div>Last OK: <span x-text="formatDate(job.last_success?.completed_at || job.last_success?.started_at)"></span> · <span x-text="ageText(job.minutes_since_success)"></span></div>
+                                        <div>Runs: <span x-text="job.total_runs"></span> · Failed: <span x-text="job.failed_runs_total"></span> · Failed 24h: <span x-text="job.failed_runs_24h || 0"></span></div>
+                                        <div>Running: <span x-text="job.running ? 'yes' : 'no'"></span></div>
+                                        <div x-text="runSummary(job.last_run)"></div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 flex items-center justify-between gap-3">
+                        <div class="text-sm">
+                            Scheduler:
+                            <span class="font-semibold"
+                                  :class="ops.health.scheduler?.error ? 'text-amber-700' : (ops.health.scheduler?.running ? 'text-emerald-700' : 'text-red-700')"
+                                  :title="ops.health.scheduler?.error || ''"
+                                  x-text="ops.health.scheduler?.error ? 'unreachable' : (ops.health.scheduler?.running ? 'running' : 'stopped')"></span>
+                            <span class="text-xs text-slate-400" x-text="ops.health.scheduler?.owner ? '(' + ops.health.scheduler.owner + ')' : ''"></span>
+                        </div>
+                        <div class="text-xs text-slate-500" x-text="ops.health.scheduler?.jobs_known === false ? 'jobs unavailable' : ((ops.health.scheduler?.jobs || []).length + ' jobs')"></div>
+                    </div>
+
+                    <div class="mt-4 overflow-x-auto border border-slate-200 rounded-lg">
+                        <table class="w-full text-sm">
+                            <thead class="bg-slate-50 text-xs uppercase text-slate-600">
+                                <tr>
+                                    <th class="text-left p-3">Source</th>
+                                <th class="text-left p-3">Status</th>
+                                <th class="text-left p-3">Πλάνο</th>
+                                    <th class="text-left p-3">Trigger</th>
+                                    <th class="text-left p-3">Started</th>
+                                    <th class="text-left p-3">Metrics</th>
+                                    <th class="text-left p-3">Duration</th>
+                                    <th class="text-left p-3">Error</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="run in ops.health.recent_runs" :key="run.id">
+                                    <tr class="border-t border-slate-200 hover:bg-slate-50">
+                                        <td class="p-3 font-semibold" x-text="sourceLabel(run.source)"></td>
+                                        <td class="p-3"><span class="text-xs px-2 py-1 rounded font-semibold" :class="runStatusBadge(run.status)" x-text="run.status"></span></td>
+                                        <td class="p-3 text-xs text-slate-600" x-text="run.trigger"></td>
+                                        <td class="p-3 text-xs text-slate-600" x-text="formatDate(run.started_at)"></td>
+                                        <td class="p-3 text-xs text-slate-700" x-text="runSummary(run)"></td>
+                                        <td class="p-3 text-xs text-slate-600" x-text="formatDuration(run.duration_ms)"></td>
+                                        <td class="p-3 text-xs text-red-700 max-w-xs truncate" x-text="run.error || ''"></td>
+                                    </tr>
+                                </template>
+                                <template x-if="!ops.health.recent_runs?.length">
+                                    <tr><td colspan="7" class="p-6 text-center text-slate-400">Δεν υπάρχει ακόμη run history.</td></tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- iSupplies discovery -->
+                <div class="bg-white rounded-xl border border-slate-300 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="font-bold text-lg">🔎 Auto-discovery iSupplies subdomains</h3>
+                            <p class="text-sm text-slate-500">Σαρώνει την default seed list ή custom subdomains και εντοπίζει νέους φορείς.</p>
+                        </div>
+                    </div>
+                    <textarea x-model="ops.discovery_candidates" rows="2" placeholder="Custom subdomains (comma/newline separated). Άσε κενό για default seed."
+                              class="w-full rounded-lg border-slate-300 text-sm font-mono"></textarea>
+                    <div class="mt-3 flex flex-wrap gap-2 items-center">
+                        <label class="flex items-center gap-1 text-sm">
+                            <input type="checkbox" x-model="ops.discovery_persist" class="accent-indigo-600">
+                            Αποθήκευση νέων στο authorities collection
+                        </label>
+                        <button @click="runDiscovery()" :disabled="ops.busy"
+                                class="ml-auto bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold px-4 py-2 rounded-lg text-sm">
+                            <span x-text="ops.busy ? 'Σάρωση…' : '▶ Εκτέλεση'"></span>
+                        </button>
+                    </div>
+                    <div x-show="ops.discovery_result" class="mt-4 p-3 bg-slate-50 rounded-lg text-sm font-mono whitespace-pre-wrap"
+                         x-text="ops.discovery_result"></div>
+                </div>
+
+                <!-- Dedup -->
+                <div class="bg-white rounded-xl border border-slate-300 p-5">
+                    <div class="mb-3">
+                        <h3 class="font-bold text-lg">🔗 ΑΔΑ/ΑΔΑΜ Deduplication</h3>
+                        <p class="text-sm text-slate-500">Συγχωνεύει διπλο-καταχωρημένους διαγωνισμούς από διαφορετικές πηγές.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button @click="runDedupBackfill()" :disabled="ops.busy"
+                                class="bg-slate-700 hover:bg-slate-800 disabled:opacity-60 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                            1. Backfill keys
+                        </button>
+                        <button @click="runDedupMerge(true)" :disabled="ops.busy"
+                                class="bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                            2. Merge (dry-run)
+                        </button>
+                        <button @click="runDedupMerge(false)" :disabled="ops.busy"
+                                class="bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                            3. Merge (REAL)
+                        </button>
+                        <button @click="runDedupSweep()" :disabled="ops.busy"
+                                class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                            ▶ Full sweep (backfill + merge)
+                        </button>
+                    </div>
+                    <div x-show="ops.dedup_result" class="mt-4 p-3 bg-slate-50 rounded-lg text-sm font-mono whitespace-pre-wrap"
+                         x-text="ops.dedup_result"></div>
+                </div>
+
+                <!-- Priority alerts -->
+                <div class="bg-white rounded-xl border border-slate-300 p-5">
+                    <div class="mb-3">
+                        <h3 class="font-bold text-lg">🚨 Priority alerts sweep</h3>
+                        <p class="text-sm text-slate-500">Εκκινεί άμεσα την σάρωση για urgent ειδοποιήσεις (πέρα από τον scheduler).</p>
+                    </div>
+                    <button @click="runPrioritySweep()" :disabled="ops.busy"
+                            class="bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                        ▶ Sweep τώρα
+                    </button>
+                    <div x-show="ops.priority_result" class="mt-4 p-3 bg-slate-50 rounded-lg text-sm font-mono whitespace-pre-wrap"
+                         x-text="ops.priority_result"></div>
+                </div>
+            </section>
+
+            <!-- ORGS TAB -->
+            <section x-show="tab==='orgs'" x-cloak class="bg-white rounded-xl border border-slate-300 p-5">
+                <div class="mb-4">
+                    <h2 class="font-bold text-lg mb-1">Οργανισμοί (εγκαταστάσεις)</h2>
+                    <p class="text-sm text-slate-500">Δημιουργία org + domains. Το «Provision» στήνει nginx + TLS (certbot) για το domain.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-2 mb-5">
+                    <input x-model="newOrg.slug" placeholder="slug (π.χ. myorg)" class="border rounded-lg px-3 py-2 text-sm">
+                    <input x-model="newOrg.name" placeholder="Επωνυμία (π.χ. Εταιρεία ΑΕ)" class="border rounded-lg px-3 py-2 text-sm">
+                    <select x-model="newOrg.edition" class="border rounded-lg px-3 py-2 text-sm">
+                        <option value="tender">tender</option>
+                        <option value="funding">funding (+FundSense)</option>
+                        <option value="advisor">advisor (+InvestSense)</option>
+                    </select>
+                    <input x-model="newOrg.contact_email" placeholder="email επικοινωνίας" class="border rounded-lg px-3 py-2 text-sm">
+                    <button @click="createOrg()" :disabled="orgBusy || !newOrg.slug || !newOrg.name"
+                            class="bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                        + Δημιουργία
+                    </button>
+                </div>
+
+                <template x-for="org in orgs" :key="org.id">
+                    <div class="border border-slate-200 rounded-xl p-4 mb-3">
+                        <div class="flex items-center gap-3 mb-2 flex-wrap">
+                            <b x-text="org.name"></b>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" x-text="org.slug"></span>
+                            <span class="text-xs px-2 py-0.5 rounded-full"
+                                  :class="org.edition==='advisor' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-600'"
+                                  x-text="org.edition"></span>
+                            <span class="text-xs font-semibold" :class="org.status==='active' ? 'text-emerald-600' : 'text-rose-600'" x-text="org.status"></span>
+                        </div>
+                        <div class="space-y-1">
+                            <template x-for="d in org.domains" :key="d">
+                                <div class="flex items-center gap-2 text-sm flex-wrap">
+                                    <code class="text-slate-700" x-text="d"></code>
+                                    <button @click="provisionDomain(org, d)" :disabled="orgBusy"
+                                            class="text-xs bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-2 py-1 rounded">
+                                        Provision (nginx + TLS)
+                                    </button>
+                                    <button @click="removeDomain(org, d)" :disabled="orgBusy"
+                                            class="text-xs text-rose-600 hover:underline">αφαίρεση</button>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="flex gap-2 mt-3">
+                            <input x-model="org._newDomain" placeholder="νέο domain (π.χ. myorg.tendersense.gr)"
+                                   class="border rounded-lg px-3 py-1.5 text-sm flex-1">
+                            <button @click="addDomain(org)" :disabled="orgBusy || !org._newDomain"
+                                    class="text-sm border border-slate-300 hover:border-slate-400 px-3 py-1.5 rounded-lg">+ Domain</button>
+                        </div>
+                        <pre x-show="org._out" x-text="org._out"
+                             class="mt-3 p-3 bg-slate-50 rounded-lg text-xs font-mono whitespace-pre-wrap max-h-48 overflow-y-auto"></pre>
+                    </div>
+                </template>
+                <p x-show="!orgs.length" class="text-sm text-slate-400">Κανένας οργανισμός ακόμα.</p>
+            </section>
+        </div>
+    </template>
+
+    <!-- ISSUED KEY MODAL -->
+    <div x-show="issuedKey" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" @click.self="issuedKey = null">
+        <div class="bg-white rounded-2xl p-8 max-w-lg w-full shadow-2xl">
+            <div class="text-center">
+                <div class="text-5xl mb-3">🔑</div>
+                <h3 class="text-xl font-bold">Το κλειδί δημιουργήθηκε</h3>
+                <p class="text-sm text-slate-600 mt-1">Στείλε το παρακάτω κλειδί στον πελάτη μετά την εξόφληση.</p>
+            </div>
+            <div class="mt-6 bg-slate-100 border-2 border-dashed border-slate-300 rounded-xl p-5 text-center">
+                <code class="text-2xl font-mono font-bold tracking-wider break-all" x-text="issuedKey?.key"></code>
+            </div>
+            <div class="mt-3 text-xs text-slate-500 text-center">
+                Διάρκεια: <strong x-text="(issuedKey?.duration_days || 0) + ' μέρες'"></strong>
+            </div>
+            <div class="mt-6 flex gap-3">
+                <button @click="copy(issuedKey?.key)" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg">📋 Αντιγραφή</button>
+                <button @click="issuedKey = null; refresh()" class="flex-1 bg-slate-200 hover:bg-slate-300 font-semibold py-2.5 rounded-lg">Κλείσιμο</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULFILL MODAL -->
+    <div x-show="fulfillTarget" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" @click.self="fulfillTarget = null">
+        <div class="bg-white rounded-2xl p-7 max-w-md w-full shadow-2xl space-y-4" @click.stop>
+            <h3 class="font-bold text-lg">Έκδοση κλειδιού για παραγγελία</h3>
+            <div class="bg-slate-50 rounded-lg p-3 text-sm">
+                <div><strong x-text="fulfillTarget?.user_company"></strong></div>
+                <div class="text-slate-500" x-text="fulfillTarget?.user_email"></div>
+                <div class="mt-2 text-slate-700">
+                    <span x-text="fulfillTarget?.package_label"></span>
+                    · €<span x-text="formatMoney(fulfillTarget?.package_price_eur)"></span>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Αριθμός τιμολογίου</label>
+                <input type="text" x-model="fulfillForm.invoice_number" class="w-full rounded-lg border-slate-300" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Σημειώσεις (προαιρετικά)</label>
+                <textarea x-model="fulfillForm.admin_notes" rows="2" class="w-full rounded-lg border-slate-300"></textarea>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button @click="confirmFulfill()" :disabled="busy" class="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold py-2.5 rounded-lg">Έκδοση κλειδιού</button>
+                <button @click="fulfillTarget = null" class="flex-1 bg-slate-200 hover:bg-slate-300 font-semibold py-2.5 rounded-lg">Άκυρο</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- USER DETAIL MODAL -->
+    <div x-show="userModal" x-cloak class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" @click.self="userModal = null">
+        <div class="bg-white rounded-2xl p-7 max-w-lg w-full shadow-2xl space-y-5" @click.stop>
+            <div>
+                <h3 class="text-lg font-bold" x-text="userModal?.company_name"></h3>
+                <p class="text-sm text-slate-500" x-text="userModal?.email"></p>
+                <p class="text-xs text-slate-500 mt-1">
+                    Status: <strong x-text="userModal?.license_status"></strong>
+                    · Λήγει: <span x-text="formatDate(userModal?.license_expires_at)"></span>
+                </p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Πλάνο συνδρομής</label>
+                <select :value="userModal?.plan || 'starter'" @change="setUserPlan($event.target.value)"
+                        class="w-full rounded-lg border-slate-300 text-sm">
+                    <option value="starter">Starter — 150 €/μήνα</option>
+                    <option value="pro">Pro — 300 €/μήνα</option>
+                    <option value="business">Business — 900 €/μήνα</option>
+                    <option value="enterprise">Enterprise — κατόπιν συνεννόησης</option>
+                </select>
+                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 mt-3">
+                    <input type="checkbox" :checked="userModal?.fundsense_beta"
+                           @change="setFundsenseBeta($event.target.checked)"
+                           class="rounded border-slate-300">
+                    FundSense beta (pilot org — admin χειροκίνητα)
+                </label>
+                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 mt-3">
+                    <input type="checkbox" :checked="userModal?.segment === 'institution'"
+                           @change="setSegment($event.target.checked ? 'institution' : 'supplier')"
+                           class="rounded border-slate-300">
+                    Ίδρυμα (FundSense-only — ετήσιο πλάνο ιδρύματος)
+                </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button @click="extendUser(7)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2 rounded">+7 μέρες</button>
+                <button @click="extendUser(30)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2 rounded">+30 μέρες</button>
+                <button @click="extendUser(90)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2 rounded">+90 μέρες</button>
+                <button @click="extendUser(365)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2 rounded">+365 μέρες</button>
+            </div>
+
+            <div class="border-t border-slate-200 pt-4 space-y-2">
+                <button @click="setUserStatus('active')" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2 rounded">→ Ορισμός σε Active</button>
+                <button @click="setUserStatus('revoked')" class="w-full bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2 rounded">→ Ανάκληση συνδρομής</button>
+                <button @click="toggleAdmin()" class="w-full bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold py-2 rounded"
+                        x-text="userModal?.is_admin ? 'Αφαίρεση admin' : 'Ορισμός ως admin'"></button>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Σημειώσεις admin</label>
+                <textarea x-model="adminNotes" rows="2" class="w-full rounded-lg border-slate-300 text-sm"></textarea>
+                <button @click="saveNotes()" class="mt-2 text-xs bg-slate-700 hover:bg-slate-800 text-white px-3 py-1 rounded">Αποθήκευση σημειώσεων</button>
+            </div>
+
+            <button @click="userModal = null" class="w-full bg-slate-200 hover:bg-slate-300 font-semibold py-2 rounded">Κλείσιμο</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div x-show="toast" x-cloak class="fixed bottom-6 right-6 bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-xl"
+         x-transition x-text="toast"></div>
+</div>
+
+<script>
+function adminPage() {
+    return {
+        loading: true,
+        me: null,
+        tab: 'users',
+        stats: {},
+        costs: { rows: [], totals: {} },
+        matcherQuality: null,
+        users: [],
+        keys: [],
+        purchases: [],
+        purchaseFilter: 'pending',
+        resets: [],
+        userSearch: '',
+        userStatus: '',
+            newKey: { duration_days: 30, plan: 'starter', created_for_email: '', invoice_number: '', amount_eur: null, notes: '' },
+        issuing: false,
+        issueError: '',
+        issuedKey: null,
+        userModal: null,
+        adminNotes: '',
+        fulfillTarget: null,
+        fulfillForm: { invoice_number: '', admin_notes: '' },
+        busy: false,
+        ops: {
+            busy: false,
+            health_loading: false,
+            health: { scheduler: { running: false, jobs: [] }, sources: [], background_jobs: [], recent_runs: [] },
+            discovery_candidates: '',
+            discovery_persist: false,
+            discovery_result: '',
+            dedup_result: '',
+            priority_result: '',
+        },
+        orgs: [],
+        orgBusy: false,
+        newOrg: { slug: '', name: '', edition: 'advisor', contact_email: '' },
+        toast: '',
+        _now: Date.now(),
+        _tick: null,
+
+        get token() { return localStorage.getItem('ts_token'); },
+
+        async _fetch(path, opts = {}) {
+            const headers = { 'Authorization': `Bearer ${this.token}`, ...(opts.headers || {}) };
+            if (opts.body && typeof opts.body !== 'string') {
+                opts.body = JSON.stringify(opts.body);
+                headers['Content-Type'] = 'application/json';
+            }
+            const r = await fetch(path, { ...opts, headers });
+            if (r.status === 401 || r.status === 403) {
+                localStorage.removeItem('ts_token');
+                window.location.href = '/login';
+                throw new Error('Unauthorized');
+            }
+            if (!r.ok) {
+                const j = await r.json().catch(() => ({}));
+                throw new Error(j.detail || `HTTP ${r.status}`);
+            }
+            return r.json();
+        },
+
+        async loadCosts() {
+            try { this.costs = await this._fetch('/api/admin/costs'); }
+            catch (e) { this.showToast('Σφάλμα κόστους: ' + e.message); }
+        },
+
+        async loadMatcherQuality() {
+            try { this.matcherQuality = await this._fetch('/api/admin/matcher-quality'); }
+            catch (e) { this.showToast('Σφάλμα matcher quality: ' + e.message); }
+        },
+
+        async loadOrgs() {
+            try {
+                const d = await this._fetch('/api/admin/organizations');
+                this.orgs = (d.organizations || []).map(o => ({ ...o, _newDomain: '', _out: '' }));
+            } catch (e) { this.showToast('Σφάλμα orgs: ' + e.message); }
+        },
+
+        async createOrg() {
+            this.orgBusy = true;
+            try {
+                await this._fetch('/api/admin/organizations', { method: 'POST', body: {
+                    slug: this.newOrg.slug, name: this.newOrg.name,
+                    edition: this.newOrg.edition, domains: [],
+                    contact_email: this.newOrg.contact_email || null,
+                }});
+                this.newOrg = { slug: '', name: '', edition: 'advisor', contact_email: '' };
+                this.showToast('Ο οργανισμός δημιουργήθηκε');
+                await this.loadOrgs();
+            } catch (e) { this.showToast('Σφάλμα: ' + e.message); }
+            finally { this.orgBusy = false; }
+        },
+
+        async addDomain(org) {
+            this.orgBusy = true;
+            try {
+                await this._fetch(`/api/admin/organizations/${org.id}/domains`, {
+                    method: 'POST', body: { domain: org._newDomain } });
+                org._newDomain = '';
+                await this.loadOrgs();
+            } catch (e) { this.showToast('Σφάλμα domain: ' + e.message); }
+            finally { this.orgBusy = false; }
+        },
+
+        async removeDomain(org, d) {
+            if (!confirm('Αφαίρεση domain ' + d + ';')) return;
+            this.orgBusy = true;
+            try {
+                await this._fetch(`/api/admin/organizations/${org.id}/domains/${encodeURIComponent(d)}`,
+                                  { method: 'DELETE' });
+                await this.loadOrgs();
+            } catch (e) { this.showToast('Σφάλμα: ' + e.message); }
+            finally { this.orgBusy = false; }
+        },
+
+        async provisionDomain(org, d) {
+            this.orgBusy = true;
+            org._out = '⏳ Provision... (nginx + certbot, έως 3 λεπτά)';
+            try {
+                const r = await this._fetch(`/api/admin/organizations/${org.id}/provision`,
+                                            { method: 'POST', body: { domain: d } });
+                org._out = (r.ok ? '✅ OK\n' : '❌ FAILED\n') + (r.output || '');
+                this.showToast(r.ok ? 'Provision OK: ' + d : 'Provision FAILED');
+            } catch (e) { org._out = '❌ ' + e.message; this.showToast('Σφάλμα: ' + e.message); }
+            finally { this.orgBusy = false; }
+        },
+
+        async init() {
+            if (!this.token) { window.location.href = '/login'; return; }
+            try {
+                this.me = await this._fetch('/api/auth/me');
+                if (!this.me.is_admin) {
+                    window.location.href = this.me.license_status === 'active' ? '/app' : '/activate';
+                    return;
+                }
+                await this.refresh();
+            } catch (e) {
+                console.error(e);
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async refresh() {
+            await Promise.all([this.loadStats(), this.loadUsers(), this.loadKeys(), this.loadPurchases(), this.loadResets(), this.loadOperations()]);
+            this.syncKeyPrice();
+            await this.loadPlans();
+            if (!this._tick) this._tick = setInterval(() => { this._now = Date.now(); }, 1000);
+        },
+
+        async loadPurchases() {
+            try {
+                const params = new URLSearchParams();
+                if (this.purchaseFilter) params.set('status', this.purchaseFilter);
+                params.set('limit', '200');
+                const r = await this._fetch('/api/admin/purchases?' + params);
+                this.purchases = r.items;
+            } catch (e) { this.showToast('Σφάλμα purchases: ' + e.message); }
+        },
+
+        async loadResets() {
+            try {
+                const r = await this._fetch('/api/admin/password-resets');
+                this.resets = r.items;
+            } catch (e) { this.showToast('Σφάλμα resets: ' + e.message); }
+        },
+
+        openFulfillModal(p) {
+            this.fulfillTarget = p;
+            this.fulfillForm = { invoice_number: '', admin_notes: '' };
+        },
+
+        async confirmFulfill() {
+            if (!this.fulfillTarget) return;
+            this.busy = true;
+            try {
+                const res = await this._fetch(`/api/admin/purchases/${this.fulfillTarget.id}/fulfill`, {
+                    method: 'POST',
+                    body: this.fulfillForm,
+                });
+                this.fulfillTarget = null;
+                this.issuedKey = res; // show generated key in modal for copy
+                await Promise.all([this.loadPurchases(), this.loadStats(), this.loadKeys()]);
+            } catch (e) {
+                this.showToast('Σφάλμα fulfill: ' + e.message);
+            } finally {
+                this.busy = false;
+            }
+        },
+
+        async cancelPurchase(p) {
+            if (!confirm(`Ακύρωση παραγγελίας ${p.package_label} του ${p.user_email};`)) return;
+            try {
+                await this._fetch(`/api/admin/purchases/${p.id}/cancel`, { method: 'POST' });
+                this.showToast('Η παραγγελία ακυρώθηκε');
+                await Promise.all([this.loadPurchases(), this.loadStats()]);
+            } catch (e) { this.showToast('Σφάλμα: ' + e.message); }
+        },
+
+        remainingMs(iso) {
+            if (!iso) return 0;
+            return Math.max(0, new Date(iso).getTime() - this._now);
+        },
+        remainingText(iso) {
+            const ms = this.remainingMs(iso);
+            if (ms <= 0) return 'έληξε';
+            const d = Math.floor(ms / 86400000);
+            const h = Math.floor((ms % 86400000) / 3600000);
+            const m = Math.floor((ms % 3600000) / 60000);
+            const s = Math.floor((ms % 60000) / 1000);
+            const pad = n => String(n).padStart(2, '0');
+            if (d > 0) return `${d}η ${pad(h)}:${pad(m)}:${pad(s)}`;
+            return `${pad(h)}:${pad(m)}:${pad(s)}`;
+        },
+
+        async loadStats() {
+            try { this.stats = await this._fetch('/api/admin/stats'); }
+            catch (e) { this.showToast('Σφάλμα stats: ' + e.message); }
+        },
+        async loadUsers() {
+            try {
+                const params = new URLSearchParams();
+                if (this.userStatus) params.set('status', this.userStatus);
+                if (this.userSearch) params.set('q', this.userSearch);
+                params.set('limit', '200');
+                const r = await this._fetch('/api/admin/users?' + params);
+                this.users = r.items;
+            } catch (e) { this.showToast('Σφάλμα users: ' + e.message); }
+        },
+        async loadKeys() {
+            try {
+                const r = await this._fetch('/api/admin/keys?limit=200');
+                this.keys = r.items;
+            } catch (e) { this.showToast('Σφάλμα keys: ' + e.message); }
+        },
+
+        async loadPlans() {
+            try {
+                const r = await this._fetch('/api/admin/plans');
+                const host = document.getElementById('admin-plans');
+                if (!host) return;
+                const esc = (s) => String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;');
+                host.innerHTML = (r.plans || []).map(p =>
+                    '<div class="border border-slate-200 rounded-lg p-3">' +
+                    '<div class="flex justify-between"><b class="text-slate-800">' + esc(p.label) + '</b>' +
+                    '<span class="font-mono">' + (p.price_eur_month ? p.price_eur_month + ' €/μήνα' : 'Κατόπιν συνεννόησης') + '</span></div>' +
+                    '<div class="mt-1">' + (p.features || []).map(f =>
+                        '<span class="inline-block bg-slate-100 rounded px-1.5 py-0.5 mr-1 mb-1">' + esc(f) + '</span>'
+                    ).join('') + '</div>' +
+                    '<div class="mt-1 text-slate-400">limits: ' + esc(JSON.stringify(p.limits)) + '</div>' +
+                    '</div>').join('');
+            } catch (e) { /* silent */ }
+        },
+
+        async issueKey() {
+            this.issueError = '';
+            this.issuing = true;
+            try {
+                const payload = { duration_days: this.newKey.duration_days, plan: this.newKey.plan };
+                if (this.newKey.created_for_email) payload.created_for_email = this.newKey.created_for_email;
+                if (this.newKey.invoice_number) payload.invoice_number = this.newKey.invoice_number;
+                if (this.newKey.amount_eur != null && this.newKey.amount_eur !== '') payload.amount_eur = Number(this.newKey.amount_eur);
+                if (this.newKey.notes) payload.notes = this.newKey.notes;
+                this.issuedKey = await this._fetch('/api/admin/keys', { method: 'POST', body: payload });
+                this.newKey = { duration_days: 30, plan: 'starter', created_for_email: '', invoice_number: '', amount_eur: null, notes: '' };
+                this.tab = 'keys';
+            } catch (e) {
+                this.issueError = e.message;
+            } finally {
+                this.issuing = false;
+            }
+        },
+
+        async revokeKey(k) {
+            if (!confirm(`Ανάκληση κλειδιού ${k.key};`)) return;
+            try {
+                await this._fetch(`/api/admin/keys/${k.id}`, { method: 'DELETE' });
+                this.showToast('Το κλειδί ανακλήθηκε');
+                await this.loadKeys();
+                await this.loadStats();
+            } catch (e) { this.showToast('Σφάλμα: ' + e.message); }
+        },
+
+        openUserModal(u) {
+            this.userModal = u;
+            this.adminNotes = u.license_admin_notes || '';
+        },
+
+        async _patchUser(body) {
+            try {
+                const updated = await this._fetch(`/api/admin/users/${this.userModal.id}`, { method: 'PATCH', body });
+                this.userModal = updated;
+                // Update list inline
+                const idx = this.users.findIndex(x => x.id === updated.id);
+                if (idx >= 0) this.users[idx] = updated;
+                this.showToast('Αποθηκεύτηκε');
+                await this.loadStats();
+            } catch (e) { this.showToast('Σφάλμα: ' + e.message); }
+        },
+        extendUser(days) { this._patchUser({ extend_days: days }); },
+        setUserStatus(status) { this._patchUser({ set_status: status }); },
+        setUserPlan(plan) { this._patchUser({ set_plan: plan }); },
+        setFundsenseBeta(v) { this._patchUser({ fundsense_beta: !!v }); },
+        setSegment(v) { this._patchUser({ segment: v }); },
+        toggleAdmin() { this._patchUser({ is_admin: !this.userModal.is_admin }); },
+
+        planLabel(p) {
+            return { starter: 'Starter', pro: 'Pro', business: 'Business',
+                     enterprise: 'Enterprise' }[p] || p;
+        },
+        syncKeyPrice() {
+            const prices = { starter: 150, pro: 300, business: 900 };
+            const days = Number(this.newKey.duration_days) || 30;
+            const months = Math.max(1, Math.round(days / 30));
+            const disc = days >= 360 ? 15 : (days >= 178 ? 10 : 0);
+            const monthly = prices[this.newKey.plan];
+            if (monthly === undefined) {
+                this.newKey.amount_eur = 0;
+                return;
+            }
+            const base = monthly * months;
+            this.newKey.amount_eur = Math.round(base * (1 - disc / 100) * 100) / 100;
+        },
+        saveNotes() { this._patchUser({ license_admin_notes: this.adminNotes }); },
+
+        copy(text) {
+            navigator.clipboard.writeText(text || '').then(() => this.showToast('Αντιγράφηκε στο clipboard'));
+        },
+
+        // ───── Operations tab ─────
+        async loadOperations() {
+            this.ops.health_loading = true;
+            try {
+                this.ops.health = await this._fetch('/api/admin/operations/health');
+                this.ops.coverage = await this._fetch('/api/admin/coverage').catch(() => null);
+            } catch (e) {
+                this.showToast('Σφάλμα operations health: ' + e.message);
+            } finally {
+                this.ops.health_loading = false;
+            }
+        },
+        async _runOp(name, fn) {
+            this.ops.busy = true;
+            this.ops[name] = '⏳ Σε εξέλιξη…';
+            try {
+                const r = await fn();
+                this.ops[name] = JSON.stringify(r, null, 2);
+                await this.loadOperations();
+                this.showToast('OK');
+            } catch (e) {
+                this.ops[name] = '❌ ' + e.message;
+                this.showToast('Σφάλμα: ' + e.message);
+            } finally {
+                this.ops.busy = false;
+            }
+        },
+        async runDiscovery() {
+            const raw = (this.ops.discovery_candidates || '').trim();
+            const candidates = raw
+                ? raw.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean)
+                : null;
+            const useSeed = !candidates;
+            const persist = this.ops.discovery_persist;
+            const params = `use_seed=${useSeed}&persist=${persist}`;
+            await this._runOp('discovery_result', () =>
+                this._fetch(`/api/admin/discovery/isupplies?${params}`, {
+                    method: 'POST',
+                    body: candidates,
+                })
+            );
+        },
+        async runDedupBackfill() {
+            await this._runOp('dedup_result', () =>
+                this._fetch('/api/admin/dedup/backfill?batch_size=500', { method: 'POST' })
+            );
+        },
+        async runDedupMerge(dryRun) {
+            await this._runOp('dedup_result', () =>
+                this._fetch(`/api/admin/dedup/merge?dry_run=${dryRun}`, { method: 'POST' })
+            );
+        },
+        async runDedupSweep() {
+            await this._runOp('dedup_result', () =>
+                this._fetch('/api/admin/dedup/sweep', { method: 'POST' })
+            );
+        },
+        async runPrioritySweep() {
+            await this._runOp('priority_result', () =>
+                this._fetch('/api/admin/priority/sweep', { method: 'POST' })
+            );
+        },
+
+        logout() {
+            if (window.tsLogout) { window.tsLogout(); return; }
+            localStorage.removeItem('ts_token');
+            window.location.href = '/';
+        },
+        showToast(msg) {
+            this.toast = msg;
+            setTimeout(() => this.toast = '', 3000);
+        },
+        statusBadge(s) {
+            return {
+                'active': 'bg-emerald-100 text-emerald-800',
+                'pending': 'bg-amber-100 text-amber-800',
+                'expired': 'bg-red-100 text-red-800',
+                'revoked': 'bg-slate-200 text-slate-600',
+            }[s] || 'bg-slate-100 text-slate-700';
+        },
+        keyBadge(s) {
+            return {
+                'unused': 'bg-emerald-100 text-emerald-800',
+                'redeemed': 'bg-blue-100 text-blue-800',
+                'revoked': 'bg-red-100 text-red-800',
+            }[s] || 'bg-slate-100 text-slate-700';
+        },
+        purchaseBadge(s) {
+            return {
+                'pending': 'bg-amber-100 text-amber-800',
+                'fulfilled': 'bg-emerald-100 text-emerald-800',
+                'cancelled': 'bg-slate-200 text-slate-600',
+            }[s] || 'bg-slate-100 text-slate-700';
+        },
+        runStatusBadge(s) {
+            return {
+                'succeeded': 'bg-emerald-100 text-emerald-800',
+                'running': 'bg-blue-100 text-blue-800',
+                'failed': 'bg-red-100 text-red-800',
+            }[s] || 'bg-slate-100 text-slate-700';
+        },
+        sourceLabel(source) {
+            return {
+                isupplies: 'iSupplies',
+                diavgeia: 'Διαύγεια',
+                kimdis: 'ΚΗΜΔΗΣ',
+                eshdis: 'ΕΣΗΔΗΣ',
+                enrich_details: 'Detail enrichment',
+                notifications_sweep: 'Notifications',
+                agents_auto_runner: 'Agents auto-runner',
+                isupplies_discovery: 'iSupplies discovery',
+                dedup_sweep: 'Dedup sweep',
+                dedup_backfill: 'Dedup backfill',
+                dedup_merge: 'Dedup merge',
+                priority_alerts: 'Priority alerts',
+            }[source] || source;
+        },
+        runSummary(run) {
+            if (!run) return '—';
+            const stats = run.stats || {};
+            if (run.discovered != null || run.indexed != null) {
+                return `found ${run.discovered ?? 0} · indexed ${run.indexed ?? 0} · matches ${run.matches_persisted ?? 0}`;
+            }
+            if (stats.checked != null || run.checked != null) {
+                return `checked ${stats.checked ?? run.checked ?? 0} · updated ${stats.updated ?? run.updated ?? 0}`;
+            }
+            if (stats.users_checked != null || run.users_checked != null) {
+                return `users ${stats.users_checked ?? run.users_checked ?? 0} · tg ${stats.telegram_sent ?? run.telegram_sent ?? 0} · email ${stats.email_sent ?? run.email_sent ?? 0}`;
+            }
+            if (stats.analyzed != null || stats.priced != null) {
+                return `checked ${stats.checked ?? 0} · analyzed ${stats.analyzed ?? 0} · priced ${stats.priced ?? 0}`;
+            }
+            if (stats.found != null || run.found != null) {
+                return `found ${stats.found ?? run.found ?? 0} · new ${stats.new ?? run.new ?? 0} · updated ${stats.updated ?? run.updated ?? 0}`;
+            }
+            if (stats.alerts_sent != null || run.alerts_sent != null) {
+                return `alerts ${stats.alerts_sent ?? run.alerts_sent ?? 0} · tg ${stats.telegram_sent ?? run.telegram_sent ?? 0} · email ${stats.email_sent ?? run.email_sent ?? 0}`;
+            }
+            if (stats.backfill || stats.merge) {
+                return `backfill ${stats.backfill?.updated ?? 0} · merged ${stats.merge?.merged ?? 0}`;
+            }
+            const numbers = Object.entries(stats).filter(([, value]) => typeof value === 'number').slice(0, 3);
+            if (numbers.length) return numbers.map(([key, value]) => `${key} ${value}`).join(' · ');
+            return '—';
+        },
+        formatDuration(ms) {
+            if (ms == null) return '—';
+            const total = Math.max(0, Math.round(Number(ms) / 1000));
+            const m = Math.floor(total / 60);
+            const s = total % 60;
+            return m ? `${m}m ${String(s).padStart(2, '0')}s` : `${s}s`;
+        },
+        ageText(minutes) {
+            if (minutes == null) return 'never';
+            if (minutes < 60) return `${minutes}m ago`;
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            if (h < 24) return `${h}h ${m}m ago`;
+            const d = Math.floor(h / 24);
+            return `${d}d ${h % 24}h ago`;
+        },
+        formatDate(iso) {
+            if (!iso) return '—';
+            try { return new Date(iso).toLocaleDateString('el-GR') + ' ' + new Date(iso).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }); }
+            catch { return iso; }
+        },
+        formatMoney(n) {
+            if (n == null) return '0';
+            return Number(n).toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        },
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accuracy & Trust — TenderSense OS</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/enterprise.css" />
+    <meta name="description" content="Μετρημένη ακρίβεια του TenderSense: Brier scores, P(publication) με Wilson CI, transitions, matching — aggregate και ανώνυμα." />
+
+    <link rel="canonical" href="https://tendersense.gr/accuracy" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta property="og:title" content="Accuracy & Trust — TenderSense OS" />
+    <meta property="og:description" content="Μετρημένη ακρίβεια του TenderSense: Brier scores, P(publication) με Wilson CI, transitions, matching — aggregate και ανώνυμα." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tendersense.gr/accuracy" />
+    <meta property="og:image" content="https://tendersense.gr/static/og-image.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Accuracy & Trust — TenderSense OS",
+  "description": "Μετρημένη ακρίβεια του TenderSense: Brier scores, P(publication) με Wilson CI, transitions, matching — aggregate και ανώνυμα.",
+  "url": "https://tendersense.gr/accuracy",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "TenderSense OS",
+    "url": "https://tendersense.gr/"
+  }
+}
+    </script>
+</head>
+<body>
+<header class="ent-section" style="padding:0;border-bottom:1px solid #e2e8f0">
+    <div class="ent-wrap" style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px">
+        <a href="/" style="display:flex;align-items:center;gap:12px">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" style="height:30px;width:auto">
+        </a>
+        <nav style="display:flex;gap:18px;font-size:14px">
+            <a href="/model-governance" style="color:#475467">Model Governance</a>
+            <a href="/unified-graph" style="color:#475467">Unified Graph</a>
+            <a href="/data-quality" style="color:#475467">Data Quality</a>
+            <a href="/data-coverage" style="color:#475467">Coverage</a>
+        </nav>
+    </div>
+</header>
+
+<main class="ent-wrap" style="max-width:1080px;padding:48px 24px 64px">
+    <span class="ent-eyebrow">Measured, not claimed</span>
+    <h1 class="ent-h1" style="margin-top:14px">Accuracy &amp; Trust</h1>
+    <p style="color:#475467;max-width:780px;margin-top:14px;font-size:17px;line-height:1.7">
+        Κάθε πρόβλεψη αποθηκεύεται και βαθμολογείται όταν ωριμάσει. Κάθε αριθμός
+        είναι <b>aggregate και ανώνυμος</b>. Όπου το δείγμα δεν αντέχει, το
+        λέμε — δεν το στολίζουμε.
+    </p>
+
+    <div class="ent-stats" style="margin-top:30px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+        <div class="ent-stat"><div class="n" id="ac-risk-brier">—</div><div class="l">Brier (risk model)</div></div>
+        <div class="ent-stat"><div class="n" id="ac-risk-resolved">—</div><div class="l">ώριμες προβλέψεις</div></div>
+        <div class="ent-stat"><div class="n" id="ac-move-brier">—</div><div class="l">Brier (κινήσεις)</div></div>
+        <div class="ent-stat"><div class="n emerald" id="ac-acceptance">—</div><div class="l">matching acceptance</div></div>
+        <div class="ent-stat"><div class="n" id="ac-pub">—</div><div class="l">P(publication)</div></div>
+    </div>
+
+    <section style="margin-top:34px;display:grid;gap:16px">
+        <div class="ent-card">
+            <h3 class="ent-h3">Risk model — Brier accountability</h3>
+            <p id="ac-risk-text" style="font-size:13.5px;color:#475467">Φόρτωση…</p>
+            <div id="ac-risk-cal" style="margin-top:8px;font-size:12px;color:#667085"></div>
+        </div>
+        <div class="ent-card">
+            <h3 class="ent-h3">P(publication) — έργα που εντάχθηκαν και προκηρύχθηκαν</h3>
+            <p id="ac-pub-text" style="font-size:13.5px;color:#475467">Φόρτωση…</p>
+        </div>
+        <div class="ent-card">
+            <h3 class="ent-h3">Market moves — early warning</h3>
+            <p id="ac-move-text" style="font-size:13.5px;color:#475467">—</p>
+        </div>
+        <div class="ent-card">
+            <h3 class="ent-h3">Matching — αποφάσεις χρηστών (aggregate)</h3>
+            <p id="ac-match-text" style="font-size:13.5px;color:#475467">—</p>
+        </div>
+    </section>
+
+    <section style="margin-top:34px">
+        <h2 style="font-size:20px;font-weight:700;color:#0f172a">Γιατί να μας πιστέψετε</h2>
+        <ul style="color:#475467;line-height:1.9;margin-top:12px;padding-left:20px">
+            <li><b>Evidence-first:</b> κάθε νούμερο με πηγή και n — δείτε <a href="/data-quality" style="color:#4f46e5">Data Quality</a>.</li>
+            <li><b>Fail-honest:</b> ρητή αποχή όπου το δείγμα δεν αντέχει (n&lt;10 ή n&lt;50).</li>
+            <li><b>Versioned models:</b> κάθε αλλαγή = νέα version + backtest — δείτε <a href="/model-governance" style="color:#4f46e5">Model Governance</a>.</li>
+            <li><b>Provenance στο Unified Graph:</b> κάθε σχέση έχει πηγή και αναγνωριστικό — δείτε <a href="/unified-graph" style="color:#4f46e5">Unified Graph</a>.</li>
+            <li><b>Δημόσια coverage:</b> <a href="/data-coverage" style="color:#4f46e5">πηγές, αριθμοί, περιορισμοί</a>.</li>
+        </ul>
+    </section>
+
+    <p id="ac-disclaimer" style="color:#667085;font-size:12px;margin-top:26px"></p>
+</main>
+
+<footer style="border-top:1px solid #e2e8f0">
+    <div class="ent-wrap" style="padding:20px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#667085;font-size:13px">
+        <span>© 2026 Infosphere Technologies</span>
+        <span><a href="/model-governance" style="color:#475467">Model Governance</a> · <a href="/data-quality" style="color:#475467">Data Quality</a> · <a href="/docs" style="color:#475467">Docs</a></span>
+    </div>
+</footer>
+
+<script>
+(function () {
+    function fmt(n) {
+        if (n === null || n === undefined) return "—";
+        return new Intl.NumberFormat("el-GR").format(n);
+    }
+    function set(id, v) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = v;
+    }
+    fetch("/api/public/accuracy").then(function (r) {
+        return r.ok ? r.json() : null;
+    }).then(function (d) {
+        if (!d) return;
+        var rm = d.risk_model || {};
+        set("ac-risk-brier", rm.brier != null ? rm.brier : "—");
+        set("ac-risk-resolved", fmt(rm.resolved));
+        var rt = document.getElementById("ac-risk-text");
+        if (rt) {
+            rt.textContent = "Μοντέλο " + (rm.model || "—") + " · "
+                + fmt(rm.predictions) + " προβλέψεις · "
+                + fmt(rm.resolved) + " ώριμες · "
+                + (rm.calibration_ready
+                    ? "calibration ready"
+                    : "αναμονή n≥" + (rm.needed_for_calibration != null
+                        ? (rm.needed_for_calibration + (rm.resolved || 0))
+                        : 50))
+                + (rm.brier != null ? " · Brier " + rm.brier
+                    + " (baseline " + rm.baseline_brier + ")" : "")
+                + ".";
+        }
+        var pub = (d.transitions || {}).publication || {};
+        set("ac-pub", pub.p != null
+            ? (Math.round(pub.p * 100) + "%") : "—");
+        var pt = document.getElementById("ac-pub-text");
+        if (pt) {
+            pt.textContent = pub.p != null
+                ? ("Από τα έργα που εντάχθηκαν, προκηρύχθηκαν " +
+                   Math.round(pub.p * 100) + "% (n=" + pub.n +
+                   ", Wilson 95% CI " + Math.round(pub.ci95_low * 100) +
+                   "–" + Math.round(pub.ci95_high * 100) + "%) · διάμεσος " +
+                   pub.median_included_to_tendered_days + " ημέρες.")
+                : (pub.note || "Μη διαθέσιμο.");
+        }
+        var mv = d.market_moves || {};
+        set("ac-move-brier", mv.brier != null ? mv.brier : "—");
+        var mt = document.getElementById("ac-move-text");
+        if (mt) {
+            mt.textContent = fmt(mv.predictions) + " προβλέψεις · "
+                + fmt(mv.resolved) + " ώριμες"
+                + (mv.brier != null ? " · Brier " + mv.brier : "")
+                + (mv.note ? " · " + mv.note : "");
+        }
+        var ma = d.matching || {};
+        set("ac-acceptance", ma.acceptance_pct != null
+            ? ma.acceptance_pct + "%" : "—");
+        var mtt = document.getElementById("ac-match-text");
+        if (mtt) {
+            mtt.textContent = fmt(ma.decisions) + " αποφάσεις · "
+                + fmt(ma.positive) + " θετικές · "
+                + fmt(ma.negative) + " αρνητικές"
+                + (ma.note ? " · " + ma.note : "");
+        }
+        var dis = document.getElementById("ac-disclaimer");
+        if (dis) dis.textContent = d.disclaimer || "";
+    }).catch(function () {});
+})();
+</script>
+</body>
+</html>

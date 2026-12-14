@@ -1,0 +1,11 @@
+[Unit]
+Description=TenderSense offsite backup (restic → Cloudflare R2)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/tendersense_offsite_backup.sh
+Nice=10
+IOSchedulingClass=idle

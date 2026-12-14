@@ -1,0 +1,207 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense OS — Developers (Modules & Integrations)</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/developer.js?v=20261019-403"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434-white.png?v=1" alt="TenderSense OS" class="h-7 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">Developers</span>
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/docs" class="text-slate-600 hover:text-slate-900">Docs</a>
+            <a href="#" id="dev-logout" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-6xl mx-auto p-6 space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">🔌 Developers — Modules &amp; Integrations</h1>
+        <p class="text-sm text-slate-500 mt-1">
+            Συνδέστε το TenderSense OS με τα δικά σας συστήματα, ή χτίστε modules/plugins
+            που μιλάνε το Action Protocol — όλα από εδώ, χωρίς κώδικα στην πλευρά μας.
+        </p>
+    </div>
+
+    <!-- 1. API KEYS -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-slate-900">1. API Keys <span class="text-xs font-normal text-slate-500">— για server-to-server σύνδεση</span></h2>
+            <button id="dev-key-new" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">+ Νέο κλειδί</button>
+        </div>
+        <div id="dev-key-form" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-4 mb-3">
+            <div class="grid md:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Όνομα κλειδιού</label>
+                    <input id="dev-key-name" type="text" placeholder="π.χ. my-erp" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Δικαιώματα (scopes)</label>
+                    <div class="space-y-1 text-sm">
+                        <label class="flex items-center gap-2"><input type="checkbox" class="dev-key-scope" value="read:events" checked> <code class="text-xs">read:events</code> — ανάγνωση γεγονότων</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" class="dev-key-scope" value="read:projects"> <code class="text-xs">read:projects</code> — χρονολόγια έργων</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" class="dev-key-scope" value="write:feedback"> <code class="text-xs">write:feedback</code> — αποστολή feedback</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" class="dev-key-scope" value="write:actions"> <code class="text-xs">write:actions</code> — module action proposals</label>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2 mt-3">
+                <button id="dev-key-submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm">Δημιουργία</button>
+            </div>
+            <p id="dev-key-msg" class="text-xs mt-2"></p>
+            <div id="dev-key-secret" class="hidden mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                <p class="text-xs text-amber-900 font-semibold mb-1">⚠️ Το secret εμφανίζεται ΜΙΑ φορά — αντιγράψτε το τώρα:</p>
+                <code id="dev-key-secret-value" class="block text-xs bg-white border border-amber-200 rounded p-2 break-all"></code>
+            </div>
+        </div>
+        <div id="dev-keys-list" class="space-y-2"><p class="text-sm text-slate-400">Φόρτωση…</p></div>
+    </section>
+
+    <!-- 2. MCP SERVER -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-slate-900">2. MCP Server <span class="text-xs font-normal text-slate-500">— AI agents (Claude, Cursor, …)</span></h2>
+            <a href="/.well-known/mcp/server-card.json" class="text-sm text-indigo-600 hover:underline">Server card →</a>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">
+            Οι agents σας ρωτούν κατευθείαν τον γράφο με το <b>Model Context Protocol</b> — τα ίδια
+            δεδομένα του Public API v1, μία κλήση ανά ερώτηση. 3 tools:
+            <code class="text-xs bg-slate-100 px-1 rounded">search_companies</code>,
+            <code class="text-xs bg-slate-100 px-1 rounded">get_company</code>,
+            <code class="text-xs bg-slate-100 px-1 rounded">get_company_llm</code>.
+            Auth: <code class="text-xs bg-slate-100 px-1 rounded">X-API-Key</code> — 1 credit/κλήση.
+        </p>
+        <div class="grid md:grid-cols-2 gap-4 text-xs">
+            <div>
+                <p class="text-slate-500 mb-1">Claude Desktop:</p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-emerald-300 overflow-x-auto">{
+  "mcpServers": {
+    "tendersense": {
+      "command": "npx",
+      "args": ["mcp-remote",
+        "https://&lt;org&gt;.tendersense.gr/mcp",
+        "--header", "X-API-Key: ts_…"]
+    }
+  }
+}</pre>
+            </div>
+            <div>
+                <p class="text-slate-500 mb-1">Cursor / Windsurf — remote MCP:</p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-emerald-300 overflow-x-auto">URL:    https://&lt;org&gt;.tendersense.gr/mcp
+Header: X-API-Key: ts_…</pre>
+                <p class="mt-2">
+                    Discovery: <code class="text-xs bg-slate-100 px-1 rounded">/.well-known/mcp/server-card.json</code> ·
+                    <code class="text-xs bg-slate-100 px-1 rounded">/.well-known/ai-catalog.json</code>
+                </p>
+                <p class="text-[11px] text-slate-400 mt-2">Το MCP είναι διαθέσιμο by default σε κάθε
+                enterprise+++ κόμβο (subdomain) — το key δημιουργείται στο tab «🔌 API» του InvestSense
+                ή στη σελίδα Ρυθμίσεις.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. WEBHOOKS -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-slate-900">3. Webhooks <span class="text-xs font-normal text-slate-500">— push γεγονότα στο σύστημά σας (HMAC)</span></h2>
+            <button id="dev-wh-new" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">+ Νέο webhook</button>
+        </div>
+        <div id="dev-wh-form" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-4 mb-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">URL (https)</label>
+            <input id="dev-wh-url" type="text" placeholder="https://my-system.example/hooks/ts" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mb-3" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Συμβάντα</label>
+            <div id="dev-wh-events" class="grid grid-cols-2 md:grid-cols-4 gap-1 text-xs mb-3"></div>
+            <button id="dev-wh-submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm">Καταχώρηση</button>
+            <p id="dev-wh-msg" class="text-xs mt-2"></p>
+        </div>
+        <div id="dev-wh-list" class="space-y-2"><p class="text-sm text-slate-400">Φόρτωση…</p></div>
+    </section>
+
+    <!-- 3. MODULES -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-slate-900">4. Modules / Plugins <span class="text-xs font-normal text-slate-500">— το δικό σας λογισμικό στο marketplace</span></h2>
+            <a href="/modules" class="text-sm text-indigo-600 hover:underline">Δείτε το marketplace →</a>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">
+            Το module σας <b>τρέχει στο δικό σας σύστημα</b> και συνδέεται με το OS μέσω API key
+            (διάβασμα γεγονότων) και webhook (ενημέρωση). Εδώ καταχωρείτε το manifest ώστε να
+            γίνει ορατό στο marketplace — δεν ανεβάζετε κώδικα σε εμάς.
+        </p>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Manifest (JSON)</label>
+                <textarea id="dev-mod-manifest" rows="9" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-mono"
+                          placeholder='{"slug":"my-module","name":"Το Module μου","description":"...","actions":[{"action":"LOG_DECISION"}],"webhook_url":"https://..."}'></textarea>
+                <button id="dev-mod-submit" class="mt-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm">Καταχώρηση</button>
+                <p id="dev-mod-msg" class="text-xs mt-2"></p>
+            </div>
+            <div id="dev-mod-list" class="space-y-2"><p class="text-sm text-slate-400">Φόρτωση…</p></div>
+        </div>
+    </section>
+
+    <!-- 4. QUICKSTART -->
+    <section class="bg-slate-900 text-slate-200 rounded-xl p-5">
+        <h2 class="font-bold text-white mb-3">5. Γρήγορη εκκίνηση</h2>
+        <div class="grid md:grid-cols-2 gap-4 text-xs">
+            <div>
+                <p class="text-slate-400 mb-2">A. Διαβάστε τα γεγονότα του πυρήνα με το κλειδί σας:</p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-emerald-300 overflow-x-auto">curl -H "X-TenderSense-Key: ts_..." \
+  "https://tendersense.gr/api/v1/external/events?since_hours=24"</pre>
+                <p class="text-slate-400 mt-3 mb-2">B. Στείλτε feedback που γίνεται typed action:</p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-emerald-300 overflow-x-auto">curl -X POST https://tendersense.gr/api/v1/external/feedback \
+  -H "X-TenderSense-Key: ts_..." -H "Content-Type: application/json" \
+  -d '{"entity":"PROJECT-123","reason":"...","evidence":["REF-1"]}'</pre>
+            </div>
+            <div>
+                <p class="text-slate-400 mb-2">C. Επαλήθευση webhook (Python — replay-safe):</p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-emerald-300 overflow-x-auto">from tendersense_sdk import TenderSenseClient
+
+TenderSenseClient.verify_webhook_request(
+    secret, headers, raw_body, max_age_seconds=300)</pre>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <a href="/docs" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2 rounded-lg font-semibold">Πλήρης τεκμηρίωση →</a>
+                    <a href="/api/openapi.json" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg font-semibold">OpenAPI 3.1</a>
+                    <a href="/static/sdk/tendersense_sdk.py" download class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-2 rounded-lg font-semibold">↓ Python SDK</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. HOW TO -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5">
+        <h2 class="font-bold text-slate-900 mb-3">6. Πώς φτιάχνω ένα plugin — 3 βήματα</h2>
+        <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700">
+            <li><b>Φτιάξτε API key</b> (πάνω) με <code class="text-xs bg-slate-100 px-1 rounded">read:events</code> — ώστε το plugin σας να διαβάζει τι αλλάζει στον πυρήνα.</li>
+            <li><b>Καταχωρήστε webhook</b> στο δικό σας URL — το OS σας ειδοποιεί για τα γεγονότα που επιλέγετε, υπογεγραμμένα με HMAC-SHA256 (timestamp + delivery-id + body).</li>
+            <li><b>Ανεβάστε το manifest</b> (πάνω) — με <code class="text-xs bg-slate-100 px-1 rounded">action_protocol_version: "1.0"</code> — και το module σας εμφανίζεται στο marketplace.</li>
+        </ol>
+        <p class="text-xs text-slate-500 mt-3">
+            Κανόνας ασφάλειας: το OS <b>ποτέ δεν εκτελεί</b> κώδικα τρίτων. Το plugin τρέχει στο
+            σύστημά σας· οι ενέργειες που προτείνει περνούν από το Action Protocol με ανθρώπινη έγκριση.
+        </p>
+    </section>
+</main>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Queue Quarantine — TenderSense Admin</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+</head>
+<body class="bg-slate-100 min-h-screen">
+<div class="max-w-7xl mx-auto p-6 space-y-5">
+    <header class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+            <a href="/admin" class="text-xs text-indigo-600 hover:underline">← Admin</a>
+            <h1 class="text-xl font-bold text-slate-900">🧯 Queue Quarantine</h1>
+            <p class="text-xs text-slate-500">Exhausted claims με διατηρημένο payload. Καμία σιωπηλή διαγραφή.</p>
+        </div>
+        <button id="q-refresh" class="text-sm bg-white border border-slate-300 hover:border-slate-500 px-3 py-1.5 rounded-lg">Refresh</button>
+    </header>
+
+    <p id="q-error" class="hidden text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded p-3"></p>
+
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+            <div class="text-xs uppercase text-slate-500">Total</div>
+            <div id="q-total" class="text-2xl font-bold mt-1">—</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+            <div class="text-xs uppercase text-slate-500">Last 24h</div>
+            <div id="q-last24" class="text-2xl font-bold mt-1 text-amber-700">—</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+            <div class="text-xs uppercase text-slate-500">Oldest</div>
+            <div id="q-oldest" class="text-sm font-semibold mt-2">—</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+            <div class="text-xs uppercase text-slate-500">Queues</div>
+            <div id="q-queues" class="text-xs mt-2 text-slate-600">—</div>
+        </div>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-xl p-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+            <div>
+                <h2 class="font-bold text-slate-900">Items</h2>
+                <p class="text-xs text-slate-500">Requeue κάνει reset τα claim fields και επαναφέρει το row στην ουρά.</p>
+            </div>
+            <div id="q-reasons" class="text-xs text-slate-500"></div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-xs">
+                <tr>
+                    <th class="text-left px-3 py-2">Queue</th>
+                    <th class="text-left px-3 py-2">Attempts</th>
+                    <th class="text-left px-3 py-2">Reason</th>
+                    <th class="text-left px-3 py-2">Created</th>
+                    <th class="text-left px-3 py-2">Source</th>
+                    <th class="text-right px-3 py-2">Action</th>
+                </tr>
+                </thead>
+                <tbody id="q-rows" class="divide-y divide-slate-100"></tbody>
+            </table>
+        </div>
+        <div id="q-empty" class="hidden text-center text-slate-500 py-8 text-sm">Καμία εγγραφή στην quarantine.</div>
+    </section>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    const token = localStorage.getItem('ts_token') || '';
+    const err = document.getElementById('q-error');
+    const rows = document.getElementById('q-rows');
+    const empty = document.getElementById('q-empty');
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function showError(msg) {
+        err.textContent = msg;
+        err.classList.remove('hidden');
+    }
+    function clearError() { err.classList.add('hidden'); }
+
+    async function api(path, opts) {
+        const r = await fetch(path, Object.assign({}, opts || {}, {
+            headers: Object.assign({'Authorization': 'Bearer ' + token},
+                                    (opts && opts.headers) || {}),
+        }));
+        if (r.status === 401 || r.status === 403) {
+            window.location.href = '/login';
+            throw new Error('Unauthorized');
+        }
+        if (!r.ok) {
+            const j = await r.json().catch(function () { return {}; });
+            throw new Error(j.detail || ('HTTP ' + r.status));
+        }
+        return r.json();
+    }
+
+    async function load() {
+        clearError();
+        try {
+            const d = await api('/api/admin/queue-quarantine?limit=200');
+            document.getElementById('q-total').textContent = d.total || 0;
+            document.getElementById('q-last24').textContent = d.last_24h || 0;
+            document.getElementById('q-oldest').textContent = d.oldest_at
+                ? String(d.oldest_at).replace('T', ' ').slice(0, 19) : '—';
+            document.getElementById('q-queues').textContent =
+                Object.keys(d.by_queue || {}).map(function (k) {
+                    return k + ': ' + d.by_queue[k];
+                }).join(' · ') || '—';
+            document.getElementById('q-reasons').textContent =
+                Object.keys(d.by_reason || {}).map(function (k) {
+                    return k + ' (' + d.by_reason[k] + ')';
+                }).join(' · ');
+            const items = d.items || [];
+            empty.classList.toggle('hidden', !!items.length);
+            rows.innerHTML = items.map(function (it) {
+                return '<tr>'
+                    + '<td class="px-3 py-2 font-mono text-xs">' + esc(it.queue) + '</td>'
+                    + '<td class="px-3 py-2">' + esc(it.attempts) + '</td>'
+                    + '<td class="px-3 py-2 text-xs max-w-[260px] truncate" title="' + esc(it.reason) + '">' + esc(it.reason) + '</td>'
+                    + '<td class="px-3 py-2 text-xs text-slate-500">' + esc(it.created_at) + '</td>'
+                    + '<td class="px-3 py-2 font-mono text-xs">' + esc(it.source_id) + '</td>'
+                    + '<td class="px-3 py-2 text-right"><button data-requeue="' + esc(it.id) + '" class="text-xs font-semibold text-indigo-700 hover:underline">Requeue</button></td>'
+                    + '</tr>';
+            }).join('');
+        } catch (e) {
+            showError(e.message || 'Failed to load quarantine');
+        }
+    }
+
+    rows.addEventListener('click', async function (ev) {
+        const btn = ev.target.closest('[data-requeue]');
+        if (!btn) return;
+        btn.disabled = true;
+        btn.textContent = '…';
+        try {
+            await api('/api/admin/queue-quarantine/' + encodeURIComponent(btn.dataset.requeue) + '/requeue',
+                      {method: 'POST'});
+            await load();
+        } catch (e) {
+            showError(e.message || 'Requeue failed');
+            btn.disabled = false;
+            btn.textContent = 'Requeue';
+        }
+    });
+    document.getElementById('q-refresh').addEventListener('click', load);
+    load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Dashboard</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/overview" class="text-slate-600 hover:text-slate-900">Overview</a>
+            <a href="/app" class="text-indigo-600 font-medium">Catalog</a>
+            <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="catalogPage()" x-init="load()" class="max-w-6xl mx-auto p-6">
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <h1 class="text-2xl font-bold">Κατάλογος προϊόντων</h1>
+            <p class="text-sm text-slate-500" x-show="products.length">
+                <span x-text="products.length"></span> προϊόντα ·
+                <span x-text="filtered.length"></span> ορατά
+            </p>
+        </div>
+        <div class="flex gap-2">
+            <input type="search" x-model="filterText" placeholder="🔍 Αναζήτηση…"
+                   class="rounded-lg border-slate-300 text-sm" />
+            <label class="inline-flex items-center gap-2 text-sm text-slate-600">
+                <input type="checkbox" x-model="activeOnly" @change="load()" />
+                μόνο ενεργά
+            </label>
+            <a href="/onboarding" class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg">+ Προσθήκη</a>
+        </div>
+    </div>
+
+    <p x-show="loading" class="text-slate-500">Φόρτωση…</p>
+    <p x-show="error" x-text="error" class="text-red-600"></p>
+    <p x-show="success" x-text="success" class="text-emerald-600 text-sm"></p>
+
+    <div x-show="!loading && products.length===0 && !error" class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+        <p class="text-slate-600">Δεν υπάρχουν ακόμα προϊόντα στον κατάλογό σου.</p>
+        <a href="/onboarding" class="inline-block mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-lg">Ξεκίνα onboarding →</a>
+    </div>
+
+    <div x-show="filtered.length" class="mb-3 bg-white border border-slate-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div class="flex flex-wrap items-center gap-2">
+            <button @click="toggleAllVisible()"
+                    class="px-3 py-1.5 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50"
+                    x-text="allVisibleSelected ? 'Αποεπιλογή όλων' : 'Επιλογή όλων'"></button>
+            <button x-show="selectedCount" @click="clearSelection()"
+                    class="px-3 py-1.5 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50">Καθαρισμός</button>
+            <span class="text-slate-600"><span x-text="selectedCount"></span> επιλεγμένα</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button @click="bulkAction('activate')" :disabled="!selectedCount || bulkBusy"
+                    class="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white">Ενεργοποίηση</button>
+            <button @click="bulkAction('deactivate')" :disabled="!selectedCount || bulkBusy"
+                    class="px-3 py-1.5 rounded-md bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white">Απενεργοποίηση</button>
+            <button @click="bulkAction('delete')" :disabled="!selectedCount || bulkBusy"
+                    class="px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white">
+                <span x-text="bulkBusy ? 'Εκτέλεση…' : 'Μαζική διαγραφή'"></span>
+            </button>
+        </div>
+    </div>
+
+    <div x-show="filtered.length" class="bg-white rounded-2xl shadow border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-left">
+                <tr>
+                    <th class="px-3 py-2 w-10">
+                        <input type="checkbox"
+                               :checked="allVisibleSelected"
+                               x-effect="$el.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < filtered.length"
+                               @change="toggleAllVisible()" />
+                    </th>
+                    <th class="px-3 py-2">SKU</th>
+                    <th class="px-3 py-2">Όνομα</th>
+                    <th class="px-3 py-2">Κατηγορία</th>
+                    <th class="px-3 py-2">Brand</th>
+                    <th class="px-3 py-2">Synonyms</th>
+                    <th class="px-3 py-2">CPV</th>
+                    <th class="px-3 py-2 text-center" title="Επιβεβαίωση CPV — αν διαφωνείς, untick και ο AI ξαναβρίσκει">✓ CPV</th>
+                    <th class="px-3 py-2 text-right">Ενέργειες</th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="p in filtered" :key="p.sku">
+                    <tr class="border-t border-slate-100" :class="!p.active && 'opacity-60'">
+                        <td class="px-3 py-2">
+                            <input type="checkbox" :checked="isSelected(p.sku)" @change="toggleSelected(p.sku)" />
+                        </td>
+                        <td class="px-3 py-2 font-mono text-xs" x-text="p.sku"></td>
+                        <td class="px-3 py-2 font-medium" x-text="p.name"></td>
+                        <td class="px-3 py-2" x-text="p.category"></td>
+                        <td class="px-3 py-2" x-text="p.manufacturer"></td>
+                        <td class="px-3 py-2 text-xs text-slate-600" x-text="(p.effective_synonyms||[]).slice(0,5).join(', ')"></td>
+                        <td class="px-3 py-2 text-xs font-mono" x-text="(p.ai_generated_cpv||[]).join(', ')"></td>
+                        <td class="px-3 py-2 text-center">
+                            <button type="button"
+                                    @click="toggleCpvConfirm(p)"
+                                    :style="p.cpv_confirmed_at ? 'background:#d1fae5;color:#047857;border:1px solid #6ee7b7' : 'background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1'"
+                                    style="width:30px;height:30px;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer"
+                                    :title="p.cpv_confirmed_at ? 'Επιβεβαιωμένο — κλικ για νέα πρόταση CPV (AI rerun)' : 'ΜΗ επιβεβαιωμένο — κλικ αν συμφωνείς'">
+                                <span x-text="cpvBusy[p.sku] ? '⏳' : (p.cpv_confirmed_at ? '✓' : '—')"></span>
+                            </button>
+                        </td>
+                        <td class="px-3 py-2 text-right whitespace-nowrap">
+                            <button @click="openEdit(p)" class="text-indigo-600 hover:underline text-xs">✎ Επεξεργασία</button>
+                            <button @click="toggleActive(p)" class="text-slate-600 hover:underline text-xs ml-2"
+                                    x-text="p.active ? 'Απενεργοποίηση' : 'Ενεργοποίηση'"></button>
+                            <button @click="remove(p)" class="text-red-600 hover:underline text-xs ml-2">Διαγραφή</button>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ── Edit modal ── -->
+    <div x-show="editing" x-cloak
+         class="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50"
+         @keydown.escape.window="editing=null">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+             @click.outside="editing=null" x-show="editing">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold">Επεξεργασία: <span x-text="editing?.sku" class="font-mono text-sm"></span></h2>
+                <button @click="editing=null" class="text-slate-500 hover:text-slate-800">✕</button>
+            </div>
+            <template x-if="editing">
+                <div class="space-y-3 text-sm">
+                    <label class="block">
+                        <span class="text-slate-700">Όνομα</span>
+                        <input type="text" x-model="editing.name" class="w-full rounded-lg border-slate-300 mt-1" />
+                    </label>
+                    <label class="block">
+                        <span class="text-slate-700">Κατηγορία</span>
+                        <input type="text" x-model="editing.category" class="w-full rounded-lg border-slate-300 mt-1" />
+                    </label>
+                    <label class="block">
+                        <span class="text-slate-700">Κατασκευαστής</span>
+                        <input type="text" x-model="editing.manufacturer" class="w-full rounded-lg border-slate-300 mt-1" />
+                    </label>
+                    <label class="block">
+                        <span class="text-slate-700">Περιγραφή</span>
+                        <textarea x-model="editing.description" rows="3" class="w-full rounded-lg border-slate-300 mt-1"></textarea>
+                    </label>
+                    <label class="block">
+                        <span class="text-slate-700">Τεχνικά χαρακτηριστικά</span>
+                        <textarea x-model="editing.technical_specs" rows="2" class="w-full rounded-lg border-slate-300 mt-1"></textarea>
+                    </label>
+                    <label class="block">
+                        <span class="text-slate-700">CPV (8ψήφιοι, comma-separated — διαφωνείς με τον AI; άλλαξέ τα εδώ)</span>
+                        <input type="text" x-model="editing.cpvText" class="w-full rounded-lg border-slate-300 mt-1"
+                               placeholder="π.χ. 72267000, 48000000" />
+                    </label>
+                    <label class="block">
+                        <span class="text-slate-700">Επιπλέον synonyms (comma-separated)</span>
+                        <input type="text" x-model="editAddedSyns" class="w-full rounded-lg border-slate-300 mt-1"
+                               placeholder="π.χ. χημικά αντιδραστήρια, lab supplies" />
+                    </label>
+                    <label class="block">
+                        <span class="text-slate-700">Synonyms προς εξαίρεση (comma-separated)</span>
+                        <input type="text" x-model="editExcludedSyns" class="w-full rounded-lg border-slate-300 mt-1" />
+                    </label>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button @click="editing=null" class="px-4 py-2 text-slate-600">Ακύρωση</button>
+                        <button @click="saveEdit()" :disabled="busy"
+                                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-lg font-semibold">
+                            <span x-text="busy ? 'Αποθήκευση…' : 'Αποθήκευση'"></span>
+                        </button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+</main>
+
+<script src="/static/js/api.js?v=20261022-context3"></script>
+<script>
+function catalogPage() {
+    return {
+        loading: true, error: '', success: '',
+        products: [],
+        filterText: '',
+        activeOnly: true,
+        editing: null,           // currently-edited product object (clone)
+        editAddedSyns: '',
+        editExcludedSyns: '',
+        selectedSkus: [],
+        bulkBusy: false,
+        busy: false,
+        cpvBusy: {},
+
+        async toggleCpvConfirm(p) {
+            console.log('CPV CONFIRM CLICKED sku=', p && p.sku, 'confirmed=', p && p.cpv_confirmed_at);
+            if (this.cpvBusy[p.sku]) return;
+            const target = !p.cpv_confirmed_at;
+            this.cpvBusy = { ...this.cpvBusy, [p.sku]: true };
+            try {
+                const updated = await tsApi('/api/catalogs/' + encodeURIComponent(p.sku) + '/cpv-confirm', {
+                    method: 'POST',
+                    body: { confirmed: target },
+                });
+                // ΝΕΟ object (Alpine reactivity) — όχι Object.assign σε proxy
+                const idx = this.products.findIndex(x => x.sku === p.sku);
+                if (idx >= 0) this.products[idx] = { ...p, ...updated };
+                if (!target) {
+                    this._flash('🔄 Ο AI ξαναέτρεξε τα CPV για ' + p.sku + ' — δες τη στήλη CPV');
+                } else {
+                    this._flash('✓ Επιβεβαιώθηκαν τα CPV του ' + p.sku);
+                }
+            } catch (e) { this.error = e.message; }
+            finally { this.cpvBusy = { ...this.cpvBusy, [p.sku]: false }; }
+        },
+
+        get filtered() {
+            const q = (this.filterText || '').trim().toLowerCase();
+            if (!q) return this.products;
+            return this.products.filter(p =>
+                (p.name || '').toLowerCase().includes(q) ||
+                (p.sku || '').toLowerCase().includes(q) ||
+                (p.category || '').toLowerCase().includes(q) ||
+                (p.manufacturer || '').toLowerCase().includes(q)
+            );
+        },
+
+        get visibleSkus() {
+            return this.filtered.map(p => p.sku);
+        },
+
+        get selectedCount() {
+            return this.selectedSkus.length;
+        },
+
+        get selectedVisibleCount() {
+            const selected = new Set(this.selectedSkus);
+            return this.visibleSkus.filter(sku => selected.has(sku)).length;
+        },
+
+        get allVisibleSelected() {
+            return this.filtered.length > 0 && this.selectedVisibleCount === this.filtered.length;
+        },
+
+        async load() {
+            this.loading = true;
+            this.error = '';
+            try {
+                const url = `/api/catalogs?active_only=${this.activeOnly ? 'true' : 'false'}&limit=2000`;
+                this.products = await tsApi(url) || [];
+                const existing = new Set(this.products.map(p => p.sku));
+                this.selectedSkus = this.selectedSkus.filter(sku => existing.has(sku));
+            } catch (e) { this.error = e.message; }
+            finally { this.loading = false; }
+        },
+
+        _flash(msg) {
+            this.success = msg;
+            setTimeout(() => { this.success = ''; }, 2500);
+        },
+
+        isSelected(sku) {
+            return this.selectedSkus.includes(sku);
+        },
+
+        toggleSelected(sku) {
+            if (this.isSelected(sku)) {
+                this.selectedSkus = this.selectedSkus.filter(x => x !== sku);
+            } else {
+                this.selectedSkus = [...this.selectedSkus, sku];
+            }
+        },
+
+        toggleAllVisible() {
+            const visible = this.visibleSkus;
+            if (!visible.length) return;
+            const visibleSet = new Set(visible);
+            if (this.allVisibleSelected) {
+                this.selectedSkus = this.selectedSkus.filter(sku => !visibleSet.has(sku));
+                return;
+            }
+            this.selectedSkus = Array.from(new Set([...this.selectedSkus, ...visible]));
+        },
+
+        clearSelection() {
+            this.selectedSkus = [];
+        },
+
+        async bulkAction(action) {
+            if (!this.selectedSkus.length || this.bulkBusy) return;
+            const selected = [...this.selectedSkus];
+            if (action === 'delete' && !confirm(`Διαγραφή ${selected.length} επιλεγμένων προϊόντων;`)) return;
+
+            this.bulkBusy = true;
+            this.error = '';
+            try {
+                const result = await tsApi('/api/catalogs/bulk', {
+                    method: 'POST',
+                    body: { action, skus: selected },
+                });
+                const affected = new Set(result.skus || []);
+                const missing = new Set(result.missing_skus || []);
+
+                if (action === 'delete') {
+                    this.products = this.products.filter(p => !affected.has(p.sku));
+                } else {
+                    const nextActive = action === 'activate';
+                    this.products = this.products
+                        .map(p => affected.has(p.sku) ? { ...p, active: nextActive } : p)
+                        .filter(p => !(this.activeOnly && !nextActive && affected.has(p.sku)));
+                }
+
+                this.selectedSkus = this.selectedSkus.filter(sku => !affected.has(sku) && !missing.has(sku));
+                const actionLabel = action === 'activate' ? 'ενεργοποίηση' : action === 'deactivate' ? 'απενεργοποίηση' : 'διαγραφή';
+                const missingText = missing.size ? ` · ${missing.size} δεν βρέθηκαν` : '';
+                this._flash(`Μαζική ${actionLabel}: ${result.matched} προϊόντα${missingText}`);
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.bulkBusy = false;
+            }
+        },
+
+        openEdit(p) {
+            // Deep clone ώστε το cancel να μην αλλάζει την λίστα
+            this.editing = JSON.parse(JSON.stringify(p));
+            this.editAddedSyns = (this.editing.user_added_synonyms || []).join(', ');
+            this.editExcludedSyns = (this.editing.user_excluded_synonyms || []).join(', ');
+            this.editing.cpvText = (p.ai_generated_cpv || []).join(', ');
+        },
+
+        async saveEdit() {
+            if (!this.editing || this.busy) return;
+            this.busy = true;
+            this.error = '';
+            try {
+                const splitCsv = s => (s || '').split(',').map(x => x.trim()).filter(Boolean);
+                const payload = {
+                    name: this.editing.name,
+                    category: this.editing.category,
+                    manufacturer: this.editing.manufacturer,
+                    description: this.editing.description,
+                    technical_specs: this.editing.technical_specs,
+                    user_added_synonyms: splitCsv(this.editAddedSyns),
+                    user_excluded_synonyms: splitCsv(this.editExcludedSyns),
+                };
+                if (this.editing.cpvText !== undefined) {
+                    payload.ai_generated_cpv = splitCsv(this.editing.cpvText);
+                }
+                const updated = await tsApi(`/api/catalogs/${encodeURIComponent(this.editing.sku)}`, {
+                    method: 'PATCH', body: JSON.stringify(payload),
+                });
+                // Ανανέωσε το αντικείμενο μέσα στη λίστα
+                const idx = this.products.findIndex(p => p.sku === updated.sku);
+                if (idx >= 0) this.products[idx] = updated;
+                this.editing = null;
+                this._flash('Αποθηκεύτηκε ✓');
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.busy = false;
+            }
+        },
+
+        async toggleActive(p) {
+            try {
+                const updated = await tsApi(`/api/catalogs/${encodeURIComponent(p.sku)}`, {
+                    method: 'PATCH', body: JSON.stringify({ active: !p.active }),
+                });
+                Object.assign(p, updated);
+                this._flash(updated.active ? 'Ενεργοποιήθηκε' : 'Απενεργοποιήθηκε');
+            } catch (e) { this.error = e.message; }
+        },
+
+        async remove(p) {
+            if (!confirm(`Διαγραφή του "${p.name}" (${p.sku});`)) return;
+            try {
+                await tsApi(`/api/catalogs/${encodeURIComponent(p.sku)}`, { method: 'DELETE' });
+                this.products = this.products.filter(x => x.sku !== p.sku);
+                this._flash('Διαγράφηκε');
+            } catch (e) { this.error = e.message; }
+        },
+    }
+}
+</script>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+</body>
+</html>

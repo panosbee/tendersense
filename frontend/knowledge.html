@@ -1,0 +1,346 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Knowledge Base</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/knowledge.js?v=20261102-ka2"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/overview" class="text-slate-600 hover:text-slate-900">Overview</a>
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+            <a href="/knowledge" class="text-indigo-600 font-medium">Knowledge</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="knowledgePage()" x-init="init()" class="max-w-7xl mx-auto p-6 space-y-5">
+    <div class="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Product Knowledge Base</h1>
+            <p class="text-sm text-slate-500">PDF evidence vault για τεχνικά χαρακτηριστικά, πιστοποιήσεις και αντιστοίχιση SKU.</p>
+        </div>
+        <a href="/app" class="text-sm border border-slate-300 text-slate-700 hover:bg-white rounded-lg px-3 py-2">Πίσω στον κατάλογο</a>
+    </div>
+
+    <div x-show="error" class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-2 rounded-lg" x-text="error"></div>
+    <div x-show="notice" class="bg-indigo-50 border border-indigo-200 text-indigo-700 px-4 py-2 rounded-lg" x-text="notice"></div>
+    <div x-show="kbReady" x-cloak class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-lg flex items-center justify-between gap-4">
+        <div>
+            <div class="font-semibold">✅ Η ανάλυση του Knowledge Base ολοκληρώθηκε</div>
+            <div class="text-sm text-emerald-700">Το re-match του καταλόγου τρέχει αυτόματα — δες τα matches σου.</div>
+        </div>
+        <a href="/matches" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-sm whitespace-nowrap">Πήγαινε στα Matches →</a>
+    </div>
+
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white border border-slate-200 rounded-lg p-3">
+            <div class="text-xs text-slate-500">Documents</div>
+            <div class="text-2xl font-bold text-slate-900" x-text="stats.documents_total || 0"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-3">
+            <div class="text-xs text-slate-500">Linked</div>
+            <div class="text-2xl font-bold text-emerald-700" x-text="statusCount('linked')"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-3">
+            <div class="text-xs text-slate-500">Review</div>
+            <div class="text-2xl font-bold text-amber-700" x-text="statusCount('review')"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-3">
+            <div class="text-xs text-slate-500">Products With KB</div>
+            <div class="text-2xl font-bold text-slate-900"><span x-text="stats.products_with_knowledge || 0"></span>/<span x-text="stats.product_count || 0"></span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-3">
+            <div class="text-xs text-slate-500">Avg Completeness</div>
+            <div class="text-2xl font-bold text-indigo-700" x-text="pct(stats.avg_knowledge_completeness)"></div>
+        </div>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-lg p-4">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+                <h2 class="font-bold text-slate-900">Upload Product PDFs</h2>
+                <p class="text-sm text-slate-500">Ανέβασε datasheets, CE, ISO, declarations ή manuals. Το σύστημα θα τα αντιστοιχίσει σε SKU.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="file" accept="application/pdf" multiple @change="filesPicked" class="text-sm" />
+                <button @click="upload" :disabled="uploading || !files.length" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                    <span x-text="uploading ? 'Ανέβασμα…' : 'Upload & Analyze'"></span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white border border-emerald-200 rounded-lg p-4">
+        <div class="flex items-end justify-between gap-4 flex-wrap">
+            <div>
+                <h2 class="font-bold text-slate-900">📁 Εταιρικό Αρχείο & Πιστοποιητικά</h2>
+                <p class="text-sm text-slate-500">PDF / DOCX / XLSX / XML εταιρικά έγγραφα. Αρχειοθετούνται στον Εταιρικό Φάκελο με OCR, σελίδες και evidence refs.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <input id="ka-files" type="file" multiple accept=".pdf,.docx,.xlsx,.xml" class="text-sm" />
+                <button id="ka-upload" type="button" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-semibold">Ανέβασε αρχεία</button>
+            </div>
+        </div>
+        <p id="ka-msg" class="text-xs mt-2"></p>
+        <div id="ka-list" class="mt-3 text-sm text-slate-400">Φόρτωση…</div>
+    </section>
+
+    <section class="bg-white border border-indigo-200 rounded-lg p-4">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+                <h2 class="font-bold text-slate-900">🔎 ΠΑΝΟΠΤΗΣ — Εσωτερικά Αρχεία</h2>
+                <p class="text-sm text-slate-500">PDF / DOCX / XLSX με εσωτερικές πληροφορίες (Διαύγεια, εγκύκλιοι, προγράμματα). Ανεβαίνουν σε ξεχωριστή βάση και ψάχνονται σημασιολογικά.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="file" accept=".pdf,.docx,.xlsx" multiple @change="panoptisFilesPicked" class="text-sm" />
+                <button @click="panoptisUpload" :disabled="panoptisBusy || !panoptisFiles.length" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                    <span x-text="panoptisBusy ? 'Ανέβασμα…' : 'Upload ΠΑΝΟΠΤΗΣ'"></span>
+                </button>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 mt-3">
+            <input type="text" x-model="panoptisQuery" @keydown.enter="panoptisSearch()" placeholder="Αναζήτηση στα αρχεία ΠΑΝΟΠΤΗ…" class="flex-1 border border-slate-300 rounded-lg text-sm px-3 py-2" />
+            <button @click="panoptisSearch()" :disabled="panoptisSearchBusy" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                <span x-text="panoptisSearchBusy ? '…' : 'Αναζήτηση'"></span>
+            </button>
+        </div>
+        <p x-show="panoptisNotice" class="text-sm text-emerald-700 mt-2" x-text="panoptisNotice"></p>
+        <p x-show="panoptisError" class="text-sm text-rose-600 mt-2" x-text="panoptisError"></p>
+        <div class="mt-4 border-t border-indigo-100 pt-3">
+            <div class="flex items-center gap-2">
+                <input type="text" x-model="askQuery" @keydown.enter="panoptisAsk()"
+                       placeholder="Ρώτησε τα έγγραφα (π.χ. ποιο είναι το ορόσημο;)"
+                       class="flex-1 border border-slate-300 rounded-lg text-sm px-3 py-2" />
+                <button @click="panoptisAsk()" :disabled="askBusy || askQuery.trim().length < 3"
+                        class="bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                    <span x-text="askBusy ? '…' : 'Ρώτησε'"></span>
+                </button>
+            </div>
+            <p x-show="askError" class="text-sm text-rose-600 mt-2" x-text="askError"></p>
+            <template x-if="askAnswer">
+                <div class="mt-3 bg-indigo-50 border border-indigo-200 rounded-lg p-3">
+                    <p class="text-sm text-slate-800 whitespace-pre-wrap" x-text="askAnswer"></p>
+                    <template x-for="cit in askCitations" :key="cit.n">
+                        <div class="mt-2 text-xs text-slate-600 border-l-2 border-indigo-300 pl-2">
+                            <span class="font-semibold" x-text="'[' + cit.n + '] ' + (cit.filename || 'document')"></span>
+                            <span x-text="' · ' + Math.round((cit.score || 0) * 100) + '%'"></span>
+                            <div x-text="cit.text"></div>
+                        </div>
+                    </template>
+                    <p class="text-[11px] text-slate-500 mt-2" x-text="askNote"></p>
+                </div>
+            </template>
+        </div>
+        <div class="mt-3 space-y-2">
+            <template x-for="hit in panoptisHits" :key="hit.filename + hit.text">
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-800" x-text="hit.filename"></span>
+                        <span class="text-[10px] rounded px-1.5 py-0.5 bg-indigo-100 text-indigo-700" x-text="Math.round(hit.score * 100) + '%'"></span>
+                    </div>
+                    <p class="text-sm text-slate-600 mt-1" x-text="hit.text"></p>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <h2 class="font-bold text-slate-900">Review Queue</h2>
+                <button @click="refresh" class="text-sm text-indigo-600 hover:underline">Refresh</button>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-[580px] overflow-y-auto">
+                <template x-for="doc in reviewDocuments" :key="doc.id">
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="font-semibold text-slate-900" x-text="doc.filename"></div>
+                                <div class="text-xs text-slate-500"><span x-text="doc.document_type || 'document'"></span> · <span x-text="doc.raw_text_chars || 0"></span> chars</div>
+                            </div>
+                            <span class="text-xs rounded px-2 py-1 border" :class="statusClass(doc.status)" x-text="statusLabel(doc.status)"></span>
+                        </div>
+                        <p class="text-sm text-slate-700" x-text="doc.summary_gr || doc.progress_message || doc.error_message"></p>
+                        <div x-show="doc.matched_sku || doc.multi_product" class="text-xs bg-slate-50 border border-slate-200 rounded p-2">
+                            <span x-show="!doc.multi_product" class="font-mono text-xs" x-text="doc.matched_sku || '—'"></span><span x-show="doc.multi_product" class="text-xs font-semibold text-indigo-700" x-text="((doc.linked_skus || []).length) + ' SKUs'"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select x-model="linkSelection[doc.id]" class="border border-slate-300 rounded-lg text-sm flex-1">
+                                <option value="">Επιλογή SKU…</option>
+                                <template x-for="product in products" :key="product.sku">
+                                    <option :value="product.sku" x-text="`${product.sku} · ${product.name}`"></option>
+                                </template>
+                            </select>
+                            <button @click="link(doc)" :disabled="!linkSelection[doc.id] || linking[doc.id]" class="bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white px-3 py-2 rounded-lg text-sm">Σύνδεση</button>
+                            <button @click="markCompanyWide(doc)" :disabled="linking[doc.id]"
+                                    title="ISO/πιστοποιητικό/πολιτική που ισχύει για ΟΛΑ τα SKU — όχι για ένα προϊόν"
+                                    class="bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white px-3 py-2 rounded-lg text-sm">🏢 Εταιρικό</button>
+                            <button x-show="doc.status === 'failed'" @click="reprocess(doc)" :disabled="reprocessing[doc.id]" class="border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 px-3 py-2 rounded-lg text-sm">Retry</button>
+                        </div>
+                    </div>
+                </template>
+                <div x-show="!reviewDocuments.length" class="p-6 text-sm text-slate-500">Δεν υπάρχουν έγγραφα που χρειάζονται review.</div>
+            </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200">
+                <h2 class="font-bold text-slate-900">Product Knowledge Coverage</h2>
+            </div>
+            <div class="max-h-[580px] overflow-y-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-50 text-xs text-slate-500 sticky top-0">
+                        <tr>
+                            <th class="text-left px-3 py-2">SKU</th>
+                            <th class="text-left px-3 py-2">Product</th>
+                            <th class="text-right px-3 py-2">KB</th>
+                            <th class="text-right px-3 py-2">Docs</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template x-for="product in products" :key="product.sku">
+                            <tr class="border-t border-slate-100">
+                                <td class="px-3 py-2 font-mono text-xs" x-text="product.sku"></td>
+                                <td class="px-3 py-2">
+                                    <div class="font-medium text-slate-900" x-text="product.name"></div>
+                                    <div class="text-xs text-slate-500 line-clamp-1"
+                                         :title="product.knowledge_summary"
+                                         x-text="(product.manufacturer || '') + ((product.knowledge_document_count||0) ? ' · ' + product.knowledge_document_count + ' έγγραφα · ' + (product.knowledge_evidence_count||0) + ' facts' : '')"></div>
+                                </td>
+                                <td class="px-3 py-2 text-right font-semibold" :class="coverageClass(product.knowledge_completeness)" x-text="pct(product.knowledge_completeness)"></td>
+                                <td class="px-3 py-2 text-right">
+                                    <span x-text="product.knowledge_document_count || 0"></span>
+                                    <span x-show="product.company_wide_documents" class="text-[10px] text-emerald-700 font-semibold ml-1"
+                                          :title="product.company_wide_documents + ' εταιρικά έγγραφα (ISO/πολιτικές) ισχύουν για όλα τα SKU'"
+                                          x-text="'+🏢' + product.company_wide_documents"></span>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="font-bold text-slate-900">All Documents</h2>
+            <select x-model="statusFilter" @change="loadDocuments" class="border border-slate-300 rounded-lg text-sm">
+                <option value="">Όλα</option>
+                <option value="linked">Linked</option>
+                <option value="review">Review</option>
+                <option value="failed">Failed</option>
+                <option value="extracting">Processing</option>
+            </select>
+        </div>
+        <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-xs text-slate-500">
+                <tr>
+                    <th class="text-left px-3 py-2">Document</th>
+                    <th class="text-left px-3 py-2">Status</th>
+                    <th class="text-left px-3 py-2">Matched SKU</th>
+                    <th class="text-right px-3 py-2">Facts</th>
+                    <th class="text-right px-3 py-2">Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="doc in documents" :key="doc.id">
+                    <tr class="border-t border-slate-100">
+                        <td class="px-3 py-2">
+                            <div class="font-medium text-slate-900" x-text="doc.filename"></div>
+                            <div class="text-xs text-slate-500" x-text="doc.progress_message || doc.error_message || doc.document_type || ''"></div>
+                        </td>
+                        <td class="px-3 py-2"><span class="text-xs rounded px-2 py-1 border" :class="statusClass(doc.status)" x-text="statusLabel(doc.status)"></span></td>
+                        <td class="px-3 py-2"><span x-show="!doc.multi_product" class="font-mono text-xs" x-text="doc.matched_sku || '—'"></span><span x-show="doc.multi_product" class="text-xs font-semibold text-indigo-700" x-text="((doc.linked_skus || []).length) + ' SKUs'"></span></td>
+                        <td class="px-3 py-2 text-right" x-text="(doc.facts || []).length + (doc.certifications || []).length"></td>
+                        <td class="px-3 py-2 text-right text-xs text-slate-500" x-text="formatDate(doc.updated_at)"></td>
+                    </tr>
+                </template>
+                <tr x-show="!documents.length && !uploading">
+                    <td colspan="5" class="text-center text-slate-400 py-10">
+                        <p class="mb-2">Δεν έχεις ανεβάσει έγγραφα ακόμη.</p>
+                        <p class="text-sm">Ανέβασε datasheets, πιστοποιητικά και τεχνικά φυλλάδια —
+                            το TenderSense τα συνδέει με τα προϊόντα σου και τα χρησιμοποιεί
+                            ως τεκμήρια στα matches και τις προσφορές.</p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 🧾 Τιμολόγια αγοράς — Margin Sentinel -->
+    <section id="margin" class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">🧾 Τιμολόγια αγοράς</h2>
+                <p class="text-sm text-slate-500 mt-1">Ανέβασε τα τιμολόγια αγοράς υλικών σου (PDF, και σκαναρισμένα!). Το σύστημα διαβάζει <b>υλικά, ποσότητες και τιμές</b> — εσύ τα επιβεβαιώνεις με ένα κλικ και τα κόστη πάνε αυτόματα στο <a class="text-indigo-600 underline" href="/company-bi">Company BI</a>.</p>
+                <p class="text-xs text-slate-400 mt-1">Γιατί να το κάνω; → Ξέρεις πραγματικά πόσο σου κοστίζουν τα έργα — και η αγορά τιμών τροφοδοτεί τις επόμενες προσφορές σου.</p>
+            </div>
+        </div>
+        <div class="mt-4 flex items-center gap-3 flex-wrap">
+            <select id="mg-category" class="text-sm border border-slate-200 rounded-lg px-3 py-2">
+                <option value="purchase">🛒 Αγορές (τιμολόγια υλικών/υπηρεσιών)</option>
+                <option value="payroll">👥 Μισθοδοσία</option>
+                <option value="expense">🧾 Γενικά έξοδα</option>
+            </select>
+            <input id="mg-files" type="file" multiple accept=".pdf" class="text-sm">
+            <button type="button" onclick="mgUpload()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">Ανέβασε &amp; ανάλυσε</button>
+        </div>
+        <div id="mg-out" class="mt-3"></div>
+        <div class="mt-5 pt-4 border-t border-slate-100">
+            <div class="text-xs font-bold text-slate-500 uppercase mb-2">Τα τιμολόγιά μου</div>
+            <div id="mg-list" class="text-sm text-slate-400">Φόρτωση…</div>
+        </div>
+    </section>
+</main>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+<script src="/static/js/knowledge_archive.js?v=20261102-ka1"></script>
+<script src="/static/js/margin.js?v=20261024-m2"></script>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+</body>
+</html>

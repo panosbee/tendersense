@@ -1,0 +1,21 @@
+# /etc/systemd/system/tendersense-scheduler.service
+# ΜΟΝΟ ο scheduler — 1 worker, ξεχωριστό port (8301, εσωτερικό).
+# Οι web workers ΔΕΝ τρέχουν scheduler (CRAWLER_ENABLED=false εκεί).
+[Unit]
+Description=TenderSense scheduler (crawlers, sweeps, graph cycle)
+After=network.target docker.service
+Wants=tendersense.service
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/tendersense
+EnvironmentFile=/var/www/tendersense/.env
+Environment=CRAWLER_ENABLED=true
+ExecStart=/var/www/tendersense/.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8301 --workers 1
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target

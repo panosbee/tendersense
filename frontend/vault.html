@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Ο Κόσμος μου</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <style>
+        body { font-family: system-ui, sans-serif; display: flex; align-items: center;
+               justify-content: center; min-height: 100vh; margin: 0;
+               background: #0f172a; color: #cbd5e1; }
+        .box { text-align: center; }
+        .spin { width: 36px; height: 36px; border: 3px solid #334155;
+                border-top-color: #818cf8; border-radius: 50%;
+                animation: s 0.8s linear infinite; margin: 0 auto 14px; }
+        @keyframes s { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div class="spin"></div>
+    <div>Ανοίγω τον κόσμο σου… 📓</div>
+</div>
+<script>
+(async function () {
+    'use strict';
+    try {
+        var tok = localStorage.getItem('ts_token') || '';
+        if (!tok) { window.location.replace('/login'); return; }
+        var r = await fetch('/api/auth/me', {
+            headers: { 'Authorization': 'Bearer ' + tok } });
+        if (!r.ok) { window.location.replace('/login'); return; }
+        var me = await r.json();
+        // Δεν υπάρχει ξεχωριστό Vault UI — πάμε στο Insights.
+        // (Πριν: admin redirect σε /vault/<slug>/ που δεν υπήρχε → reload loop.)
+        window.location.replace('/insights');
+    } catch (e) {
+        window.location.replace('/login');
+    }
+})();
+</script>
+</body>
+</html>

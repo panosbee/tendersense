@@ -1,0 +1,96 @@
+[project]
+name = "tendersense"
+version = "0.2.0"
+description = "AI-driven invisible employee for Greek B2G tenders"
+authors = [{ name = "Panos Skouras" }]
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "Proprietary" }
+
+dependencies = [
+    # Web framework
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "sentry-sdk>=2.0",
+
+    # HTTP / parsing
+    "httpx[http2]>=0.27.0",
+    "ddgs>=9.0",
+    "selectolax>=0.3.27",
+    "tenacity>=9.0.0",
+    "trafilatura>=1.12.0",
+    "playwright>=1.48.0",
+    "yfinance>=0.2.50",
+
+    # PDF / OCR
+    "pdfplumber>=0.11.0",
+    "pypdf>=5.0.0",
+    "PyMuPDF>=1.24.0",
+    "pytesseract>=0.3.13",
+    "Pillow>=10.4.0",
+
+    # Scheduler
+    "apscheduler>=3.10.4",
+
+    # Auth
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+
+    # Validation / config
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "email-validator>=2.2.0",
+
+    # Persistence
+    "motor>=3.6.0",
+    "pymongo>=4.9.0",
+    "chromadb>=0.5.20",
+    "qdrant-client>=1.10,<2",
+
+    # LLM clients
+    "openai>=1.54.0",  # DeepSeek is OpenAI-compatible
+
+    # Utilities
+    "loguru>=0.7.2",
+    "python-slugify>=8.0.4",
+    "orjson>=3.10.0",
+    "python-dotenv>=1.0.1",
+    "rapidfuzz>=3.10.0",
+    "lxml>=5.3.0",
+    "openpyxl>=3.1.0",
+    "xlrd>=2.0.1",
+    "python-docx>=1.1.0",
+    "reportlab>=4.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=5.0.0",
+    "pytest-timeout>=2.3.0",
+    "ruff>=0.7.0",
+    "mypy>=1.13.0",
+    "httpx>=0.27.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["backend*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

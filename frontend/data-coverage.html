@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense OS — Κάλυψη Δεδομένων &amp; Μεθοδολογία</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <meta name="description" content="Η κάλυψη δεδομένων του TenderSense OS: πηγές (ΚΗΜΔΗΣ, ΔΙΑΥΓΕΙΑ, ΕΣΗΔΗΣ, TED), ζωντανοί αριθμοί ανά πηγή, συχνότητα ενημέρωσης, ορισμοί, μεθοδολογία σύνδεσης έργων και γνωστοί περιορισμοί." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://tendersense.gr/data-coverage" />
+    <link rel="alternate" hreflang="el" href="https://tendersense.gr/data-coverage" />
+    <link rel="alternate" hreflang="x-default" href="https://tendersense.gr/data-coverage" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="TenderSense OS — Κάλυψη Δεδομένων &amp; Μεθοδολογία" />
+    <meta property="og:description" content="Ζωντανοί αριθμοί ανά πηγή, συχνότητα ενημέρωσης, ορισμοί και γνωστοί περιορισμοί — η σελίδα τεκμηρίωσης των ισχυρισμών μας." />
+    <meta property="og:url" content="https://tendersense.gr/data-coverage" />
+    <meta property="og:image" content="https://tendersense.gr/static/og-image.png?v=1" />
+    <meta property="article:published_time" content="2026-09-11" />
+    <meta property="article:modified_time" content="2026-09-11" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "TenderSense OS — Κάλυψη δεδομένων δημόσιων συμβάσεων",
+      "description": "Επίσημα δεδομένα χρηματοδότησης, προκηρύξεων, συμβάσεων και πληρωμών από ΚΗΜΔΗΣ, ΔΙΑΥΓΕΙΑ, ΕΣΗΔΗΣ, TED — συνδεδεμένα σε Project Graph με ελεγχόμενο event ledger.",
+      "url": "https://tendersense.gr/data-coverage",
+      "inLanguage": "el",
+      "dateModified": "2026-09-11",
+      "publisher": { "@id": "https://tendersense.gr/#organization" },
+      "temporalCoverage": "2018/2026",
+      "spatialCoverage": { "@type": "Country", "name": "Greece" }
+    }
+    </script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen">
+<header class="border-b border-slate-800 sticky top-0 bg-slate-950/90 backdrop-blur z-10">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434-white.png?v=1" alt="TenderSense OS" class="h-8 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">Data</span>
+        </div>
+        <nav class="flex gap-5 text-sm">
+            <a href="/" class="text-slate-400 hover:text-white">Αρχική</a>
+            <a href="/os" class="text-slate-400 hover:text-white">Το OS</a>
+            <a href="/docs" class="text-slate-400 hover:text-white">Docs</a>
+            <a href="/login" class="text-indigo-400 font-medium hover:text-indigo-300">Είσοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-6 py-12">
+    <section class="mb-12">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-white leading-tight mb-3">
+            Κάλυψη Δεδομένων &amp; Μεθοδολογία
+        </h1>
+        <p class="text-slate-400 text-lg max-w-3xl">
+            Τι περιέχει ο πυρήνας του TenderSense OS, από πού προέρχεται, πόσο συχνά
+            ενημερώνεται, τι σημαίνει κάθε αριθμός — και τι <b class="text-white">δεν</b> καλύπτει.
+            Οι αριθμοί αυτής της σελίδας είναι <b class="text-white">ζωντανοί</b>: μετρούνται
+            από τη βάση τη στιγμή που τη διαβάζετε (cache 5 λεπτών).
+        </p>
+        <p class="text-xs text-slate-500 mt-3">Τελευταία μέτρηση: {{generated_at}} UTC ·
+        Τελευταία ενημέρωση γράφου: {{last_seen}} UTC</p>
+    </section>
+
+    <section class="mb-12">
+        <h2 class="text-xl font-bold text-white mb-4">Οι αριθμοί σήμερα</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">{{tenders}}</div>
+                <div class="text-xs text-slate-400 mt-1">προκηρύξεις (tenders)</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">{{projects}}</div>
+                <div class="text-xs text-slate-400 mt-1">έργα στο Project Graph</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-emerald-300">{{payments}}</div>
+                <div class="text-xs text-slate-400 mt-1">εγγραφές πληρωμών ΚΗΜΔΗΣ</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-emerald-300">{{contracts}}</div>
+                <div class="text-xs text-slate-400 mt-1">συμβάσεις ΚΗΜΔΗΣ (ΑΔΑΜ)</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">{{notices}}</div>
+                <div class="text-xs text-slate-400 mt-1">προκηρύξεις ΚΗΜΔΗΣ</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">{{auctions}}</div>
+                <div class="text-xs text-slate-400 mt-1">πλειστηριασμοί ΚΗΜΔΗΣ</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">{{ted}}</div>
+                <div class="text-xs text-slate-400 mt-1">προκηρύξεις TED (ΕΕ)</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">{{signals}}</div>
+                <div class="text-xs text-slate-400 mt-1">προ-διαγωνιστικά σήματα</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">{{expiries}}</div>
+                <div class="text-xs text-slate-400 mt-1">λήξεις συμβάσεων (ραντάρ)</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">{{authorities}}</div>
+                <div class="text-xs text-slate-400 mt-1">αναθέτουσες αρχές</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">{{ledger}}</div>
+                <div class="text-xs text-slate-400 mt-1">γεγονότα στο event ledger</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+                <div class="text-2xl md:text-3xl font-extrabold text-indigo-300">30'</div>
+                <div class="text-xs text-slate-400 mt-1">ανανέωση Project Graph</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-12">
+        <h2 class="text-xl font-bold text-white mb-4">Οι πηγές</h2>
+        <div class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <div class="flex flex-wrap items-baseline gap-3 mb-1">
+                    <h3 class="font-bold text-white">ΚΗΜΔΗΣ</h3>
+                    <a href="https://www.eprocurement.gov.gr" rel="noopener" class="text-xs text-indigo-400 hover:text-indigo-300">eprocurement.gov.gr ↗</a>
+                    <span class="text-xs text-slate-500">Open Data · CC BY 4.0</span>
+                </div>
+                <p class="text-sm text-slate-400">Κεντρικό Ηλεκτρονικό Μητρώο Δημοσίων Συμβάσεων — πληρωμές,
+                συμβάσεις (ΑΔΑΜ), προκηρύξεις, πλειστηριασμοί. <b class="text-white">Πλήρης ημερήσιος κύκλος</b>
+                + διαφορικός έλεγχος μεταβολών.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <div class="flex flex-wrap items-baseline gap-3 mb-1">
+                    <h3 class="font-bold text-white">ΔΙΑΥΓΕΙΑ</h3>
+                    <a href="https://diavgeia.gov.gr" rel="noopener" class="text-xs text-indigo-400 hover:text-indigo-300">diavgeia.gov.gr ↗</a>
+                    <span class="text-xs text-slate-500">δημόσια διαθέσιμα δεδομένα</span>
+                </div>
+                <p class="text-sm text-slate-400">Πρόγραμμα Διαφάνειας — αποφάσεις ανάληψης υποχρέωσης,
+                τροποποιήσεις, κατακυρώσεις. <b class="text-white">Ημερήσιος κύκλος ανά ΑΦΜ φορέα</b>.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <div class="flex flex-wrap items-baseline gap-3 mb-1">
+                    <h3 class="font-bold text-white">ΕΣΗΔΗΣ</h3>
+                    <a href="https://nepps.eprocurement.gov.gr" rel="noopener" class="text-xs text-indigo-400 hover:text-indigo-300">nepps.eprocurement.gov.gr ↗</a>
+                    <span class="text-xs text-slate-500">δημόσια διαθέσιμα δεδομένα</span>
+                </div>
+                <p class="text-sm text-slate-400">Εθνικό Σύστημα Ηλεκτρονικών Δημοσίων Συμβάσεων —
+                προκηρύξεις, διακηρύξεις, προθεσμίες. <b class="text-white">Τακτικός κύκλος εντός της ημέρας</b>.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <div class="flex flex-wrap items-baseline gap-3 mb-1">
+                    <h3 class="font-bold text-white">TED</h3>
+                    <a href="https://ted.europa.eu" rel="noopener" class="text-xs text-indigo-400 hover:text-indigo-300">ted.europa.eu ↗</a>
+                    <span class="text-xs text-slate-500">ανοιχτά δεδομένα ΕΕ</span>
+                </div>
+                <p class="text-sm text-slate-400">Tenders Electronic Daily — ευρωπαϊκές προκηρύξεις άνω των
+                ορίων. <b class="text-white">Ημερήσιος κύκλος</b>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-12">
+        <h2 class="text-xl font-bold text-white mb-4">FundSense — φρεσκάδα πηγών</h2>
+        <ul class="list-disc list-inside space-y-2 text-sm text-slate-400">
+            {{fundsense_freshness}}
+        </ul>
+        <p class="text-xs text-slate-500 mt-3">Κάθε κύκλος άντλησης καταγράφεται —
+        και οι αποτυχίες φαίνονται, ποτέ κρυφές.</p>
+    </section>
+
+    <section class="mb-12">
+        <h2 class="text-xl font-bold text-white mb-4">Τι σημαίνει κάθε όρος</h2>
+        <div class="space-y-3 text-sm text-slate-300">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <b class="text-white">Identifier.</b> Ο μοναδικός κωδικός ταυτότητας ενός έργου — συνδέει
+                όλες τις εμφανίσεις του ίδιου έργου (ΑΔΑΜ, ΑΔΑ, ΕΣΗΔΗΣ ID, τίτλος) σε ΜΙΑ οντότητα
+                του Project Graph. Δεν είναι «15.321 διαγωνισμοί» — είναι 15.321 σημεία ιστορίας έργων.
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <b class="text-white">Project.</b> Μία οντότητα του Project Graph: ένα έργο/αντικείμενο
+                προμήθειας με ενωμένο ιστορικό (χρηματοδότηση → προκήρυξη → σύμβαση → πληρωμές)
+                από πολλές πηγές.
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <b class="text-white">Payment record.</b> Μία καταχώριση πληρωμής του ΚΗΜΔΗΣ — όχι μία
+                πληρωμή του Δημοσίου: το ίδιο ένταλμα μπορεί να εμφανίζεται ανά ανάδοχο/αντικείμενο.
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <b class="text-white">Contract.</b> Μία σύμβαση όπως καταχωρήθηκε στο ΚΗΜΔΗΣ (ΑΔΑΜ) —
+                η αρχική και οι τροποποιήσεις της.
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <b class="text-white">Tender.</b> Μία προκήρυξη/διακήρυξη από ΕΣΗΔΗΣ/ΚΗΜΔΗΣ/TED/iSupplies —
+                η πρώτη ύλη πριν τη σύνδεση σε έργα.
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <b class="text-white">Provenance.</b> Κάθε εγγραφή κρατά την καταγωγή της: πηγή,
+                αναγνωριστικό, ημερομηνία λήψης και checksum περιεχομένου. Ένα συμπέρασμα χωρίς
+                provenance δεν προβάλλεται.
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <b class="text-white">Revision.</b> Όταν αλλάξει το περιεχόμενο μιας εγγραφής στην πηγή,
+                δημιουργείται νέα έκδοση (revision) με νέο checksum — η προηγούμενη δεν διαγράφεται
+                σιωπηλά. Κάθε αλλαγή στον πυρήνα γράφεται στο event ledger.
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-12">
+        <h2 class="text-xl font-bold text-white mb-4">Μεθοδολογία σύνδεσης (Project Graph)</h2>
+        <p class="text-sm text-slate-300 leading-relaxed mb-3">
+            Το κεντρικό πρόβλημα των ελληνικών δημόσιων δεδομένων είναι ότι το ίδιο έργο ζει σε πολλά
+            μητρώα με διαφορετικούς κωδικούς. Ο Project Graph λύνει το πρόβλημα σε τρία βήματα:
+        </p>
+        <ol class="list-decimal list-inside space-y-2 text-sm text-slate-400">
+            <li><b class="text-white">Ντετερμινιστική σύνδεση</b> — όπου υπάρχουν κοινοί κωδικοί
+            (ΑΔΑΜ, ΑΔΑ, ID ΕΣΗΔΗΣ), η σύνδεση είναι βέβαιη (confidence 1.0).</li>
+            <li><b class="text-white">Στατιστική αντιστοίχιση</b> — για το υπόλοιπο: ίδιος φορέας,
+            ίδιος CPV, χρονική εγγύτητα, ποσά — με βαθμολογία εμπιστοσύνης.</li>
+            <li><b class="text-white">Άγνωστο ≠ λείπει</b> — περιπτώσεις αμφιβολίας επισημαίνονται
+            ως αβέβαιες. Ποτέ δεν δηλώνεται βέβαιη σύνδεση που δεν αποδεικνύεται.</li>
+        </ol>
+        <p class="text-sm text-slate-400 mt-3">
+            Η ιστορική ακρίβεια του replay (αναπαραγωγή χρονολογίου από το event ledger) ελέγχεται
+            συστηματικά — τα μετρημένα ποσοστά συμφωνίας δημοσιεύονται στη σελίδα
+            <a href="/evidence" class="text-indigo-400 hover:underline">/evidence</a>.
+        </p>
+        <p class="text-sm text-slate-400 mt-3">
+            Το ενωμένο dataset δεν είναι στατικό αντίγραφο: κάθε εγγραφή φέρει checksum και έκδοση
+            (revision), και κάθε αλλαγή στον πυρήνα καταγράφεται στο event ledger — το «τι άλλαξε
+            και πότε» έχει πάντα απάντηση.
+        </p>
+    </section>
+
+    <section class="mb-12">
+        <h2 class="text-xl font-bold text-white mb-4">Γνωστοί περιορισμοί</h2>
+        <ul class="list-disc list-inside space-y-2 text-sm text-slate-400">
+            <li>Οι πληρωμές ΚΗΜΔΗΣ <b class="text-white">δεν</b> είναι το σύνολο των δημόσιων δαπανών —
+            καλύπτουν ό,τι καταχωρείται στο μητρώο.</li>
+            <li>Η σύνδεση έργων είναι στατιστική αντιστοίχιση· περιπτώσεις αμφιβολίας
+            <b class="text-white">επισημαίνονται</b> και δεν δηλώνονται βέβαιες.</li>
+            <li>Οι προβλέψεις (επαναπροκήρυξη, εύρος προϋπολογισμού) είναι <b class="text-white">εκτιμήσεις</b>
+            πάνω σε ιστορικά δεδομένα — πάντα με εύρος, ποτέ ως γεγονός.</li>
+            <li>Πηγές που αλλάζουν δομή ή καθυστερούν μπορεί να δημιουργήσουν προσωρινά κενά —
+            παρακολουθούνται και σημειώνονται.</li>
+            <li>Η προς τα πίσω ιστορική κάλυψη ανά πηγή δεν είναι ομοιόμορφη: οι πληρωμές ΚΗΜΔΗΣ
+            ξεκινούν από το 2018, άλλες πηγές αργότερα.</li>
+        </ul>
+    </section>
+
+    <section class="text-center border-t border-slate-800 pt-10">
+        <p class="text-slate-500 text-sm">Ερωτήσεις για τα δεδομένα; <a href="/contact" class="text-indigo-400 hover:text-indigo-300">Επικοινωνήστε</a></p>
+        <a href="/os" class="inline-block mt-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-8 py-3 rounded-xl">Πίσω στο OS →</a>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Cockpit</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/cockpit.js?v=20260910"></script>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+<script src="/static/js/home_hub.js?v=20261006-ia3"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header data-ts-app="1" class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-7 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-900 text-white font-semibold">Cockpit</span>
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/today" class="text-slate-600 hover:text-slate-900">Σήμερα</a>
+            <a href="/bid-rooms" class="text-slate-600 hover:text-slate-900">Bid Rooms</a>
+            <a href="/contract-rooms" class="text-slate-600 hover:text-slate-900">Contract Rooms</a>
+            <a href="#" id="cp-logout" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-6xl mx-auto p-6">
+    <h1 class="text-2xl font-bold text-slate-900">🎛 Cockpit — η διοίκηση</h1>
+    <p class="text-sm text-slate-500 mt-1 mb-5">Μόνο ό,τι θέλει απόφαση, ό,τι κινδυνεύει, ό,τι αλλάζει έσοδα.</p>
+
+    <p id="cp-error" class="text-rose-600 text-sm mb-3"></p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="cp-cards"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <h2 class="font-bold text-slate-900 mb-2">📊 Pipeline — Bid Rooms</h2>
+            <div id="cp-pipeline" class="text-sm text-slate-700"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <h2 class="font-bold text-slate-900 mb-2">🧬 Πυρήνας — τελευταίες 24 ώρες</h2>
+            <div id="cp-core" class="text-sm text-slate-700"></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

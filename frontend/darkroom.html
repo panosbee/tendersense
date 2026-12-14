@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Intel Room (Dark Room + Intel Watch)</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/darkroom.js?v=20261029-competition1"></script>
+    <style>
+        .dr-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; }
+        .dr-chip { display: inline-block; background: #312e81; color: #c7d2fe; border-radius: 9px; padding: 1px 8px; font-size: 11px; font-weight: 600; margin: 1px 2px 1px 0; }
+        .dr-theme { display: inline-block; background: #422006; color: #fde68a; border-radius: 9px; padding: 1px 8px; font-size: 10px; font-weight: 700; margin: 1px 2px 1px 0; }
+        .dr-gr { display: inline-block; background: #065f46; color: #a7f3d0; border-radius: 9px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+        .dr-verdict-yes { color: #34d399; font-weight: 700; }
+        .dr-verdict-maybe { color: #fbbf24; font-weight: 700; }
+    </style>
+</head>
+<body class="bg-slate-950 min-h-screen text-slate-200">
+<header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-7 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">🕵️ Intel Room</span>
+        </div>
+        <nav class="flex items-center gap-4 text-sm">
+            <a id="dr-back" href="/insights"
+               class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white"
+               title="Επιστροφή στην προηγούμενη σελίδα">← Επιστροφή</a>
+            <a href="/command" class="text-slate-400 hover:text-slate-100">Command</a>
+            <a href="/capabilities" class="text-slate-400 hover:text-slate-100">Ικανότητες</a>
+            <a href="/insights" class="text-slate-400 hover:text-slate-100">Intelligence</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto p-6 space-y-5">
+    <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-100">🕵️ Intel Room
+                <span id="dr-enabled" class="align-middle text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">…</span>
+            </h1>
+            <p class="text-sm text-slate-400 mt-1">
+                <b>Dark Room + Intel Watch</b> σε ένα δωμάτιο. Ίδια πηγή
+                (<code class="text-slate-300">dark_signals_raw</code>), δύο επίπεδα:
+                raw/reports και εξατομικευμένα hits ανά οργανισμό.
+                <span class="text-amber-400 font-semibold">AI assessments — πάντα «προς διερεύνηση», ποτέ επιβεβαιωμένα· έλεγξε την πηγή.</span>
+            </p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+            <button id="dr-tab-dark" type="button"
+                    class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white">
+                🕵️ Dark Room
+            </button>
+            <button id="dr-tab-intel" type="button"
+                    class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-slate-800 text-slate-300">
+                🎯 Intel Room
+            </button>
+        </div>
+    </div>
+
+    <p id="dr-msg" class="text-sm text-slate-400"></p>
+
+    <div id="dr-dark-panel" class="space-y-5">
+        <p id="dr-tenant-note" class="hidden text-sm text-slate-400">
+            📊 <b>Intelligence Reports</b> — προϊόντα ανάλυσης από δημόσιες/θεσμικές
+            πηγές (triage → σύνθεση). Πάντα «προς διερεύνηση» με πηγή.
+        </p>
+
+        <div id="dr-stats" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="dr-card"><div class="text-xs text-slate-500 uppercase font-bold">Σύνολο pool</div><div id="dr-total" class="text-2xl font-extrabold text-slate-100">—</div></div>
+            <div class="dr-card"><div class="text-xs text-slate-500 uppercase font-bold">Αφορούν τον γράφο</div><div id="dr-linked" class="text-2xl font-extrabold text-indigo-300">—</div></div>
+            <div class="dr-card"><div class="text-xs text-slate-500 uppercase font-bold">GR-relevant</div><div id="dr-gr" class="text-2xl font-extrabold text-emerald-300">—</div></div>
+            <div class="dr-card"><div class="text-xs text-slate-500 uppercase font-bold">Dormant (MAYBE)</div><div id="dr-dormant" class="text-2xl font-extrabold text-amber-300">—</div></div>
+        </div>
+
+        <section id="dr-signals-section" class="dr-card">
+            <h2 class="font-bold text-slate-100 mb-3">📡 Σχετικά signals <span class="text-xs text-slate-500 font-normal">(isolated — μη επαληθευμένα)</span></h2>
+            <div id="dr-signals" class="space-y-3"><div class="text-sm text-slate-500">Φόρτωση…</div></div>
+        </section>
+
+        <section class="dr-card">
+            <h2 id="dr-syn-title" class="font-bold text-slate-100 mb-3">🧠 Συνθέσεις <span class="text-xs text-slate-500 font-normal">(triage → synthesis, με ετυμηγορία)</span></h2>
+            <div id="dr-syntheses" class="space-y-3"><div class="text-sm text-slate-500">—</div></div>
+        </section>
+
+        <p class="text-[11px] text-slate-600 pb-4">
+            Isolation: dirty pool (dark_signals_raw) — ΠΟΤΕ ανάμειξη με τα verified δεδομένα.
+            Το δωμάτιο ανοίγει με έγκριση (DARKWEB_ENABLED) — όσο είναι κλειστό, μόνο συλλογή.
+        </p>
+    </div>
+
+    <div id="dr-intel-panel" class="hidden space-y-5">
+        <div class="dr-card space-y-3" id="dr-findings-card">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                    <div class="font-bold text-slate-100">Findings</div>
+                    <div class="text-xs text-slate-400">
+                        Org-scoped ευρήματα από τον γράφο, με evidence και materiality.
+                        <span class="text-amber-400 font-semibold">Προς διερεύνηση — όχι επιβεβαιωμένο γεγονός.</span>
+                    </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">READ ONLY</span>
+            </div>
+            <div class="flex items-end gap-2 flex-wrap">
+                <label class="text-xs text-slate-400">
+                    Τύπος
+                    <select id="dr-findings-type"
+                            class="mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100">
+                        <option value="cash_stress">Εξάρτηση / ρευστότητα</option>
+                        <option value="conflict_of_interest">Σύγκρουση συμφερόντων</option>
+                        <option value="pre_tender">Pre-tender</option>
+                    </select>
+                </label>
+                <label class="text-xs text-slate-400 flex-1 min-w-[220px]">
+                    ΑΦΜ εταιρείας
+                    <input id="dr-findings-afm" placeholder="9-digit VAT"
+                           class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono">
+                </label>
+                <button id="dr-findings-run" type="button"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                    Έλεγχος
+                </button>
+                <button id="dr-findings-sweep" type="button"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold px-4 py-2 rounded-lg">
+                    Σάρωση org
+                </button>
+            </div>
+            <p id="dr-findings-msg" class="hidden text-xs text-rose-300 bg-rose-950/40 border border-rose-900 rounded p-2"></p>
+            <p id="dr-findings-summary" class="text-xs text-slate-400"></p>
+            <div id="dr-findings-list" class="space-y-2"></div>
+            <p class="text-[11px] text-slate-500">
+                Κάθε finding συνδέει εταιρεία, φορείς, συμβάσεις και πηγές.
+                Δεν αλλάζει p_win/EV. Η τελική αξιολόγηση ανήκει στον άνθρωπο.
+            </p>
+        </div>
+
+        <div class="dr-card space-y-3" id="dr-links-card">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                    <div class="font-bold text-slate-100">Link Hypotheses</div>
+                    <div class="text-xs text-slate-400">
+                        Το LLM προτείνει σχέση· ο γράφος επαληθεύει· ο άνθρωπος αποφασίζει.
+                        <span class="text-amber-400 font-semibold">Hypothesis — όχι γεγονός.</span>
+                    </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">REVIEW</span>
+            </div>
+            <div class="flex items-end gap-2 flex-wrap">
+                <label class="text-xs text-slate-400 flex-1 min-w-[220px]">
+                    Νέο ΑΦΜ / εταιρεία
+                    <input id="dr-links-afm" placeholder="9-digit VAT"
+                           class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono">
+                </label>
+                <button id="dr-links-run" type="button"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                    Έλεγχος σχέσης
+                </button>
+                <button id="dr-links-shared" type="button"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold px-4 py-2 rounded-lg">
+                    Συνεργάτες / κοινοπραξίες
+                </button>
+                <button id="dr-links-rotation" type="button"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold px-4 py-2 rounded-lg">
+                    Εναλλαγή αναθέσεων
+                </button>
+            </div>
+            <p id="dr-links-msg" class="hidden text-xs text-rose-300 bg-rose-950/40 border border-rose-900 rounded p-2"></p>
+            <p id="dr-links-summary" class="text-xs text-slate-400"></p>
+            <div id="dr-links-list" class="space-y-2"></div>
+        </div>
+
+        <div class="dr-card space-y-3" id="dr-ai-card">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                    <div class="font-bold text-slate-100">🧠 AI Assessments</div>
+                    <div class="text-xs text-slate-400">
+                        Evidence-first αξιολόγηση πηγής για συγκεκριμένο διαγωνισμό.
+                        <span class="text-amber-400 font-semibold">AI assessment — προς διερεύνηση, όχι επιβεβαιωμένο γεγονός.</span>
+                    </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 font-bold">DEFAULT ON</span>
+            </div>
+            <div class="flex items-end gap-2 flex-wrap">
+                <label class="text-xs text-slate-400 flex-1 min-w-[260px]">
+                    Tender ID
+                    <input id="dr-ai-tender" placeholder="24-char tender id"
+                           class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono">
+                </label>
+                <button id="dr-ai-run" type="button"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                    ▶ AI ανάλυση
+                </button>
+            </div>
+            <p id="dr-ai-status" class="text-xs text-slate-400"></p>
+            <p id="dr-ai-err" class="hidden text-xs text-rose-300 bg-rose-950/40 border border-rose-900 rounded p-2"></p>
+            <div id="dr-ai-results" class="space-y-2"></div>
+            <p class="text-[11px] text-slate-500">
+                Κάθε κάρτα δείχνει γιατί η πηγή αφορά τον διαγωνισμό, evidence quotes και πλήρες link.
+                Δεν αλλάζει p_win/EV. Η τελική αξιολόγηση ανήκει στον άνθρωπο.
+            </p>
+        </div>
+
+        <div class="dr-card space-y-3" id="dr-chain-card">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                    <div class="font-bold text-slate-100">🕸 Graph Chain</div>
+                    <div class="text-xs text-slate-400">
+                        Tender ή company αλυσίδα από exact identifiers: αναθέτουσα αρχή, αναθέσεις,
+                        συμβάσεις, πληρωμές, εταιρείες, πρόσωπα και AI assessments.
+                        <span class="text-amber-400 font-semibold">Τα κενά δηλώνονται ως missing — δεν συμπληρώνονται με εικασίες.</span>
+                    </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">READ ONLY</span>
+            </div>
+            <div class="flex items-end gap-2 flex-wrap">
+                <label class="text-xs text-slate-400">
+                    Τύπος
+                    <select id="dr-chain-mode"
+                            class="mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100">
+                        <option value="tender">Tender</option>
+                        <option value="company">Company (VAT)</option>
+                        <option value="ted">TED notice</option>
+                    </select>
+                </label>
+                <label class="text-xs text-slate-400 flex-1 min-w-[260px]">
+                    ID
+                    <input id="dr-chain-key" placeholder="24-char tender id ή 9-digit VAT"
+                           class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono">
+                </label>
+                <button id="dr-chain-load" type="button"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold px-4 py-2 rounded-lg">
+                    Φόρτωση chain
+                </button>
+            </div>
+            <p id="dr-chain-status" class="text-xs text-slate-400"></p>
+            <p id="dr-chain-err" class="hidden text-xs text-rose-300 bg-rose-950/40 border border-rose-900 rounded p-2"></p>
+            <div id="dr-chain-results" class="space-y-2"></div>
+            <p class="text-[11px] text-slate-500">
+                Board roles είναι governance, όχι ownership/UBO.
+                <a href="/graph" class="text-indigo-300 hover:underline">Άνοιγμα Project Graph →</a>
+            </p>
+        </div>
+
+        <div class="dr-card space-y-3">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                    <div class="font-bold text-slate-100">🎯 Intel Room</div>
+                    <div class="text-xs text-slate-400">
+                        Εξατομικευμένη παρακολούθηση ανά οργανισμό — μόνο δημόσιες πηγές.
+                        Ο AI προτείνει, εσύ εγκρίνεις. Δεν αλλάζει p_win/EV.
+                    </div>
+                </div>
+                <button id="dr-intel-run" type="button" disabled title="Χρειάζεται πρώτα ενεργό profile"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold px-3 py-1.5 rounded-lg">
+                    ▶ Εκτέλεση τώρα
+                </button>
+            </div>
+            <p id="dr-intel-err" class="hidden text-xs text-rose-300 bg-rose-950/40 border border-rose-900 rounded p-2"></p>
+            <p id="dr-intel-msg" class="hidden text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-900 rounded p-2"></p>
+
+            <div class="bg-slate-950/40 border border-slate-800 rounded-lg p-3 space-y-2">
+                <label class="text-xs font-semibold text-slate-300">Τι σε ενδιαφέρει;</label>
+                <textarea id="dr-intel-text" rows="3" maxlength="4000"
+                          placeholder="π.χ. έργα, εταιρείες, τομείς, ανταγωνιστές ή συγκεκριμένα έργα που παρακολουθείς."
+                          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100"></textarea>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="dr-intel-draft-btn" type="button"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                        🤖 Πρότεινε Profile
+                    </button>
+                    <span class="text-[11px] text-slate-500">Το AI μετατρέπει την περιγραφή σε entities/keywords/πηγές — δεν δημιουργεί τίποτα χωρίς έγκριση.</span>
+                </div>
+            </div>
+
+            <div id="dr-intel-draft" class="hidden bg-indigo-950/30 border border-indigo-900 rounded-lg p-3 space-y-2">
+                <div class="text-sm font-semibold text-indigo-200">Προτεινόμενο profile — έλεγξέ το</div>
+                <input id="dr-intel-name" placeholder="Όνομα profile"
+                       class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100">
+                <textarea id="dr-intel-intent" rows="2" placeholder="Σκοπός / τι είναι σχετικό"
+                          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100"></textarea>
+                <label class="block text-xs text-slate-400">Keywords (χωρισμένα με κόμμα)
+                    <input id="dr-intel-keywords" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 mt-1">
+                </label>
+                <div class="text-xs text-slate-400">
+                    <div class="font-semibold mb-1">Οντότητες</div>
+                    <div id="dr-intel-entities"></div>
+                </div>
+                <div class="text-xs text-slate-400">
+                    <div class="font-semibold mb-1">Πηγές</div>
+                    <div id="dr-intel-sources" class="flex flex-wrap gap-3"></div>
+                </div>
+                <label class="block text-xs text-slate-400">
+                    Ελάχιστο credibility: <span id="dr-intel-cred-val" class="font-bold text-slate-200">0.20</span>
+                    <input id="dr-intel-cred" type="range" min="0.05" max="0.8" step="0.05" class="w-full mt-1">
+                </label>
+                <div class="flex gap-2">
+                    <button id="dr-intel-save-btn" type="button"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                        Αποθήκευση &amp; Ενεργοποίηση
+                    </button>
+                    <button id="dr-intel-cancel-btn" type="button"
+                            class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold px-4 py-2 rounded-lg">
+                        Απόρριψη
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dr-card">
+            <h2 class="font-bold text-slate-100 mb-3">Ενεργά profiles</h2>
+            <div id="dr-intel-profiles" class="space-y-2"></div>
+        </div>
+
+        <div class="dr-card">
+            <h2 class="font-bold text-slate-100 mb-3">Πρόσφατα hits</h2>
+            <div id="dr-intel-hits" class="space-y-2"></div>
+        </div>
+
+        <div class="dr-card" id="dr-competition-card">
+            <h2 class="font-bold text-slate-100 mb-2">🏁 Competition evidence</h2>
+            <p class="text-xs text-slate-400 mb-2">Evidence-locked συμμετέχοντες από δημόσια πρακτικά/συμβάσεις. Μόνο όπου υπάρχει mapped group — χωρίς εικασίες.</p>
+            <div id="dr-competition" class="space-y-2"><div class="text-sm text-slate-500">Φόρτωση…</div></div>
+        </div>
+
+        <p class="text-[11px] text-slate-600 pb-8">
+            Το Intel Room είναι η εξατομικευμένη επιφάνεια του Dark Room:
+            ίδια πηγή, φίλτρα ανά οργανισμό, LLM relevance και πηγές.
+            Read-only overlay — δεν αλλάζει p_win/EV.
+        </p>
+    </div>
+</main>
+</body>
+</html>

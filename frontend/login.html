@@ -1,0 +1,376 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense OS — Σύνδεση &amp; Εγγραφή</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <meta name="description" content="Σύνδεση στο TenderSense OS — Revenue OS για προμηθευτές και Authority OS για δημόσιους φορείς." />
+    <meta name="robots" content="noindex, follow" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6">
+<div class="w-full max-w-md space-y-4">
+<div class="bg-gradient-to-r from-indigo-600 to-emerald-600 text-white rounded-2xl p-4 shadow-lg">
+    <div class="text-sm font-bold mb-1">TenderSense — για Προμηθευτές <span class="opacity-80">και</span> Δημόσιους Φορείς</div>
+    <p class="text-xs opacity-90 leading-snug">
+        🏢 <b>Προμηθευτής;</b> Ευκαιρίες, matches, bid/no-bid, προσφορές.<br>
+        🏛 <b>Δημόσιος φορέας;</b> Όλα τα έργα σας σε μία τεκμηριωμένη εικόνα —
+        στάδια, συμβάσεις, λήξεις, εκκρεμότητες (Authority Command Center).
+    </p>
+</div>
+<div x-data="loginPage()" x-init="checkExistingSession()" class="w-full bg-white shadow-xl rounded-2xl p-8 border border-slate-200">
+    <div class="flex items-center gap-3 mb-6">
+        <a href="/" class="block">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-12 w-auto">
+        </a>
+        <div id="ts-org-note" style="display:none" class="text-sm text-slate-500 leading-tight"></div>
+    </div>
+
+    <div class="flex border-b border-slate-200 mb-6">
+        <button @click="mode='login'; error=''" :class="mode==='login' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'"
+                class="flex-1 py-2 border-b-2 font-medium">Σύνδεση</button>
+        <button id="ts-register-tab" @click="mode='register'; error=''" :class="mode==='register' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'"
+                class="flex-1 py-2 border-b-2 font-medium">Εγγραφή</button>
+    </div>
+
+    <form @submit.prevent="submit()" class="space-y-4">
+        <template x-if="mode==='register'">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Είστε *</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" @click="form.role='supplier'; form.account_type='company'; form.company_name=''"
+                                :class="(form.role==='supplier' && form.account_type!=='institution') ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-300 text-slate-600'"
+                                class="border rounded-lg px-3 py-2 text-sm text-left">
+                            🏢 Προμηθευτής
+                            <span class="block text-[10px] text-slate-400">πουλάτε στο Δημόσιο</span>
+                        </button>
+                        <button type="button" @click="form.role='public_authority'; form.account_type='company'"
+                                :class="form.role==='public_authority' ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : 'border-slate-300 text-slate-600'"
+                                class="border rounded-lg px-3 py-2 text-sm text-left">
+                            🏛 Δημόσιος φορέας
+                            <span class="block text-[10px] text-slate-400">οργανισμός του Δημοσίου</span>
+                        </button>
+                        <button type="button" @click="form.role='supplier'; form.account_type='institution'; form.company_name=''"
+                                :class="form.account_type==='institution' ? 'border-teal-600 bg-teal-50 text-teal-700' : 'border-slate-300 text-slate-600'"
+                                class="border rounded-lg px-3 py-2 text-sm text-left">
+                            🎓 Ίδρυμα / Φορέας έρευνας
+                            <span class="block text-[10px] text-slate-400">μόνο FundSense — χρηματοδοτήσεις</span>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">
+                        <span x-text="form.account_type==='institution' ? 'Επωνυμία ιδρύματος *' : (form.role==='public_authority' ? 'Επωνυμία φορέα *' : 'Επωνυμία εταιρείας *')"></span>
+                    </label>
+                    <input type="text" required x-model="form.company_name"
+                           :placeholder="form.account_type==='institution' ? 'π.χ. Πανεπιστήμιο Κρήτης' : (form.role==='public_authority' ? 'π.χ. Δήμος Αθηναίων' : 'Επωνυμία εταιρείας')"
+                           class="w-full rounded-lg border-slate-300 focus:ring-indigo-500 focus:border-indigo-500" />
+                </div>
+                <template x-if="form.role==='public_authority'">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">ΑΦΜ φορέα</label>
+                        <input type="text" x-model="form.authority_afm" placeholder="997123456"
+                               class="w-full rounded-lg border-slate-300" />
+                    </div>
+                </template>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            <span x-text="form.role==='public_authority' ? 'ΑΦΜ υπευθύνου/υπηρεσίας' : 'ΑΦΜ'"></span>
+                        </label>
+                        <input type="text" x-model="form.vat_number" placeholder="123456789"
+                               class="w-full rounded-lg border-slate-300" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Τηλέφωνο</label>
+                        <input type="tel" x-model="form.phone" placeholder="+30 ..."
+                               class="w-full rounded-lg border-slate-300" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Όνομα επικοινωνίας</label>
+                    <input type="text" x-model="form.contact_name"
+                           class="w-full rounded-lg border-slate-300" />
+                </div>
+                <template x-if="form.role!=='public_authority' && form.account_type!=='institution'">
+                    <div class="space-y-3">
+                        <label class="flex items-start gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                            <input type="checkbox" x-model="form.turnover" required class="mt-0.5 accent-indigo-600" />
+                            <span>Δηλώνω ότι η επιχείρησή μου έχει ετήσιο κύκλο εργασιών έως 2 εκατ. ευρώ.
+                                <a href="/terms" target="_blank" class="text-indigo-600 underline">Όροι Χρήσης §4</a></span>
+                        </label>
+                        <label class="flex items-start gap-2 text-xs text-slate-700 bg-indigo-50 border border-indigo-200 rounded-lg p-3">
+                            <input type="checkbox" x-model="form.trial_requested" class="mt-0.5 accent-indigo-600" />
+                            <span><strong>Θέλω δωρεάν δοκιμή Enterprise 14 ημερών.</strong><br>
+                                Θα ενεργοποιηθεί εντός 24 ωρών. Οι 14 ημέρες ξεκινούν από την ενεργοποίηση — ο χρόνος αναμονής δεν αφαιρείται.</span>
+                        </label>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Email *</label>
+            <input type="email" required x-model="form.email" autocomplete="email"
+                   class="w-full rounded-lg border-slate-300 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Κωδικός *</label>
+            <input type="password" required minlength="8" x-model="form.password"
+                   :autocomplete="mode==='register' ? 'new-password' : 'current-password'"
+                   class="w-full rounded-lg border-slate-300 focus:ring-indigo-500 focus:border-indigo-500" />
+            <template x-if="mode==='register'">
+                <p class="text-xs text-slate-500 mt-1">Τουλάχιστον 8 χαρακτήρες.</p>
+            </template>
+        </div>
+
+        <p x-show="error" x-text="error" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded p-2"></p>
+
+        <button type="submit" :disabled="busy"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg transition">
+            <span x-text="busy ? 'Παρακαλώ περιμένετε…' : (mode==='login' ? 'Σύνδεση' : 'Δημιουργία λογαριασμού')"></span>
+        </button>
+
+        <template x-if="mode==='login'">
+            <p class="text-center text-sm">
+                <a href="/forgot-password" class="text-indigo-600 hover:underline">Ξεχάσατε τον κωδικό σας;</a>
+            </p>
+        </template>
+    </form>
+
+    <template x-if="mode==='register'">
+        <div class="mt-5 space-y-3">
+            <div x-show="!form.trial_requested" class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
+                <strong>📨 Επόμενα βήματα:</strong> Μετά την εγγραφή θα επιλέξετε πακέτο και θα δείτε
+                τα στοιχεία τραπεζικής κατάθεσης. Μόλις πιστωθεί η κατάθεση, θα λάβετε τιμολόγιο
+                και κλειδί ενεργοποίησης.
+            </div>
+            <div x-show="form.trial_requested" class="p-3 bg-indigo-50 border border-indigo-200 rounded-lg text-xs text-indigo-900">
+                <strong>📨 Trial request:</strong> Θα λάβετε email επιβεβαίωσης τώρα. Η δοκιμή
+                ενεργοποιείται εντός 24 ωρών — οι 14 ημέρες ξεκινούν από την ενεργοποίηση, όχι από την εγγραφή.
+            </div>
+        </div>
+    </template>
+
+    <p class="text-xs text-center text-slate-500 mt-6">
+        <a href="/" class="hover:text-slate-800">← Πίσω στη βασική σελίδα</a>
+    </p>
+</div>
+</div>
+
+<script>
+function loginPage() {
+    return {
+        mode: 'login',
+        busy: false,
+        error: '',
+        form: {
+            email: '', password: '', company_name: '',
+            account_type: 'company',
+            role: 'supplier', authority_afm: '',
+            vat_number: '', phone: '', contact_name: '',
+            turnover: false,
+            trial_requested: false,
+        },
+
+        async checkExistingSession() {
+            // Μετά από logout: καθάρισε ξανά το cookie/state (race με in-flight
+            // /me requests που μπορεί να ξανα-έγραφαν το ts_vault).
+            if (new URLSearchParams(location.search).get('logged_out')) {
+                try {
+                    await fetch('/api/auth/logout', {
+                        method: 'POST', cache: 'no-store',
+                        credentials: 'same-origin',
+                    });
+                } catch (e) { /* ignore */ }
+                try {
+                    Object.keys(localStorage).forEach(function (k) {
+                        if (k.indexOf('ts_') === 0 && k !== 'ts_sidebar_collapsed') {
+                            localStorage.removeItem(k);
+                        }
+                    });
+                } catch (e2) { /* ignore */ }
+                try { sessionStorage.clear(); } catch (e3) { /* ignore */ }
+                try { history.replaceState(null, '', '/login'); } catch (e4) { /* ignore */ }
+            }
+            const token = localStorage.getItem('ts_token');
+            if (!token) return;
+            try {
+                const meRes = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    cache: 'no-store',
+                });
+                if (!meRes.ok) {
+                    localStorage.removeItem('ts_token');
+                    return;
+                }
+                const me = await meRes.json();
+                window.location.href = await this._destinationFor(me, token);
+            } catch { /* network glitch — αφήνουμε χειροκίνητο login */ }
+        },
+
+        /** Επιλέγει σελίδα ανάλογα με ρόλο/admin/license/catalog state. */
+        async _destinationFor(me, token, justRegistered = false) {
+            if (me.is_admin) return '/admin';
+            // Δημόσιος φορέας → Authority Command Center (μετά ενεργοποίηση).
+            if (me.role === 'public_authority') {
+                if (me.license_status !== 'active') return '/activate';
+                return '/authority';
+            }
+            // Advisor org (enterprise+++) → ΠΑΝΤΑ στον δικό του χώρο:
+            // από το κεντρικό tendersense.gr πάει στο org host (InvestSense).
+            const org = me.organization;
+            if (org && org.edition === 'advisor') {
+                if (org.domain && window.location.hostname !== org.domain) {
+                    return 'https://' + org.domain + '/investsense';
+                }
+                return '/investsense';
+            }
+            // Σε ORG host χωρίς να είσαι μέλος του → πίσω στο κεντρικό.
+            try {
+                const r = await fetch('/api/public/org-context', { cache: 'no-store' });
+                const d = await r.json();
+                const hostOrg = d && d.org;
+                if (hostOrg && (!org || org.slug !== hostOrg.slug)) {
+                    return 'https://tendersense.gr/today';
+                }
+            } catch { /* fall through */ }
+            // Νέα εγγραφή χωρίς ποτέ ενεργοποίηση → στείλε στο /buy να επιλέξει πακέτο
+            if (justRegistered) return this.form.trial_requested ? '/' : '/buy';
+            if (me.license_status !== 'active') return '/activate';
+            try {
+                const r = await fetch('/api/catalogs?active_only=false&limit=1', {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    cache: 'no-store',
+                });
+                if (r.ok) {
+                    const products = await r.json();
+                    if (Array.isArray(products) && products.length > 0) {
+                        // «Σήμερα» ΜΟΝΟ στο πρώτο login της ημέρας — μετά /app.
+                        const todayKey = new Date().toISOString().slice(0, 10);
+                        if (localStorage.getItem('ts_today_seen') !== todayKey) {
+                            localStorage.setItem('ts_today_seen', todayKey);
+                            return '/today';
+                        }
+                        return '/app';
+                    }
+                }
+            } catch { /* fall through */ }
+            return '/onboarding';
+        },
+
+        _payload() {
+            const p = { email: this.form.email, password: this.form.password };
+            if (this.mode === 'register') {
+                p.company_name = this.form.company_name;
+                p.role = this.form.role || 'supplier';
+                if (p.role === 'public_authority') {
+                    p.authority_name = this.form.company_name;
+                    if (this.form.authority_afm) p.authority_afm = this.form.authority_afm;
+                }
+                if (this.form.vat_number) p.vat_number = this.form.vat_number;
+                if (this.form.phone) p.phone = this.form.phone;
+                if (this.form.contact_name) p.contact_name = this.form.contact_name;
+                p.account_type = this.form.account_type || 'company';
+                p.turnover_under_2m = this.form.turnover === true;
+                p.trial_requested = this.form.trial_requested === true;
+            }
+            return p;
+        },
+
+        async submit() {
+            this.error = '';
+            if (this.mode === 'register' && this.form.role !== 'public_authority'
+                && this.form.account_type !== 'institution' && !this.form.turnover) {
+                this.error = 'Απαιτείται η δήλωση κύκλου εργασιών (έως 2 εκατ. €) για την εγγραφή.';
+                return;
+            }
+            this.busy = true;
+            try {
+                if (this.mode === 'register') {
+                    const r = await fetch('/api/auth/register', {
+                        method: 'POST', headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(this._payload()),
+                    });
+                    if (!r.ok) {
+                        const j = await r.json().catch(() => ({}));
+                        throw new Error(j.detail || 'Αποτυχία εγγραφής');
+                    }
+                }
+                // Login
+                const fd = new URLSearchParams();
+                fd.set('username', this.form.email);
+                fd.set('password', this.form.password);
+                const lr = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: fd,
+                });
+                if (!lr.ok) {
+                    const j = await lr.json().catch(() => ({}));
+                    throw new Error(j.detail || 'Λάθος email ή κωδικός');
+                }
+                const data = await lr.json();
+                // Καθαρισμός ΟΛΟΥ του user-specific state του ΠΡΟΗΓΟΥΜΕΝΟΥ
+                // χρήστη ΠΡΙΝ μπει το νέο token (μενού, recents, chat, caches).
+                try {
+                    Object.keys(localStorage).forEach(function (k) {
+                        if (k.indexOf('ts_') === 0 && k !== 'ts_sidebar_collapsed') {
+                            localStorage.removeItem(k);
+                        }
+                    });
+                } catch (e2) { /* ignore */ }
+                try { sessionStorage.clear(); } catch (e3) { /* ignore */ }
+                localStorage.setItem('ts_token', data.access_token);
+
+                // Fetch /me για να αποφασίσουμε προορισμό
+                const meRes = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${data.access_token}` },
+                    cache: 'no-store',
+                });
+                const me = meRes.ok ? await meRes.json() : { license_status: 'pending' };
+                const justRegistered = (this.mode === 'register');
+                window.location.href = await this._destinationFor(me, data.access_token, justRegistered);
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.busy = false;
+            }
+        }
+    }
+}
+</script>
+<script>
+/* Org branding — σε org host: όνομα εγκατάστασης + απόκρυψη «Εγγραφή»
+   (ο org user δεν φτιάχνει μόνος του λογαριασμό — τον φτιάχνει ο admin). */
+(function () {
+    fetch('/api/public/org-context').then(function (r) { return r.json(); }).then(function (d) {
+        var org = d && d.org;
+        if (!org || !org.name) return;
+        document.title = 'Σύνδεση — ' + org.name;
+        var note = document.getElementById('ts-org-note');
+        if (note) { note.textContent = 'για ' + org.name; note.style.display = 'block'; }
+        var regTab = document.getElementById('ts-register-tab');
+        if (regTab) regTab.style.display = 'none';
+    }).catch(function () {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Graph Review - TenderSense Admin</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+</head>
+<body class="bg-slate-100 min-h-screen">
+<div class="max-w-7xl mx-auto p-6 space-y-5">
+    <header class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+            <a href="/admin" class="text-xs text-indigo-600 hover:underline">Admin</a>
+            <h1 class="text-xl font-bold text-slate-900">Graph review</h1>
+            <p class="text-xs text-slate-500">Ownership and TED candidates. Approval creates a provenance-bearing fact; rejection creates nothing.</p>
+        </div>
+        <button id="refresh" class="text-sm bg-white border border-slate-300 hover:border-slate-500 px-3 py-1.5 rounded-lg">Refresh</button>
+    </header>
+
+    <p id="error" class="hidden text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded p-3"></p>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="font-bold text-slate-900">Ownership</h2>
+                    <p class="text-xs text-slate-500">GEMI documents / GLEIF. Numeric ownership only; board roles are not UBO.</p>
+                </div>
+                <span id="own-count" class="text-xs font-semibold text-slate-500">0</span>
+            </div>
+            <div id="own-list" class="space-y-3"></div>
+            <div id="own-empty" class="hidden text-center text-slate-500 py-8 text-sm">No pending ownership candidates.</div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="font-bold text-slate-900">TED links</h2>
+                    <p class="text-xs text-slate-500">Fuzzy notice/tender candidates. Approval exposes the exact reviewed link.</p>
+                </div>
+                <span id="ted-count" class="text-xs font-semibold text-slate-500">0</span>
+            </div>
+            <div id="ted-list" class="space-y-3"></div>
+            <div id="ted-empty" class="hidden text-center text-slate-500 py-8 text-sm">No pending TED candidates.</div>
+        </div>
+    </section>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    const token = localStorage.getItem('ts_token') || '';
+    const err = document.getElementById('error');
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function safeUrl(value) {
+        return /^https?:\/\//i.test(String(value || '')) ? String(value) : '';
+    }
+    function showError(msg) {
+        err.textContent = msg;
+        err.classList.remove('hidden');
+    }
+    function clearError() { err.classList.add('hidden'); }
+
+    async function api(path, opts) {
+        const r = await fetch(path, Object.assign({}, opts || {}, {
+            headers: Object.assign({'Authorization': 'Bearer ' + token},
+                                    (opts && opts.headers) || {}),
+        }));
+        if (r.status === 401 || r.status === 403) {
+            window.location.href = '/login';
+            throw new Error('Unauthorized');
+        }
+        if (!r.ok) {
+            const j = await r.json().catch(function () { return {}; });
+            throw new Error(j.detail || ('HTTP ' + r.status));
+        }
+        return r.json();
+    }
+
+    function card(title, subtitle, body, id, kind) {
+        return '<div class="border border-slate-200 rounded-lg p-3">'
+            + '<div class="flex items-start justify-between gap-2">'
+            + '<div><div class="font-semibold text-sm text-slate-900">' + esc(title) + '</div>'
+            + '<div class="text-xs text-slate-500 mt-0.5">' + esc(subtitle) + '</div></div>'
+            + '<span class="text-[10px] uppercase tracking-wide text-slate-400">' + esc(kind) + '</span>'
+            + '</div><div class="text-xs text-slate-600 mt-2">' + body + '</div>'
+            + '<div class="flex gap-2 mt-3">'
+            + '<button data-kind="' + esc(kind) + '" data-id="' + esc(id) + '" data-accept="1" class="text-xs font-semibold bg-emerald-600 text-white px-2.5 py-1.5 rounded">Approve</button>'
+            + '<button data-kind="' + esc(kind) + '" data-id="' + esc(id) + '" data-accept="0" class="text-xs font-semibold bg-white border border-rose-300 text-rose-700 px-2.5 py-1.5 rounded">Reject</button>'
+            + '</div></div>';
+    }
+
+    function renderOwnership(items) {
+        document.getElementById('own-count').textContent = items.length;
+        document.getElementById('own-empty').classList.toggle('hidden', !!items.length);
+        document.getElementById('own-list').innerHTML = items.map(function (it) {
+            const src = (it.src && it.src.label) || (it.src && it.src.id) || '?';
+            const dst = (it.dst && it.dst.label) || (it.dst && it.dst.id) || '?';
+            const srcUrl = safeUrl(it.source_url);
+            const body = '<div><b>' + esc(src) + '</b> &rarr; <b>' + esc(dst) + '</b></div>'
+                + '<div class="mt-1">' + esc(it.relation || '') + (it.pct != null ? ' &middot; ' + esc(it.pct) + '%' : '') + '</div>'
+                + (it.evidence ? '<div class="mt-1 text-slate-500">' + esc(it.evidence) + '</div>' : '')
+                + (srcUrl ? '<div class="mt-1"><a class="text-indigo-600 underline break-all" target="_blank" rel="noopener" href="' + esc(srcUrl) + '">source</a></div>' : '')
+                + '<div class="mt-1 text-slate-400">' + esc(it.source || '') + ' &middot; confidence ' + esc(it.confidence != null ? it.confidence : '-') + '</div>';
+            return card(src + ' / ' + dst, it.relation || 'ownership', body, it.id, 'ownership');
+        }).join('');
+    }
+
+    function renderTed(items) {
+        document.getElementById('ted-count').textContent = items.length;
+        document.getElementById('ted-empty').classList.toggle('hidden', !!items.length);
+        document.getElementById('ted-list').innerHTML = items.map(function (it) {
+            const title = it.ted_title || 'TED notice';
+            const sub = it.tender_title || 'Tender';
+            const body = '<div><b>TED ' + esc(it.ted_publication_number || '') + '</b> &rarr; <b>' + esc(sub) + '</b></div>'
+                + '<div class="mt-1">score ' + esc(it.score != null ? it.score : '-')
+                + (it.shared_roots && it.shared_roots.length ? ' &middot; CPV ' + esc(it.shared_roots.join(', ')) : '') + '</div>'
+                + (it.tender_source_id ? '<div class="mt-1 text-slate-400">' + esc(it.tender_source_id) + '</div>' : '');
+            return card(title, sub, body, it.id, 'ted');
+        }).join('');
+    }
+
+    async function load() {
+        clearError();
+        try {
+            const [own, ted] = await Promise.all([
+                api('/api/graph/ownership-review?status=pending&limit=100'),
+                api('/api/graph/ted-review?status=pending&limit=100'),
+            ]);
+            renderOwnership(own.items || []);
+            renderTed(ted.items || []);
+        } catch (e) {
+            showError(e.message || 'Failed to load review queues');
+        }
+    }
+
+    document.addEventListener('click', async function (ev) {
+        const btn = ev.target.closest('[data-id][data-kind][data-accept]');
+        if (!btn) return;
+        btn.disabled = true;
+        const kind = btn.dataset.kind;
+        const url = kind === 'ted'
+            ? '/api/graph/ted-review/' + encodeURIComponent(btn.dataset.id) + '/decide'
+            : '/api/graph/ownership-review/' + encodeURIComponent(btn.dataset.id) + '/decide';
+        try {
+            await api(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({accept: btn.dataset.accept === '1'}),
+            });
+            await load();
+        } catch (e) {
+            showError(e.message || 'Decision failed');
+            btn.disabled = false;
+        }
+    });
+
+    document.getElementById('refresh').addEventListener('click', load);
+    load();
+})();
+</script>
+</body>
+</html>

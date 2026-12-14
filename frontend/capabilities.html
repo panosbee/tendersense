@@ -1,0 +1,177 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Εταιρικές Ικανότητες</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/capabilities.js?v=20261102-folder3"></script>
+    <script src="/static/js/capabilities_folder.js?v=20261102-folder8"></script>
+    <style>
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+        .cap-input { border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; font-size: 13px; width: 100%; }
+        .cap-row { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-7 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">Ικανότητες</span>
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/today" class="text-slate-600 hover:text-slate-900">Σήμερα</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/bid-rooms" class="text-slate-600 hover:text-slate-900">Bid Rooms</a>
+            <a href="/darkroom?tab=intel" class="text-slate-600 hover:text-slate-900">🕵️ Intel Room</a>
+            <a href="#" id="cap-logout" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto p-6 space-y-5">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">🏢 Εταιρικές Ικανότητες</h1>
+        <p class="text-sm text-slate-500 mt-1">
+            Το προφίλ για <b>έργα και υπηρεσίες</b> — πέρα από προϊόντα: υπηρεσίες, πιστοποιητικά,
+            έργα αναφοράς, εταίροι. Κάθε υπηρεσία μπορεί να γίνει <b>matchable entry</b> στον
+            κατάλογο (kind=service) με ένα κλικ και να μπει στο AI matching.
+        </p>
+    </div>
+
+    <p id="cap-msg" class="text-sm"></p>
+
+    <!-- Ταυτότητα Εταιρείας (ΑΦΜ → Company Discovery) -->
+    <section class="card">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="font-bold text-slate-900">🏢 Ταυτότητα Εταιρείας</h2>
+            <div class="flex items-center gap-2">
+                <input id="identity-afm" inputmode="numeric" maxlength="9" placeholder="ΑΦΜ (9 ψηφία)"
+                       class="rounded-lg border border-slate-300 text-sm w-36 px-2 py-1.5">
+                <button id="identity-discover" class="text-sm bg-slate-900 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg font-semibold">🔍 Ανακάλυψη</button>
+            </div>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">
+            Από το ΑΦΜ χτίζουμε την καρτέλα σου (ΓΕΜΗ + δημόσιες πηγές: τζίρος,
+            πιστοποιητικά, έργα — <b>με πηγές</b>). Έτσι ο έλεγχος προϋποθέσεων
+            ξέρει τι <b>έχεις</b> και δεν σε κόβει για ό,τι απλώς <b>δεν έχεις δηλώσει</b>.
+        </p>
+        <div id="identity-body" class="mt-3 text-sm text-slate-600">Φόρτωση…</div>
+
+        <!-- 🤖 GEMI Autopilot — από το ΑΦΜ στον κατάλογο! -->
+        <div class="mt-4 pt-3 border-t border-slate-200">
+            <button id="autocatalog-btn" class="text-sm bg-violet-700 hover:bg-violet-800 text-white px-3 py-1.5 rounded-lg font-semibold">🤖 Φτιάξε μου κατάλογο από το ΓΕΜΗ!</button>
+            <span class="text-xs text-slate-400 ml-1">ΚΑΔ + σκοπός → προϊόντα/υπηρεσίες με CPV (θα τα εγκρίνεις πρώτα εσύ!)</span>
+            <div id="autocatalog-status" class="text-xs text-slate-600 mt-1"></div>
+            <div id="autocatalog-preview" class="mt-3 space-y-2"></div>
+        </div>
+    </section>
+
+    <!-- Εταιρικός Φάκελος -->
+    <section class="card">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="font-bold text-slate-900">📁 Εταιρικός Φάκελος</h2>
+            <button id="folder-sync" class="text-sm bg-slate-900 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg font-semibold">Συγχρονισμός φακέλου</button>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">
+            Η οργανωμένη εταιρική γνώση: νομική οντότητα, έγγραφα, πιστοποιητικά,
+            έργα, στελέχη, συνεργασίες και οικονομική/τεχνική επάρκεια.
+        </p>
+        <div id="folder-body" class="mt-3 text-sm text-slate-600">Φόρτωση…</div>
+        <details class="mt-4">
+            <summary class="text-xs uppercase tracking-wider text-slate-500 font-bold cursor-pointer">Επεξεργασία φακέλου & evidence</summary>
+            <div id="folder-editor" class="mt-3 text-sm text-slate-600">Φόρτωση…</div>
+        </details>
+    </section>
+
+    <!-- Υπηρεσίες -->
+    <section class="card">
+        <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900">⚙️ Υπηρεσίες / Ικανότητες</h2>
+            <button id="svc-add" class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg">+ Προσθήκη</button>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">π.χ. «Υπηρεσίες τεχνικής υποστήριξης πληροφοριακών συστημάτων», «Ψηφιοποίηση & διαχείριση αρχείου»</p>
+        <div id="svc-list" class="space-y-3 mt-3"></div>
+        <div id="catalog-items" class="mt-3"></div>
+    </section>
+
+    <!-- Πιστοποιητικά -->
+    <section class="card">
+        <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900">📜 Πιστοποιητικά</h2>
+            <div class="flex gap-2 items-center">
+                <input id="cert-file" type="file" multiple accept=".pdf,.docx,.xlsx,.xml" class="hidden">
+                <button id="cert-add" class="text-sm bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg">📤 Ανέβασε αρχείο</button>
+            </div>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Τα νέα πιστοποιητικά τεκμηριώνονται από αρχείο και καταχωρούνται στον Εταιρικό Φάκελο.</p>
+        <div id="folder-certs" class="mt-3"></div>
+        <div id="cert-list" class="space-y-3 mt-3"></div>
+        <div id="kb-certs" class="mt-3"></div>
+    </section>
+
+    <!-- Έργα αναφοράς -->
+    <section class="card">
+        <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900">🏗 Έργα αναφοράς</h2>
+            <button id="ref-add" class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg">+ Προσθήκη</button>
+        </div>
+        <div id="ref-list" class="space-y-3 mt-3"></div>
+    </section>
+
+    <!-- Εταίροι -->
+    <section class="card">
+        <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900">🤝 Εταίροι / Κοινοπραξίες</h2>
+            <button id="partner-add" class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg">+ Προσθήκη</button>
+        </div>
+        <div id="partner-list" class="space-y-3 mt-3"></div>
+    </section>
+
+    <div class="flex gap-2 flex-wrap sticky bottom-4">
+        <button id="cap-save" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg">💾 Αποθήκευση προφίλ</button>
+        <button id="cap-partners" class="bg-slate-900 hover:bg-slate-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg">🤝 Πρότεινε εταίρους (ΚΗΜΔΗΣ)</button>
+    </div>
+
+    <!-- Φ2.3 — Έλεγχος προϋποθέσεων -->
+    <section class="card">
+        <h2 class="font-bold text-slate-900">✅ Έλεγχος προϋποθέσεων διαγωνισμού</h2>
+        <p class="text-xs text-slate-500 mt-1">
+            Διάλεξε διαγωνισμό — ελέγχουμε τις πιστοποιητικού-τύπου απαιτήσεις της
+            διακήρυξης (ISO, GDPR, CE…) με βάση τα πιστοποιητικά του προφίλ σου.
+        </p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+            <select id="qual-tender" class="cap-input flex-1 min-w-[260px]">
+                <option value="">Φόρτωση διαγωνισμών…</option>
+            </select>
+            <button id="qual-run" class="text-sm bg-slate-900 hover:bg-slate-700 text-white px-4 py-2 rounded-lg">Έλεγχος</button>
+        </div>
+        <div id="qual-result" class="mt-3 space-y-2"></div>
+    </section>
+
+    <!-- Προτάσεις εταίρων -->
+    <section id="suggest-wrap" class="card hidden">
+        <h2 class="font-bold text-slate-900">🤝 Πιθανοί εταίροι κοινοπραξίας</h2>
+        <p class="text-xs text-slate-500 mt-1" id="suggest-note"></p>
+        <div id="suggest-list" class="space-y-2 mt-3"></div>
+    </section>
+</main>
+</body>
+</html>

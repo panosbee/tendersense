@@ -1,0 +1,18 @@
+[Unit]
+Description=TenderSense matcher worker (crawler/match queue)
+After=network.target docker.service
+Wants=tendersense.service
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/tendersense
+EnvironmentFile=/var/www/tendersense/.env
+Environment=MATCHER_WORKER_ENABLED=true
+ExecStart=/var/www/tendersense/.venv/bin/python -m scripts.run_matcher_worker
+Restart=always
+RestartSec=10
+TimeoutStopSec=90
+KillSignal=SIGINT
+
+[Install]
+WantedBy=multi-user.target

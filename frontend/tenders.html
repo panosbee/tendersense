@@ -1,0 +1,184 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Διαγωνισμοί</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/tenders.js?v=20261026-export1"></script>
+    <script src="/static/js/tender_ask.js?v=20261022-context1"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/overview" class="text-slate-600 hover:text-slate-900">Overview</a>
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+            <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-indigo-600 font-medium">Διαγωνισμοί</a>
+            <a href="/cases" class="text-slate-600 hover:text-slate-900">Cases</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()"
+               class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="tendersPage()" x-init="init()" class="max-w-7xl mx-auto p-6">
+    <div class="flex items-end justify-between mb-4 gap-4 flex-wrap">
+        <div>
+            <h1 class="text-2xl font-bold">Διαγωνισμοί</h1>
+            <p class="text-sm text-slate-500" x-text="`${total} αποτελέσματα`"></p>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+            <input type="text" x-model.debounce.400ms="q" @input="load()"
+                   placeholder="Αναζήτηση τίτλου…"
+                   class="border border-slate-300 rounded-lg px-3 py-2 text-sm w-72" />
+            <select x-model="status" @change="load()"
+                    class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Όλα</option>
+                <option value="active">Ενεργοί</option>
+                <option value="completed">Ολοκληρωμένοι</option>
+                <option value="cancelled">Ακυρωμένοι</option>
+            </select>
+            <select x-model="source" @change="load()"
+                    class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">Όλες οι πηγές</option>
+                <option value="isupplies">iSupplies</option>
+                <option value="eshdis">ΕΣΗΔΗΣ</option>
+                <option value="diavgeia">Διαύγεια</option>
+                <option value="kimdis">ΚΗΜΔΗΣ</option>
+            </select>
+            <button type="button" @click="exportTenders()" :disabled="loading"
+                    title="Κατέβασε ΟΛΟΥΣ τους διαγωνισμούς με τα τρέχοντα φίλτρα σε Excel"
+                    class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                ⬇ Export Excel
+            </button>
+            <button x-show="isAdmin" @click="triggerCrawl()"
+                    :disabled="crawling"
+                    class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white px-4 py-2 rounded-lg text-sm">
+                <span x-show="!crawling">⟳ Crawl τώρα</span>
+                <span x-show="crawling">Τρέχει…</span>
+            </button>
+            <button x-show="isAdmin && crawling" @click="cancelCrawl()"
+                    class="border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-2 rounded-lg text-sm">
+                Stop
+            </button>
+        </div>
+    </div>
+
+    <p x-show="error" x-text="error" class="text-red-600 mb-3"></p>
+    <div x-show="notice" class="bg-indigo-50 border border-indigo-200 text-indigo-700 px-4 py-2 rounded mb-3"
+         x-text="notice"></div>
+    <p x-show="loading" class="text-slate-500">Φόρτωση…</p>
+
+    <div x-show="!loading && items.length === 0 && !error"
+         class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+        <p class="text-slate-600 mb-3">Δεν υπάρχουν διαγωνισμοί ακόμη.</p>
+        <p class="text-sm text-slate-500">
+            Πάτησε <strong>Crawl τώρα</strong> για να ξεκινήσει η σάρωση των iSupplies subdomains.
+        </p>
+    </div>
+
+    <div x-show="items.length > 0" class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-slate-100 text-slate-600 text-left">
+                <tr>
+                    <th class="px-4 py-3">Τίτλος</th>
+                    <th class="px-4 py-3">Φορέας</th>
+                    <th class="px-4 py-3">Κατάσταση</th>
+                    <th class="px-4 py-3">Προϋπολογισμός</th>
+                    <th class="px-4 py-3">Λήξη</th>
+                    <th class="px-4 py-3"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="t in items" :key="t.id">
+                    <tr class="border-t border-slate-100 hover:bg-slate-50">
+                        <td class="px-4 py-3 max-w-md">
+                            <div class="flex items-start gap-2">
+                                <button class="ts-ask-btn shrink-0 mt-0.5"
+                                        :data-tender-id="t.id"
+                                        :data-title="t.title"
+                                        :title="'✨ AI ανάλυση: ' + t.title">✨</button>
+                                <div class="min-w-0">
+                                    <a :href="'/tenders/' + t.id" class="font-medium text-slate-900 hover:text-indigo-600 line-clamp-3 block" :title="t.title" x-text="t.title"></a>
+                                    <div class="text-xs text-slate-500" x-text="t.source + ' · ' + (t.extra_metadata?.order_number ?? '—')"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-slate-700" x-text="t.authority_name"></td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-0.5 rounded text-xs"
+                                  :class="t.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'"
+                                  x-text="t.status"></span>
+                        </td>
+                        <td class="px-4 py-3 text-right tabular-nums"
+                            x-text="t.estimated_value_eur ? '€ ' + t.estimated_value_eur.toLocaleString('el-GR') : '—'"></td>
+                        <td class="px-4 py-3 text-slate-700">
+                            <div x-text="formatDate(t.deadline)"></div>
+                            <div class="text-[11px]" :class="daysLeft(t.deadline) !== null && daysLeft(t.deadline) <= 14 ? 'text-rose-600 font-semibold' : 'text-slate-400'"
+                                 x-text="daysLeft(t.deadline) !== null ? 'λήγει σε ' + daysLeft(t.deadline) + ' ημ.' : ''"></div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <a :href="t.url" target="_blank" rel="noopener"
+                               class="text-indigo-600 hover:underline">↗ Άνοιγμα</a>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+
+    <div x-show="items.length > 0" class="flex justify-between items-center mt-4 text-sm">
+        <span class="text-slate-500" x-text="`${skip + 1}–${Math.min(skip + items.length, total)} από ${total}`"></span>
+        <div class="flex gap-2">
+            <button @click="prev()" :disabled="skip === 0"
+                    class="px-3 py-1.5 rounded border border-slate-300 disabled:opacity-40">← Προηγούμενη</button>
+            <button @click="next()" :disabled="skip + limit >= total"
+                    class="px-3 py-1.5 rounded border border-slate-300 disabled:opacity-40">Επόμενη →</button>
+        </div>
+    </div>
+</main>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+<script src="/static/js/opps_hub.js?v=20261026-cases1"></script>
+</body>
+</html>

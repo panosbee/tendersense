@@ -1,0 +1,169 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Pricing intel (Διαύγεια)</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/awards.js"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/overview" class="text-slate-600 hover:text-slate-900">Overview</a>
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+                <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+                <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-indigo-600 font-medium">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+                <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()"
+               class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="awardsPage()" x-init="init()" class="max-w-6xl mx-auto p-6 space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">Pricing intelligence — Διαύγεια</h1>
+        <p class="text-sm text-slate-500 mt-1">
+            Ιστορικές κατακυρώσεις δημοσίου τομέα. Χρησιμοποίησε για να αξιολογήσεις τιμή προσφοράς.
+        </p>
+    </div>
+
+    <form @submit.prevent="search()" class="bg-white rounded-lg shadow-sm border border-slate-200 p-4 flex gap-3 flex-wrap">
+        <input x-model="query" type="text" placeholder="π.χ. αναπνευστήρες, Cisco switch, χαρτί A4"
+               class="flex-1 min-w-[280px] border border-slate-300 rounded px-3 py-2 text-sm" required>
+        <input x-model="orgId" type="text" placeholder="organization_id (προαιρετικό)"
+               class="w-56 border border-slate-300 rounded px-3 py-2 text-sm">
+        <label class="flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" x-model="awardOnly" class="accent-indigo-600">
+            Μόνο αναθέσεις
+        </label>
+        <button type="submit" :disabled="busy"
+                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-sm font-medium disabled:opacity-50">
+            <span x-show="!busy">🔍 Αναζήτηση</span>
+            <span x-show="busy">…</span>
+        </button>
+    </form>
+
+    <div x-show="error" class="bg-rose-50 border-l-4 border-rose-500 text-rose-800 px-4 py-2 rounded text-sm" x-text="error"></div>
+
+    <template x-if="result && result.pricing">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div class="bg-white rounded-lg p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Συνολικά</div>
+                <div class="text-xl font-bold" x-text="result.total"></div>
+            </div>
+            <div class="bg-white rounded-lg p-3 border border-slate-200">
+                <div class="text-xs text-slate-500">Με τιμή</div>
+                <div class="text-xl font-bold" x-text="result.pricing.with_amount"></div>
+            </div>
+            <div class="bg-emerald-50 rounded-lg p-3 border border-emerald-200">
+                <div class="text-xs text-emerald-700">Min</div>
+                <div class="text-lg font-bold text-emerald-900" x-text="money(result.pricing.min)"></div>
+            </div>
+            <div class="bg-indigo-50 rounded-lg p-3 border border-indigo-200">
+                <div class="text-xs text-indigo-700">Median</div>
+                <div class="text-lg font-bold text-indigo-900" x-text="money(result.pricing.median)"></div>
+            </div>
+            <div class="bg-rose-50 rounded-lg p-3 border border-rose-200">
+                <div class="text-xs text-rose-700">Max</div>
+                <div class="text-lg font-bold text-rose-900" x-text="money(result.pricing.max)"></div>
+            </div>
+        </div>
+    </template>
+
+    <template x-if="result && result.decisions && result.decisions.length">
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-left text-xs uppercase text-slate-600">
+                    <tr>
+                        <th class="px-3 py-2">Ημ/νία</th>
+                        <th class="px-3 py-2">Φορέας</th>
+                        <th class="px-3 py-2">Αντικείμενο</th>
+                        <th class="px-3 py-2">Ανάδοχος</th>
+                        <th class="px-3 py-2 text-right">Τιμή</th>
+                        <th class="px-3 py-2"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="d in result.decisions" :key="d.ada">
+                        <tr class="border-t border-slate-100 hover:bg-slate-50">
+                            <td class="px-3 py-2 whitespace-nowrap text-slate-600" x-text="formatDate(d.issue_date)"></td>
+                            <td class="px-3 py-2 text-slate-800" x-text="(d.organization_label || '—').slice(0,60)"></td>
+                            <td class="px-3 py-2 text-slate-700">
+                                <a :href="d.url" target="_blank" rel="noopener"
+                                   class="text-indigo-700 hover:underline" x-show="d.url"
+                                   x-text="(d.subject || '').slice(0,140)"></a>
+                                <span x-show="!d.url" x-text="(d.subject || '').slice(0,140)"></span>
+                            </td>
+                            <td class="px-3 py-2 text-slate-700" x-text="d.contractor_name || '—'"></td>
+                            <td class="px-3 py-2 text-right font-semibold text-slate-900 whitespace-nowrap"
+                                x-text="money(d.amount_eur)"></td>
+                            <td class="px-3 py-2 text-right">
+                                <a :href="d.url" target="_blank" rel="noopener"
+                                   class="text-indigo-600 hover:underline text-xs" x-show="d.url">ΑΔΑ ↗</a>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <div x-show="!busy && !error && !(result && result.decisions && result.decisions.length)"
+         class="bg-white rounded-lg shadow-sm border border-slate-200 p-10 text-center">
+        <p class="font-semibold text-slate-700 mb-2">Ψάξε ιστορικές κατακυρώσεις στη Διαύγεια</p>
+        <p class="text-sm text-slate-500">Βρες ποιος κέρδισε, σε τι τιμή, για ποια προμήθεια.
+            Γράψε π.χ. «αναπνευστήρες», «UPS» ή το όνομα ενός νοσοκομείου στο πεδίο αναζήτησης.</p>
+    </div>
+
+    <template x-if="result && (!result.decisions || !result.decisions.length)">
+        <div class="text-center text-slate-500 py-8">Καμία απόφαση δεν βρέθηκε.</div>
+    </template>
+
+    <template x-if="result && result._cached">
+        <div class="text-xs text-slate-400">⚡ Cached result (24h TTL)</div>
+    </template>
+</main>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Σύνδεση</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6">
+<div x-data="loginPage()" x-init="checkExistingSession()" class="w-full max-w-md bg-white shadow-xl rounded-2xl p-8 border border-slate-200">
+    <div class="flex items-center gap-3 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">TenderSense</h1>
+            <p class="text-xs text-slate-500">AI co-pilot πωλήσεων δημοσίου</p>
+        </div>
+    </div>
+
+    <div class="flex border-b border-slate-200 mb-6">
+        <button @click="mode='login'" :class="mode==='login' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'"
+                class="flex-1 py-2 border-b-2 font-medium">Σύνδεση</button>
+        <button @click="mode='register'" :class="mode==='register' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500'"
+                class="flex-1 py-2 border-b-2 font-medium">Εγγραφή</button>
+    </div>
+
+    <form @submit.prevent="submit()" class="space-y-4">
+        <template x-if="mode==='register'">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Επωνυμία εταιρείας</label>
+                    <input type="text" required x-model="form.company_name"
+                           class="w-full rounded-lg border-slate-300 focus:ring-indigo-500 focus:border-indigo-500" />
+                </div>
+                <label class="flex items-start gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                    <input type="checkbox" x-model="form.turnover_under_2m" required class="mt-0.5 accent-indigo-600" />
+                    <span>Δηλώνω ότι η επιχείρησή μου έχει ετήσιο κύκλο εργασιών έως 2 εκατ. ευρώ.
+                        <a href="/terms" target="_blank" class="text-indigo-600 underline">Όροι Χρήσης §4</a></span>
+                </label>
+            </div>
+        </template>
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+            <input type="email" required x-model="form.email"
+                   class="w-full rounded-lg border-slate-300 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Κωδικός</label>
+            <input type="password" required minlength="8" x-model="form.password"
+                   class="w-full rounded-lg border-slate-300 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+
+        <p x-show="error" x-text="error" class="text-sm text-red-600"></p>
+
+        <button type="submit" :disabled="busy"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg transition">
+            <span x-text="busy ? 'Παρακαλώ περιμένετε…' : (mode==='login' ? 'Σύνδεση' : 'Δημιουργία λογαριασμού')"></span>
+        </button>
+    </form>
+</div>
+
+<script>
+function loginPage() {
+    return {
+        mode: 'login',
+        busy: false,
+        error: '',
+        form: { email: '', password: '', company_name: '', turnover_under_2m: false },
+
+        /** Αν ο χρήστης έχει ήδη έγκυρο token, στείλ' τον στο σωστό σημείο. */
+        async checkExistingSession() {
+            const token = localStorage.getItem('ts_token');
+            if (!token) return;
+            try {
+                const meRes = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    cache: 'no-store',
+                });
+                if (!meRes.ok) {
+                    localStorage.removeItem('ts_token');
+                    return;
+                }
+                window.location.href = await this._destinationAfterLogin(token);
+            } catch {
+                // Network glitch — αφήνουμε τον χρήστη να ξανασυνδεθεί χειροκίνητα
+            }
+        },
+
+        /** Επιστρέφει "/app" αν υπάρχει catalog, αλλιώς "/onboarding". */
+        async _destinationAfterLogin(token) {
+            // Advisor org (enterprise+++) → ΠΑΝΤΑ στον δικό του χώρο
+            // (κεντρικό tendersense.gr → org host / InvestSense).
+            try {
+                const mr = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    cache: 'no-store',
+                });
+                if (mr.ok) {
+                    const me = await mr.json();
+                    const org = me.organization;
+                    if (org && org.edition === 'advisor') {
+                        if (org.domain && window.location.hostname !== org.domain) {
+                            return 'https://' + org.domain + '/investsense';
+                        }
+                        return '/investsense';
+                    }
+                }
+            } catch { /* fall through */ }
+            try {
+                const r = await fetch('/api/catalogs?active_only=false&limit=1', {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    cache: 'no-store',
+                });
+                if (r.ok) {
+                    const products = await r.json();
+                    if (Array.isArray(products) && products.length > 0) return '/app';
+                }
+            } catch { /* fall through */ }
+            return '/onboarding';
+        },
+
+        async submit() {
+            this.error = '';
+            if (this.mode === 'register' && !this.form.turnover_under_2m) {
+                this.error = 'Απαιτείται η δήλωση κύκλου εργασιών (έως 2 εκατ. €) για την εγγραφή.';
+                return;
+            }
+            this.busy = true;
+            try {
+                if (this.mode === 'register') {
+                    const r = await fetch('/api/auth/register', {
+                        method: 'POST', headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(this.form),
+                    });
+                    if (!r.ok) {
+                        const j = await r.json().catch(() => ({}));
+                        throw new Error(j.detail || 'Αποτυχία εγγραφής');
+                    }
+                }
+                // Then log in
+                const fd = new URLSearchParams();
+                fd.set('username', this.form.email);
+                fd.set('password', this.form.password);
+                const lr = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: fd,
+                });
+                if (!lr.ok) {
+                    const j = await lr.json().catch(() => ({}));
+                    throw new Error(j.detail || 'Λάθος email ή κωδικός');
+                }
+                const data = await lr.json();
+                try {
+                    Object.keys(localStorage).forEach(function (k) {
+                        if (k.indexOf('ts_') === 0 && k !== 'ts_sidebar_collapsed') {
+                            localStorage.removeItem(k);
+                        }
+                    });
+                } catch (e2) { /* ignore */ }
+                try { sessionStorage.clear(); } catch (e3) { /* ignore */ }
+                localStorage.setItem('ts_token', data.access_token);
+                // Νέοι χρήστες → επιλογή πακέτου (συνεπές με login.html)·
+                // υπάρχοντες με κατάλογο → /app
+                if (this.mode === 'register') {
+                    window.location.href = '/buy';
+                } else {
+                    window.location.href = await this._destinationAfterLogin(data.access_token);
+                }
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.busy = false;
+            }
+        }
+    }
+}
+</script>
+</body>
+</html>

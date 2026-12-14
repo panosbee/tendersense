@@ -1,0 +1,693 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Ρυθμίσεις</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/settings.js?v=20260922-floor"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+                <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+                <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-indigo-600 font-medium">Ρυθμίσεις</a>
+                <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()"
+               class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="settingsPage()" x-init="init()" class="max-w-3xl mx-auto p-6 space-y-6">
+    <h1 class="text-2xl font-bold text-slate-900">Ρυθμίσεις</h1>
+
+    <!-- Πλάνο συνδρομής -->
+    <div x-data="planCard()" x-init="load()" class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-3">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+                <div class="font-semibold text-slate-900">Το πλάνο σου</div>
+                <div class="text-sm text-slate-500">Η ενεργοποίηση/αναβάθμιση γίνεται με κλειδί, κατόπιν συνεννόησης.</div>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700"
+                  x-text="label || '…'"></span>
+        </div>
+        <template x-if="plan">
+            <div class="space-y-2">
+                <div class="text-xs text-slate-500" x-show="expires">Ενεργό έως <b x-text="expires"></b></div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="f in featureChips()" :key="f.key">
+                        <span class="text-[11px] px-2 py-0.5 rounded-full border"
+                              :class="f.on ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-400'"
+                              x-text="f.label"></span>
+                    </template>
+                </div>
+                <div class="text-[11px] text-slate-400" x-text="limitsText()"></div>
+                <a href="/contact?edition=enterprise" class="inline-block text-xs font-semibold text-indigo-600 hover:underline">
+                    Δείτε τα πλάνα & τις τιμές →
+                </a>
+            </div>
+        </template>
+    </div>
+
+    <!-- 🔌 API & MCP — default για κάθε οργανισμό -->
+    <div x-data="apiCard()" x-init="load()" x-show="!hidden" class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-3">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+                <div class="font-semibold text-slate-900">🔌 API & MCP για AI agents</div>
+                <div class="text-sm text-slate-500">Τα δεδομένα του οργανισμού σου σε Claude/Cursor ή δικό σου agent — REST + MCP. 1 credit/κλήση · 5.000 starter credits.</div>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded bg-indigo-50 border border-indigo-200 text-indigo-800"
+                  x-text="'Credits: ' + (credits != null ? credits : '—')"></span>
+        </div>
+        <div class="text-[11px] text-slate-500">
+            MCP URL: <code class="bg-slate-50 border rounded px-1" x-text="mcpUrl || (location.host + '/mcp')"></code>
+            · header <b>X-API-Key</b> · REST: <code class="bg-slate-50 border rounded px-1">/api/v1/...</code>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <input x-model="name" placeholder="Όνομα key (π.χ. claude-agent)"
+                   class="border rounded px-3 py-2 text-sm w-56" />
+            <button @click="create()" :disabled="busy"
+                    class="px-3 py-2 rounded text-sm font-semibold bg-indigo-600 text-white disabled:opacity-50">+ Νέο API Key</button>
+            <button @click="load()" :disabled="busy"
+                    class="px-3 py-2 rounded text-sm font-semibold bg-slate-100 text-slate-700">↻</button>
+        </div>
+        <p class="text-xs text-rose-600" x-show="err" x-text="err"></p>
+        <div x-show="newKey" class="bg-emerald-50 border border-emerald-300 rounded p-3">
+            <div class="text-xs font-bold text-emerald-900">✓ Αντίγραψέ το τώρα — δεν ξαναεμφανίζεται:</div>
+            <code class="text-[12px] break-all block bg-white border rounded px-2 py-1 mt-1" x-text="newKey"></code>
+        </div>
+        <template x-for="k in (keys || [])" :key="k.prefix">
+            <div class="flex items-center justify-between border-b border-slate-100 py-1.5 text-xs gap-2 flex-wrap">
+                <div><b x-text="k.name"></b> <code class="text-slate-500" x-text="k.prefix + '…'"></code>
+                    <span x-show="!k.active" class="text-rose-600 font-semibold">ανακλήθηκε</span></div>
+                <button x-show="k.active" @click="revoke(k.prefix)"
+                        class="text-rose-600 font-semibold">Ανάκληση</button>
+            </div>
+        </template>
+        <div x-show="keys && !keys.length" class="text-xs text-slate-400">Κανένα key ακόμα — δημιούργησε το πρώτο.</div>
+    </div>
+
+    <!-- 🔐 Ασφάλεια — Αλλαγή κωδικού -->
+    <div x-data="changePwCard()" class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-4">
+        <div>
+            <div class="font-semibold text-slate-900">🔐 Ασφάλεια — Αλλαγή κωδικού</div>
+            <div class="text-sm text-slate-500">Άλλαξε τον κωδικό σου ανά πάσα στιγμή.</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Τρέχων κωδικός</label>
+                <input type="password" x-model="oldPw" autocomplete="current-password"
+                       class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Νέος κωδικός</label>
+                <input type="password" x-model="newPw" autocomplete="new-password"
+                       class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Επιβεβαίωση</label>
+                <input type="password" x-model="newPw2" autocomplete="new-password"
+                       class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button @click="submit()" :disabled="busy"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-60"
+                    x-text="busy ? 'Αλλαγή…' : 'Αλλαγή κωδικού'"></button>
+            <span class="text-sm" :class="ok ? 'text-emerald-600' : 'text-red-600'"
+                  x-show="msg" x-text="msg"></span>
+        </div>
+    </div>
+
+    <!-- Στοιχεία φορέα — ΜΟΝΟ για λογαριασμούς δημόσιου φορέα -->
+    <div x-show="isAuthority" class="bg-white rounded-lg shadow-sm border border-emerald-200 p-6 space-y-4">
+        <div>
+            <div class="font-semibold text-slate-900">🏛 Στοιχεία φορέα</div>
+            <div class="text-sm text-slate-500">Με βάση την επωνυμία αυτή χτίζεται η εικόνα του φορέα στο Authority Command Center (έργα γράφου, συμβάσεις, λήξεις, τεκμήρια).</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Επωνυμία φορέα</label>
+                <input type="text" x-model="authority.authority_name"
+                       placeholder="π.χ. ΠΕΡΙΦΕΡΕΙΑ ΘΕΣΣΑΛΙΑΣ" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">ΑΦΜ φορέα</label>
+                <input type="text" x-model="authority.authority_afm"
+                       placeholder="π.χ. 997123456" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Αρμοδιότητες αγορών (CPV 2ψήφια)</label>
+                <input type="text" x-model="authority.authority_cpv_roots"
+                       placeholder="π.χ. 45, 71, 72" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <p class="text-[11px] text-slate-400 mt-1">Τι αγοράζει ο οργανισμός — π.χ. 45 οικοδομικά, 71 μηχανικοί, 72 λογισμικό, 90 καθαρισμός. Εμπλουτίζει το προφίλ σου και τις αναλύσεις.</p>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Υπηρεσία / Διεύθυνση</label>
+                <input type="text" x-model="authority.authority_unit"
+                       placeholder="π.χ. Δ/νση Τεχνικών Έργων" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <p class="text-[11px] text-slate-400 mt-1">Προαιρετικό — δεν δημοσιεύεται στα δημόσια έγγραφα, τη δηλώνεις εσύ.</p>
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Εναλλακτικές ονομασίες στα δημόσια έγγραφα</label>
+                <input type="text" x-model="authority.alternate_names"
+                       placeholder="π.χ. ΔΗΜΟΣ ΑΘΗΝΑΙΩΝ-ΔΙΕΥΘΥΝΣΗ ΤΕΧΝΙΚΩΝ, ΔΗΜΟΣ ΑΘΗΝΑΙΩΝ Α.Ε. ΟΤΑ" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <p class="text-[11px] text-slate-400 mt-1">Κόμμα-separated — όλες οι παραλλαγές/θυγατρικές/μονάδες που εμφανίζονται σε Διαύγεια, ΚΗΜΔΗΣ ή ΕΣΠΑ. Έτσι τα έργα σας εντοπίζονται ΠΛΗΡΩΣ και δεν αποδίδονται αλλού.</p>
+            </div>
+        </div>
+        <div x-show="me && me.authority_verified" class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2">
+            🔒 Ο φορέας έχει επαληθευτεί από τον διαχειριστή — η επωνυμία και το ΑΦΜ είναι κλειδωμένα (αλλαγή μόνο από τον admin).
+        </div>
+        <div x-show="me && !me.authority_verified" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
+            ⏳ Ο φορέας δεν έχει ακόμα επαληθευτεί — μπορείς να διορθώσεις επωνυμία/ΑΦΜ τώρα. Μετά την έγκριση κλειδώνουν.
+        </div>
+        <div class="flex items-center gap-3">
+            <button @click="saveAuthority()"
+                    class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2 rounded-lg text-sm font-semibold">Αποθήκευση</button>
+            <p x-show="authorityMsg" class="text-sm text-emerald-700" x-text="authorityMsg"></p>
+        </div>
+        <p class="text-xs text-slate-400">Γράφε την επωνυμία ΑΚΡΙΒΩΣ όπως εμφανίζεται στα δημόσια έγγραφα (Διαύγεια/ΚΗΜΔΗΣ) — π.χ. με κεφαλαία ή τόνους δεν έχει σημασία, αλλά ολόκληρο το όνομα ναι.</p>
+    </div>
+
+    <!-- Company economics — inputs για EV & κατανομή πόρων -->
+    <div x-data="economicsCard()" x-init="load()" class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-4">
+        <div>
+            <div class="font-semibold text-slate-900">Οικονομικά εταιρείας (εκτιμήσεις)</div>
+            <div class="text-sm text-slate-500">Τροφοδοτούν το Expected Value και την κατανομή πόρων. Είναι <b>εκτιμήσεις</b>, όχι αλήθεια —
+                <span x-text="sourceNote"></span>.</div>
+        </div>
+        <template x-if="e">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Μικτό περιθώριο (%)</label>
+                    <input type="number" min="0" max="60" step="0.5" x-model.number="e.default_margin_pct"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Κόστος bid (% αξίας)</label>
+                    <input type="number" min="0" max="10" step="0.1" x-model.number="e.bid_cost_pct_of_value"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Ετήσιος προϋπολογισμός bids (€)</label>
+                    <input type="number" min="0" step="5000" x-model.number="e.annual_bid_budget_eur"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Bid managers</label>
+                    <input type="number" min="0" step="1" x-model.number="e.team.bid_managers"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Presales</label>
+                    <input type="number" min="0" step="1" x-model.number="e.team.presales"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Architects / Legal</label>
+                    <div class="flex gap-2">
+                        <input type="number" min="0" step="1" x-model.number="e.team.architects"
+                               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        <input type="number" min="0" step="1" x-model.number="e.team.legal"
+                               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Προτεραιότητες κλάδων (CPV 2ψήφια, κόμμα)</label>
+                    <input type="text" x-model="sectorsText" placeholder="π.χ. 72, 45, 90"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Risk appetite</label>
+                    <select x-model="e.risk_appetite" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        <option value="low">Χαμηλό — ασφάλεια</option>
+                        <option value="medium">Μεσαίο — ισορροπία</option>
+                        <option value="high">Υψηλό — διεκδίκηση</option>
+                    </select>
+                </div>
+            </div>
+        </template>
+        <div class="flex items-center gap-3">
+            <button @click="save()" :disabled="saving"
+                    class="bg-slate-800 hover:bg-slate-900 disabled:opacity-60 text-white px-5 py-2 rounded-lg text-sm font-semibold">
+                <span x-text="saving ? 'Αποθήκευση…' : 'Αποθήκευση'"></span>
+            </button>
+            <p x-show="msg" class="text-sm text-emerald-700" x-text="msg"></p>
+        </div>
+    </div>
+
+    <!-- Στοιχεία εταιρείας — τροφοδοτούν τον Supplier Twin & το Capability Compiler -->
+    <div x-show="!isAuthority" class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-4">
+        <div>
+            <div class="font-semibold text-slate-900">Στοιχεία εταιρείας</div>
+            <div class="text-sm text-slate-500">Χρησιμοποιούνται για να συγκρίνει το σύστημα τον προϋπολογισμό ενός έργου με το δικό σου ιστορικό — και να μην βγάζει «άγνωστο».</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">ΑΦΜ</label>
+                <input type="text" x-model="company.vat_number"
+                       placeholder="π.χ. 130350420" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Μέγιστη ιστορική σύμβαση (€)</label>
+                <input type="number" min="0" step="1000" x-model="company.max_contract_eur"
+                       placeholder="π.χ. 500000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Προσφορές που έχεις υποβάλει (πλήθος)</label>
+                <input type="number" min="0" step="1" x-model="company.declared_bids"
+                       placeholder="π.χ. 12" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Νίκες (πλήθος)</label>
+                <input type="number" min="0" step="1" x-model="company.declared_wins"
+                       placeholder="π.χ. 4" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Κατώτατη αξία έργου (€)</label>
+                <input type="number" min="0" step="50000" x-model.number="company.min_contract_value_eur"
+                       placeholder="π.χ. 500000 — κενό = χωρίς φίλτρο"
+                       class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <p class="text-xs text-slate-400 mt-1">
+                    Enterprise φίλτρο: έργα με <b>γνωστή</b> αξία κάτω από αυτό δεν εμφανίζονται σε
+                    matches/opportunities/ειδοποιήσεις (τα άγνωστης αξίας μένουν).
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button @click="saveCompany()"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg text-sm font-semibold">Αποθήκευση</button>
+            <p x-show="companyMsg" class="text-sm text-emerald-700" x-text="companyMsg"></p>
+        </div>
+    </div>
+
+    <div x-show="error" class="bg-rose-50 border-l-4 border-rose-500 text-rose-800 px-4 py-2 rounded text-sm" x-text="error"></div>
+    <div x-show="success" class="bg-emerald-50 border-l-4 border-emerald-500 text-emerald-800 px-4 py-2 rounded text-sm" x-text="success"></div>
+
+    <template x-if="!loading && prefs">
+    <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-6">
+
+        <!-- Master toggle -->
+        <div class="flex items-center justify-between">
+            <div>
+                <div class="font-semibold text-slate-900">Ειδοποιήσεις ενεργές</div>
+                <div class="text-sm text-slate-500">Όταν είναι κλειστό, ο agent δεν στέλνει τίποτα.</div>
+            </div>
+            <input type="checkbox" x-model="prefs.enabled" @change="save()"
+                   class="w-5 h-5 accent-indigo-600">
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- Score threshold -->
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">
+                Ελάχιστο score για ειδοποίηση
+                (<span x-text="(prefs.min_score * 100).toFixed(0)"></span>%)
+            </label>
+            <input type="range" min="0.45" max="1.0" step="0.05" x-model.number="prefs.min_score"
+                   @change="save()" class="w-full accent-indigo-600">
+            <div class="flex justify-between text-xs text-slate-400 mt-1">
+                <span>45%</span><span>65%</span><span>100%</span>
+            </div>
+        </div>
+
+        <!-- Max per run -->
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">
+                Μέγιστα νέα matches ανά κύκλο
+            </label>
+            <input type="number" min="1" max="50" x-model.number="prefs.max_per_run"
+                   @change="save()"
+                   class="border border-slate-300 rounded px-2 py-1 w-24 text-sm">
+        </div>
+
+        <!-- Quiet hours -->
+        <div>
+            <div class="font-semibold text-slate-700 mb-1 text-sm">Ώρες ησυχίας (Europe/Athens)</div>
+            <div class="flex gap-2 items-center text-sm">
+                Από
+                <select x-model.number="prefs.quiet_hours_start" @change="save()"
+                        class="border border-slate-300 rounded px-2 py-1 bg-white">
+                    <template x-for="h in 24"><option :value="h-1" x-text="(h-1).toString().padStart(2,'0') + ':00'"></option></template>
+                </select>
+                έως
+                <select x-model.number="prefs.quiet_hours_end" @change="save()"
+                        class="border border-slate-300 rounded px-2 py-1 bg-white">
+                    <template x-for="h in 24"><option :value="h-1" x-text="(h-1).toString().padStart(2,'0') + ':00'"></option></template>
+                </select>
+                <span class="text-xs text-slate-400" x-show="prefs.quiet_hours_start === prefs.quiet_hours_end">
+                    (ίδιες ώρες = χωρίς ησυχία)
+                </span>
+            </div>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- Telegram -->
+        <div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="font-semibold text-slate-900">📨 Telegram</div>
+                    <div class="text-sm text-slate-500">
+                        <span x-show="platform.telegram_bot_configured" class="text-emerald-600">Bot ρυθμισμένος server-side ✓</span>
+                        <span x-show="!platform.telegram_bot_configured" class="text-amber-600">Bot token δεν έχει ρυθμιστεί στον server.</span>
+                    </div>
+                </div>
+                <input type="checkbox" x-model="prefs.telegram_enabled" @change="save()"
+                       :disabled="!platform.telegram_bot_configured"
+                       class="w-5 h-5 accent-indigo-600">
+            </div>
+            <div class="mt-3 flex gap-2">
+                <input type="text" x-model="prefs.telegram_chat_id"
+                       @blur="save()" placeholder="Telegram chat_id (e.g. 123456789)"
+                       class="flex-1 border border-slate-300 rounded px-3 py-2 text-sm">
+                <button @click="testChannel('telegram')" :disabled="busy || !prefs.telegram_chat_id"
+                        class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-sm disabled:opacity-50">
+                    Δοκιμή
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">
+                Πώς: Άνοιξε Telegram, ψάξε το bot σου, πάτα /start, μετά πήγαινε στο
+                <code>@userinfobot</code> για να δεις το chat_id σου.
+            </p>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- Microsoft Teams -->
+        <div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="font-semibold text-slate-900">🟣 Microsoft Teams</div>
+                    <div class="text-sm text-slate-500">
+                        <span x-show="platform.teams_webhook_configured" class="text-emerald-600">Webhook ρυθμισμένος server-side ✓</span>
+                        <span x-show="!platform.teams_webhook_configured" class="text-amber-600">Webhook δεν έχει ρυθμιστεί στον server.</span>
+                    </div>
+                </div>
+                <input type="checkbox" x-model="prefs.teams_enabled" @change="save()"
+                       :disabled="!platform.teams_webhook_configured"
+                       class="w-5 h-5 accent-indigo-600">
+            </div>
+            <p class="text-xs text-slate-400 mt-2">
+                Πώς: Στο Teams κανάλι σας → Connectors → Incoming Webhook → δώστε μας το URL
+                (ρυθμίζεται server-side) και ενεργοποιήστε εδώ.
+            </p>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- Email -->
+        <div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="font-semibold text-slate-900">✉️ Email digest</div>
+                    <div class="text-sm text-slate-500">
+                        <span x-show="platform.smtp_configured" class="text-emerald-600">SMTP ρυθμισμένο ✓</span>
+                        <span x-show="!platform.smtp_configured" class="text-amber-600">SMTP δεν έχει ρυθμιστεί στον server.</span>
+                    </div>
+                </div>
+                <input type="checkbox" x-model="prefs.email_enabled" @change="save()"
+                       :disabled="!platform.smtp_configured"
+                       class="w-5 h-5 accent-indigo-600">
+            </div>
+            <div class="mt-3 flex gap-2">
+                <input type="email" x-model="prefs.email_address"
+                       @blur="save()" placeholder="email@εταιρεία.gr"
+                       class="flex-1 border border-slate-300 rounded px-3 py-2 text-sm">
+                <button @click="testChannel('email')" :disabled="busy || !prefs.email_address"
+                        class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-sm disabled:opacity-50">
+                    Δοκιμή
+                </button>
+            </div>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <!-- Priority alerts -->
+        <div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="font-semibold text-slate-900">🚨 Priority alerts</div>
+                    <div class="text-sm text-slate-500">
+                        Άμεσες ειδοποιήσεις για επείγουσες ή υψηλής αξίας ευκαιρίες
+                        (παρακάμπτουν τις ώρες ησυχίας).
+                    </div>
+                </div>
+                <input type="checkbox" x-model="prefs.priority_enabled" @change="save()"
+                       class="w-5 h-5 accent-rose-600">
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4" x-show="prefs.priority_enabled">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">
+                        Min match score
+                        (<span x-text="((prefs.priority_min_match_score || 0.75) * 100).toFixed(0)"></span>%)
+                    </label>
+                    <input type="range" min="0.5" max="1.0" step="0.05"
+                           x-model.number="prefs.priority_min_match_score" @change="save()"
+                           class="w-full accent-rose-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">
+                        Ημέρες πριν τη λήξη
+                    </label>
+                    <input type="number" min="1" max="30"
+                           x-model.number="prefs.priority_deadline_days" @change="save()"
+                           class="w-full border border-slate-300 rounded px-2 py-1 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">
+                        Min AI analyzer score
+                        (<span x-text="((prefs.priority_min_analyzer_score || 0.7) * 100).toFixed(0)"></span>%)
+                    </label>
+                    <input type="range" min="0.5" max="1.0" step="0.05"
+                           x-model.number="prefs.priority_min_analyzer_score" @change="save()"
+                           class="w-full accent-rose-600">
+                </div>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">
+                Ενεργοποιείται όταν: (α) διαγωνισμός με υψηλό match score λήγει σύντομα,
+                ή (β) ο AI Analyzer κρίνει ευνοϊκή την συμμετοχή.
+            </p>
+        </div>
+
+        <hr class="border-slate-200">
+
+        <div class="flex items-center justify-between">
+            <div class="text-sm text-slate-500">
+                Auto-sweep ανά <span x-text="platform.interval_min"></span> λεπτά.
+                <span x-show="lastRun" class="text-slate-700">
+                    Τελευταίο run: <span x-text="JSON.stringify(lastRun)"></span>
+                </span>
+            </div>
+            <button @click="runNow()" :disabled="busy"
+                    class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded text-sm font-medium disabled:opacity-50">
+                ⚡ Τρέξε τώρα
+            </button>
+        </div>
+    </div>
+    </template>
+
+    <div x-show="loading" class="text-center text-slate-500 py-8">Φόρτωση…</div>
+</main>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+    <script src="/static/js/nav.js?v=20261029-nav1"></script>
+    <script>
+      function economicsCard() {
+        return {
+          e: null, sectorsText: '', msg: '', saving: false,
+          sourceNote: 'προτεινόμενες τιμές ανά κλάδο',
+          async load() {
+            try {
+              const d = await tsApi('/api/settings/economics');
+              this.e = d.economics;
+              this.e.team = this.e.team || { bid_managers: 3, presales: 4, architects: 1, legal: 1 };
+              this.sectorsText = (this.e.priority_sectors || []).join(', ');
+              this.sourceNote = d.source === 'sector_defaults'
+                ? 'προτεινόμενες τιμές ανά κλάδο — επιβεβαίωσε ή άλλαξέ τες'
+                : 'δικές σου τιμές';
+            } catch (err) { /* silent */ }
+          },
+          async save() {
+            this.saving = true;
+            this.msg = '';
+            try {
+              const payload = Object.assign({}, this.e, {
+                priority_sectors: String(this.sectorsText || '')
+                  .split(',').map(function (s) { return s.trim(); }).filter(Boolean),
+              });
+              const d = await tsApi('/api/settings/economics', { method: 'PATCH', body: payload });
+              this.e = d.economics;
+              this.e.team = this.e.team || { bid_managers: 3, presales: 4, architects: 1, legal: 1 };
+              this.sectorsText = (this.e.priority_sectors || []).join(', ');
+              this.msg = 'Αποθηκεύτηκε';
+              this.sourceNote = 'δικές σου τιμές';
+            } catch (err) {
+              this.msg = err.message || 'Σφάλμα';
+            } finally {
+              this.saving = false;
+            }
+          },
+        };
+      }
+
+      function changePwCard() {
+        return {
+          oldPw: '', newPw: '', newPw2: '', busy: false, ok: false, msg: '',
+          async submit() {
+            this.msg = '';
+            if (!this.oldPw || !this.newPw || !this.newPw2) {
+              this.ok = false; this.msg = 'Συμπλήρωσε όλα τα πεδία.'; return;
+            }
+            if (this.newPw.length < 8) {
+              this.ok = false; this.msg = 'Ο νέος κωδικός θέλει τουλάχιστον 8 χαρακτήρες.'; return;
+            }
+            if (this.newPw !== this.newPw2) {
+              this.ok = false; this.msg = 'Η επιβεβαίωση δεν ταιριάζει.'; return;
+            }
+            this.busy = true;
+            try {
+              const token = localStorage.getItem('ts_token');
+              const r = await fetch('/api/auth/change-password', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ old_password: this.oldPw, new_password: this.newPw })
+              });
+              const d = await r.json().catch(() => ({}));
+              if (!r.ok) {
+                const det = d && d.detail;
+                throw new Error(typeof det === 'string' ? det : 'Σφάλμα αλλαγής.');
+              }
+              this.ok = true; this.msg = 'Ο κωδικός άλλαξε! ✓';
+              this.oldPw = ''; this.newPw = ''; this.newPw2 = '';
+            } catch (e) {
+              this.ok = false; this.msg = (e && e.message) || 'Σφάλμα αλλαγής.';
+            } finally { this.busy = false; }
+          },
+        };
+      }
+
+      function planCard() {
+        return {
+          plan: null, label: '', expires: '', features: [], limits: {},
+          async load() {
+            try {
+              const d = await tsApi('/api/billing/plan');
+              this.plan = d.plan;
+              this.label = d.label;
+              this.expires = d.license_expires_at
+                ? new Date(d.license_expires_at).toLocaleDateString('el-GR') : '';
+              this.features = d.features || [];
+              this.limits = d.limits || {};
+            } catch (e) { /* silent — η κάρτα μένει κενή */ }
+          },
+          featureChips() {
+            const LABELS = {
+              market_intelligence: 'Market Intelligence', project_graph: 'Project Graph',
+              scout: 'Scout', api_access: 'API', exports: 'Εξαγωγές',
+              company_bi: 'Company BI',
+              agent_events: 'Πράκτορας', telegram: 'Telegram', compliance: 'Compliance',
+              custom_onboarding: 'Custom onboarding', webhooks: 'Webhooks',
+            };
+            const self = this;
+            return Object.keys(LABELS).map(function (k) {
+              return { key: k, label: LABELS[k], on: self.features.indexOf(k) !== -1 };
+            });
+          },
+          limitsText() {
+            const l = this.limits || {};
+            const fmt = (v) => (v == null ? 'απεριόριστα' : v);
+            return 'AI ενέργειες/μήνα: ' + fmt(l.ai_actions_month)
+              + ' · Bid Rooms: ' + fmt(l.bid_rooms_active)
+              + ' · API κλήσεις/μήνα: ' + fmt(l.api_calls_month);
+          },
+        };
+      }
+
+      function apiCard() {
+        return {
+          keys: [], credits: null, mcpUrl: '', name: '', newKey: '',
+          err: '', busy: false, hidden: false,
+          async load() {
+            this.busy = true; this.err = '';
+            try {
+              const oc = await fetch('/api/public/org-context')
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .catch(function () { return null; });
+              if (!oc || !oc.org) { this.hidden = true; return; }
+              const d = await tsApi('/api/api-keys');
+              this.keys = d.keys || [];
+              this.credits = d.credits;
+              this.mcpUrl = d.mcp_url || '';
+            } catch (e) {
+              const m = String(e.message || e);
+              if (m.includes('domain')) { this.hidden = true; return; }
+              this.err = m;
+            }
+            finally { this.busy = false; }
+          },
+          async create() {
+            this.err = ''; this.newKey = '';
+            try {
+              const d = await tsApi('/api/api-keys',
+                { method: 'POST', body: { name: this.name || 'default' } });
+              this.newKey = d.key || '';
+              this.name = '';
+              await this.load();
+            } catch (e) { this.err = e.message || String(e); }
+          },
+          async revoke(prefix) {
+            if (!confirm('Ανάκληση του ' + prefix + '…; Θα σταματήσει αμέσως.')) return;
+            this.err = '';
+            try {
+              await tsApi('/api/api-keys/' + encodeURIComponent(prefix),
+                { method: 'DELETE' });
+              await this.load();
+            } catch (e) { this.err = e.message || String(e); }
+          },
+        };
+      }
+    </script>
+</body>
+</html>

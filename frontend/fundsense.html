@@ -1,0 +1,634 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="doc.title">FundSense — Funding OS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/fundsense.css?v=20261002-v2" />
+    <script defer src="/static/js/api.js?v=20261022-context3"></script>
+    <script defer src="/static/js/fundsense-i18n.js?v=20261019-alerts"></script>
+    <script defer src="/static/js/fundsense.js?v=20261019-sectorsfix"></script>
+</head>
+<body class="fs-body">
+<div class="fs-shell">
+
+    <!-- Sidebar -->
+    <aside class="fs-sidebar" aria-label="FundSense navigation">
+        <div class="fs-brand">
+            <div class="fs-brand-mark">F</div>
+            <div>
+                <div class="fs-brand-name">FundSense</div>
+                <div class="fs-brand-sub">Funding OS</div>
+            </div>
+        </div>
+        <nav class="fs-nav">
+            <div class="fs-navgroup" data-i18n="nav.group.discovery">Ανακάλυψη</div>
+            <button data-view="overview" class="fs-navbtn" data-i18n="nav.overview">Επισκόπηση</button>
+            <button data-view="opportunities" class="fs-navbtn" data-i18n="nav.opportunities">Ευκαιρίες</button>
+            <button data-view="sectors" class="fs-navbtn" data-i18n="nav.sectors">Τομείς</button>
+            <button data-view="assistant" class="fs-navbtn" data-i18n="nav.assistant">Βοηθός αποδείξεων</button>
+            <button data-view="funded" class="fs-navbtn" data-i18n="nav.funded">Χρηματοδοτημένα</button>
+            <div class="fs-navgroup" data-i18n="nav.group.institution">Ίδρυμα</div>
+            <button data-view="dashboard" class="fs-navbtn" data-i18n="nav.dashboard">Πίνακας</button>
+            <button data-view="partners" class="fs-navbtn" data-i18n="nav.partners">Συνεργασίες</button>
+            <button data-view="institution" class="fs-navbtn" data-i18n="nav.institution">Στοιχεία ιδρύματος</button>
+            <div class="fs-navgroup" data-i18n="nav.group.project">Το έργο σας</div>
+            <button data-view="projects" class="fs-navbtn" data-i18n="nav.projects">Έργα (Project Twins)</button>
+            <button data-view="org" class="fs-navbtn" data-i18n="nav.org">Οργανισμός</button>
+            <div class="fs-navgroup" data-i18n="nav.group.pipeline">Προ-προκήρυξη</div>
+            <button data-view="bridge" class="fs-navbtn" data-i18n="nav.bridge">Έργα → Προκήρυξη</button>
+        </nav>
+        <div class="fs-side-meta">
+            <div class="fs-langrow">
+                <button class="fs-langbtn" data-lang-btn="el">ΕΛ</button>
+                <button class="fs-langbtn" data-lang-btn="en">EN</button>
+            </div>
+            <div data-i18n="meta.sources">Πηγές: EU Funding &amp; Tenders · CORDIS · ΕΛΙΔΕΚ</div>
+            <div data-i18n="meta.refresh">Ενημέρωση ανά 6 ώρες.</div>
+            <a class="fs-side-link" href="/command?surface=fundsense">🔮 Κάλχας (FundSense)</a>
+            <a class="fs-side-link" href="/app" data-i18n="meta.back">← Επιστροφή στο TenderSense</a>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="fs-main">
+        <div id="fs-error" class="fs-alert-error" style="display:none"></div>
+
+        <!-- Επισκόπηση -->
+        <section id="view-overview" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="overview.title">Επισκόπηση</h1>
+                    <p class="fs-sub" data-i18n="overview.sub">Η εικόνα της χρηματοδότησης για τον οργανισμό σας — ζωντανά δεδομένα από EU Funding &amp; Tenders, CORDIS και ΕΛΙΔΕΚ.</p>
+                </div>
+                <span class="fs-chip" data-i18n="overview.chip">Ενημέρωση πηγών: 6ωρη</span>
+            </div>
+            <div class="fs-kpis">
+                <div class="fs-kpi">
+                    <div class="fs-kpi-label" data-i18n="ov.open">Ανοιχτές</div>
+                    <div id="ov-open" class="fs-kpi-value is-good">—</div>
+                </div>
+                <div class="fs-kpi">
+                    <div class="fs-kpi-label" data-i18n="ov.forecast">Επικείμενες</div>
+                    <div id="ov-forecast" class="fs-kpi-value">—</div>
+                </div>
+                <div class="fs-kpi">
+                    <div class="fs-kpi-label" data-i18n="ov.expiring">Λήγουν ≤14 ημέρες</div>
+                    <div id="ov-expiring" class="fs-kpi-value is-danger">—</div>
+                </div>
+                <div class="fs-kpi">
+                    <div class="fs-kpi-label" data-i18n="ov.funded">Χρηματοδοτημένα έργα</div>
+                    <div id="ov-funded" class="fs-kpi-value">—</div>
+                    <div class="fs-kpi-hint" data-i18n="ov.funded_hint">CORDIS — δείγμα</div>
+                </div>
+                <div class="fs-kpi">
+                    <div class="fs-kpi-label" data-i18n="ov.ec">Συνεισφορά ΕΕ (δείγμα)</div>
+                    <div id="ov-ec" class="fs-kpi-value is-good">—</div>
+                </div>
+            </div>
+            <div class="fs-grid2">
+                <div class="fs-panel">
+                    <div class="fs-panel-head"><span class="fs-panel-title" data-i18n="ov.upcoming">Επόμενες προθεσμίες</span></div>
+                    <div class="fs-panel-body"><div id="ov-upcoming" class="fs-rowlist"></div></div>
+                </div>
+                <div class="fs-panel">
+                    <div class="fs-panel-head"><span class="fs-panel-title" data-i18n="ov.recent">Πρόσφατα χρηματοδοτημένα</span></div>
+                    <div class="fs-panel-body"><div id="ov-recent" class="fs-rowlist"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ευκαιρίες -->
+        <section id="view-opportunities" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="opp.title">Ευκαιρίες χρηματοδότησης</h1>
+                    <p class="fs-sub" data-i18n="opp.sub">Ανοιχτές και επικείμενες προσκλήσεις, με προθεσμίες και ενδεικτικά ποσά. Το «σχετικές» χρησιμοποιεί deterministic ταξινομία του προφίλ σας.</p>
+                </div>
+                <span class="fs-chip" id="op-stats">—</span>
+            </div>
+            <div class="fs-toolbar">
+                <div class="fs-field">
+                    <label data-i18n="common.status">Κατάσταση</label>
+                    <select id="op-status" class="fs-select">
+                        <option value="" data-i18n="opp.status_all">Ανοιχτές + Επικείμενες</option>
+                        <option value="open" data-i18n="opp.status_open">Μόνο ανοιχτές</option>
+                        <option value="forecast" data-i18n="opp.status_forecast">Μόνο επικείμενες</option>
+                    </select>
+                </div>
+                <div class="fs-field">
+                    <label data-i18n="common.source">Πηγή</label>
+                    <select id="op-source" class="fs-select">
+                        <option value="" data-i18n="opp.source_all">Όλες</option>
+                        <option value="eu_ft">EU Funding &amp; Tenders</option>
+                        <option value="elidek">ΕΛΙΔΕΚ</option>
+                    </select>
+                </div>
+                <div class="fs-field">
+                    <label data-i18n="common.search">Αναζήτηση</label>
+                    <input id="op-search" type="text" class="fs-input" style="width:220px" data-i18n-ph="opp.placeholder" placeholder="π.χ. battery, health">
+                </div>
+                <label class="fs-check" title="Σημασιολογική αναζήτηση — με νόημα, όχι λέξεις">
+                    <input id="op-semantic" type="checkbox"> <span data-i18n="opp.semantic">Σημασιολογική</span>
+                </label>
+                <div class="fs-field">
+                    <label data-i18n="common.min_amount">Ελάχιστο ποσό (€)</label>
+                    <input id="op-min" type="number" min="0" step="100000" class="fs-input" style="width:150px">
+                </div>
+                <label class="fs-check">
+                    <input id="op-relevant" type="checkbox"> <span data-i18n="opp.relevant">Μόνο σχετικές με το προφίλ</span>
+                </label>
+                <div style="flex:1"></div>
+                <button id="op-load" class="fs-btn fs-btn-primary" data-i18n="common.load">Φόρτωση</button>
+            </div>
+            <div class="fs-panel">
+                <div class="fs-table-wrap">
+                    <table class="fs-table" style="min-width:980px">
+                        <thead>
+                            <tr>
+                                <th data-i18n="opp.th.call">Πρόσκληση</th>
+                                <th data-i18n="common.source">Πηγή</th>
+                                <th style="text-align:right" data-i18n="common.amount">Ποσό</th>
+                                <th data-i18n="common.deadline">Προθεσμία</th>
+                                <th data-i18n="common.status">Κατάσταση</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="op-rows"></tbody>
+                    </table>
+                </div>
+                <div id="op-empty" class="fs-empty" style="display:none" data-i18n="common.empty">Καμία εγγραφή με τα φίλτρα.</div>
+            </div>
+            <div class="fs-note" id="op-method"></div>
+        </section>
+
+        <!-- Βοηθός αποδείξεων -->
+        <section id="view-sectors" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="sec.title">Τομείς προκηρύξεων</h1>
+                    <p class="fs-sub" data-i18n="sec.sub">Προκηρύξεις ανά θεματικό τομέα — ταξινόμηση από το κείμενο, χωρίς εκτιμήσεις. Μία πρόκληση μπορεί να ανήκει σε πολλούς τομείς.</p>
+                </div>
+                <span class="fs-chip" id="sec-stats">?</span>
+            </div>
+            <div id="sec-grid" class="fs-grid2"></div>
+            <div class="fs-note" id="sec-method"></div>
+            <div class="fs-note" id="sec-notes"></div>
+        </section>
+
+        <section id="view-assistant" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="as.title">Βοηθός αποδείξεων</h1>
+                    <p class="fs-sub" data-i18n="as.sub">Ρώτα με φυσική γλώσσα — οι απαντήσεις προέρχονται μόνο από τα δεδομένα μας, με παραπομπές [n]. Χωρίς απόδειξη, δεν υπάρχει απάντηση.</p>
+                </div>
+                <span class="fs-chip" data-i18n="as.chip">RAG · citations</span>
+            </div>
+            <div class="fs-panel" style="padding:18px">
+                <div class="fs-field" style="width:100%">
+                    <label data-i18n="as.question">Ερώτηση</label>
+                    <textarea id="as-q" class="fs-input" style="width:100%;min-height:70px" data-i18n-ph="as.placeholder" placeholder="π.χ. Ποιες ανοιχτές προσκλήσεις αφορούν τεχνητή νοημοσύνη στην υγεία;"></textarea>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">
+                    <select id="as-kind" class="fs-select" style="width:220px">
+                        <option value="opportunities" data-i18n="as.kind_opp">Ευκαιρίες</option>
+                        <option value="funded" data-i18n="as.kind_funded">Χρηματοδοτημένα</option>
+                        <option value="both" data-i18n="as.kind_both">Και τα δύο</option>
+                    </select>
+                    <label class="fs-check"><input id="as-web" type="checkbox"> <span data-i18n="as.web">+ Web</span></label>
+                    <button id="as-ask" class="fs-btn fs-btn-primary" data-i18n="as.ask">Ρώτησε</button>
+                    <span class="fs-row-meta" data-i18n="as.note">Ο βοηθός δεν απαντά χωρίς απόδειξη.</span>
+                </div>
+                <div id="as-answer" class="fs-panel" style="display:none;margin-top:14px;padding:14px;white-space:pre-wrap;line-height:1.65"></div>
+                <div id="as-thumbs" style="margin-top:10px"></div>
+                <div id="as-cites" style="margin-top:12px"></div>
+            </div>
+        </section>
+
+        <!-- Χρηματοδοτημένα -->
+        <section id="view-funded" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="funded.title">Χρηματοδοτημένα έργα</h1>
+                    <p class="fs-sub" data-i18n="funded.sub">CORDIS — ποιος πήρε χρηματοδότηση, με τι ποσό και πότε. Η εικόνα της ευρωπαϊκής αγοράς.</p>
+                </div>
+                <span class="fs-chip" id="fu-stats">—</span>
+            </div>
+            <div class="fs-toolbar">
+                <div class="fs-field">
+                    <label data-i18n="common.search">Αναζήτηση</label>
+                    <input id="fu-search" type="text" class="fs-input" style="width:280px" data-i18n-ph="funded.search_ph" placeholder="τίτλος ή ακρωνύμιο">
+                </div>
+                <div style="flex:1"></div>
+                <button id="fu-load" class="fs-btn fs-btn-primary" data-i18n="common.load">Φόρτωση</button>
+            </div>
+            <div class="fs-panel">
+                <div class="fs-table-wrap">
+                    <table class="fs-table" style="min-width:980px">
+                        <thead>
+                            <tr>
+                                <th data-i18n="funded.th.project">Έργο</th>
+                                <th data-i18n="funded.th.period">Περίοδος</th>
+                                <th style="text-align:right" data-i18n="funded.th.ec">Συνεισφορά ΕΕ</th>
+                                <th data-i18n="common.status">Status</th>
+                                <th data-i18n="funded.th.themes">Θεματικές</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="fu-rows"></tbody>
+                    </table>
+                </div>
+                <div id="fu-empty" class="fs-empty" style="display:none" data-i18n="common.empty">Καμία εγγραφή.</div>
+            </div>
+            <div class="fs-note" id="fu-method"></div>
+        </section>
+
+        <!-- Έργα (Project Twins) -->
+        <section id="view-projects" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="projects.title">Έργα (Project Twins)</h1>
+                    <p class="fs-sub" data-i18n="projects.sub">Δήλωσε τα έργα σου· το FundSense απαντά ποιες προσκλήσεις ταιριάζουν, τι λείπει και ποια είναι η επόμενη κίνηση.</p>
+                </div>
+            </div>
+
+            <div class="fs-panel">
+                <div class="fs-panel-head"><span class="fs-panel-title" data-i18n="pj.new">Νέο έργο</span></div>
+                <div class="fs-panel-body">
+                    <div class="fs-grid2">
+                        <div class="fs-field">
+                            <label data-i18n="pj.title_label">Τίτλος έργου *</label>
+                            <input id="pj-title" type="text" class="fs-input" data-i18n-ph="pj.title_ph" placeholder="π.χ. AI platform for cybersecurity">
+                        </div>
+                        <div class="fs-field">
+                            <label data-i18n="pj.budget_label">Ενδεικτικός προϋπολογισμός (€)</label>
+                            <input id="pj-budget" type="number" min="0" step="50000" class="fs-input">
+                        </div>
+                        <div class="fs-field">
+                            <label data-i18n="pj.trl_label">TRL</label>
+                            <select id="pj-trl" class="fs-select">
+                                <option value="">—</option>
+                                <option value="1">TRL 1</option><option value="2">TRL 2</option>
+                                <option value="3">TRL 3</option><option value="4">TRL 4</option>
+                                <option value="5">TRL 5</option><option value="6">TRL 6</option>
+                                <option value="7">TRL 7</option><option value="8">TRL 8</option>
+                                <option value="9">TRL 9</option>
+                            </select>
+                        </div>
+                        <div class="fs-field">
+                            <label data-i18n="pj.keywords_label">Λέξεις-κλειδιά (με κόμμα)</label>
+                            <input id="pj-keywords" type="text" class="fs-input" data-i18n-ph="pj.keywords_ph" placeholder="threat intelligence, cloud">
+                        </div>
+                        <div class="fs-field">
+                            <label data-i18n="pj.research_fields_label">Επιστημονικά πεδία (με κόμμα)</label>
+                            <input id="pj-fields" type="text" class="fs-input" data-i18n-ph="pj.research_fields_ph" placeholder="public health, epidemiology">
+                        </div>
+                        <div class="fs-field">
+                            <label data-i18n="pj.duration_label">Διάρκεια (μήνες)</label>
+                            <input id="pj-duration" type="number" min="1" max="120" class="fs-input">
+                        </div>
+                    </div>
+                    <div class="fs-field" style="margin-top:12px">
+                        <label data-i18n="pj.summary_label">Σύνοψη / περιγραφή</label>
+                        <textarea id="pj-summary" rows="2" class="fs-input" style="height:auto;padding:10px 12px;width:100%"></textarea>
+                    </div>
+                    <div class="fs-field" style="margin-top:12px">
+                        <label data-i18n="pj.consortium_label">Εταίροι — ένας ανά γραμμή: Όνομα, Χώρα (προαιρετικό ρόλος τρίτος)</label>
+                        <textarea id="pj-consortium" rows="2" class="fs-input" style="height:auto;padding:10px 12px;width:100%"></textarea>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+                    <button id="pj-create" class="fs-btn fs-btn-primary" data-i18n="pj.create">Δημιουργία έργου</button>
+                    <button id="pj-joint" class="fs-btn fs-btn-ghost" data-i18n="pj.joint_btn">Σύνθεση κοινού έργου (εταιρεία + ίδρυμα)</button>
+                    <span class="fs-row-meta" data-i18n="pj.joint_hint">Προσυμπληρώνεται από το προφίλ σας και το συνεργαζόμενο ίδρυμα.</span>
+                </div>
+                <div id="pj-joint-note" class="fs-note" style="display:none;margin-top:8px"></div>
+                    <div id="pj-error" class="fs-alert-error" style="display:none;margin-top:12px"></div>
+                </div>
+            </div>
+
+            <div id="pj-list" style="display:flex;flex-direction:column;gap:12px"></div>
+
+            <div id="pj-detail" class="fs-panel" style="display:none">
+                <div class="fs-panel-head">
+                    <span class="fs-panel-title" id="pj-detail-title"></span>
+                    <span class="fs-chip" id="pj-detail-chip"></span>
+                </div>
+                <div class="fs-panel-body">
+                    <div class="fs-grid3" style="margin-bottom:16px">
+                        <div class="fs-field">
+                            <label data-i18n="pj.status">Κατάσταση</label>
+                            <select id="pj-status" class="fs-select">
+                                <option value="idea" data-i18n="st.idea">Ιδέα</option>
+                                <option value="matching" data-i18n="st.matching">Αναζήτηση</option>
+                                <option value="drafting" data-i18n="st.drafting">Σύνταξη</option>
+                                <option value="submitted" data-i18n="st.submitted">Υποβλήθηκε</option>
+                                <option value="awarded" data-i18n="st.awarded">Εγκρίθηκε</option>
+                                <option value="rejected" data-i18n="st.rejected">Απορρίφθηκε</option>
+                                <option value="archived" data-i18n="st.archived">Αρχείο</option>
+                            </select>
+                        </div>
+                        <div class="fs-field">
+                            <label data-i18n="pj.owner">Υπεύθυνος</label>
+                            <input id="pj-owner" type="text" class="fs-input">
+                        </div>
+                        <div class="fs-field" style="display:flex;align-items:flex-end;gap:8px">
+                            <button id="pj-save" class="fs-btn fs-btn-primary" data-i18n="common.save">Αποθήκευση</button>
+                            <span id="pj-save-ok" class="fs-pill good" style="display:none">✓</span>
+                        </div>
+                    </div>
+                    <div class="fs-grid2">
+                        <div>
+                            <h3 style="font-size:13px;font-weight:800;margin:0 0 8px" data-i18n="pj.readiness_title">Readiness (τι λείπει)</h3>
+                            <div id="pj-readiness" class="fs-checklist"></div>
+                        </div>
+                        <div>
+                            <h3 style="font-size:13px;font-weight:800;margin:0 0 8px" data-i18n="pj.actions_title">Επόμενες ενέργειες</h3>
+                            <div id="pj-actions" class="fs-checklist" style="color:var(--fs-body)"></div>
+                        </div>
+                    </div>
+                    <div style="margin-top:18px">
+                        <h3 style="font-size:13px;font-weight:800;margin:0 0 4px" data-i18n="pj.matches_title">Ταιριάσματα με ανοιχτές προσκλήσεις</h3>
+                        <label class="fs-check" style="margin:4px 0 8px">
+                            <input id="pj-ai" type="checkbox"> <span data-i18n="pp.ai_toggle">AI πρόζα (προαιρετικό)</span>
+                        </label>
+                        <div id="pj-matches" class="fs-rowlist"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pj-proposal" class="fs-panel" style="display:none">
+                <div class="fs-panel-head">
+                    <span class="fs-panel-title" id="pp-title"></span>
+                    <span style="display:flex;gap:8px">
+                        <button id="pp-copy" class="fs-btn fs-btn-ghost fs-btn-sm" data-i18n="pp.copy">Αντιγραφή</button>
+                        <button id="pp-download" class="fs-btn fs-btn-ghost fs-btn-sm" data-i18n="pp.download">Λήψη .md</button>
+                    </span>
+                </div>
+                <div class="fs-panel-body">
+                    <div class="fs-alert-warn" id="pp-disclaimer"></div>
+                    <div class="fs-chip" id="pp-totals" style="margin-top:12px"></div>
+                    <div id="pp-sections" style="display:flex;flex-direction:column;gap:16px;margin-top:16px"></div>
+                    <div style="margin-top:18px">
+                        <h3 style="font-size:13px;font-weight:800;margin:0 0 8px" data-i18n="pp.evidence">Evidence map</h3>
+                        <div id="pp-evidence" class="fs-table-wrap"></div>
+                    </div>
+                    <div class="fs-grid2" style="margin-top:18px">
+                        <div>
+                            <h3 style="font-size:13px;font-weight:800;margin:0 0 8px" data-i18n="pp.checks">Έλεγχοι συνέπειας</h3>
+                            <div id="pp-checks" class="fs-checklist"></div>
+                        </div>
+                        <div>
+                            <h3 style="font-size:13px;font-weight:800;margin:0 0 8px" data-i18n="pp.gaps">Κενά (gaps)</h3>
+                            <div id="pp-gaps" class="fs-checklist"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Πίνακας ΕΛΚΕ -->
+        <section id="view-dashboard" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="dash.title">Πίνακας ΕΛΚΕ</h1>
+                    <p class="fs-sub" data-i18n="dash.sub">Σχετικές προσκλήσεις με τα τμήματα του ιδρύματος, προθεσμίες και pipeline προτάσεων — μία οθόνη.</p>
+                </div>
+            </div>
+            <div id="dash-noinst" class="fs-alert-warn" style="display:none">
+                <span data-i18n="dash.no_inst">Δεν έχει οριστεί ακόμα το ίδρυμα.</span>
+                <button id="dash-noinst-link" class="fs-btn fs-btn-primary fs-btn-sm" style="margin-left:10px" data-i18n="dash.go_inst">Στοιχεία ιδρύματος →</button>
+            </div>
+            <div class="fs-kpis">
+                <div class="fs-kpi">
+                    <div class="fs-kpi-label" data-i18n="dash.kpi.relevant">Σχετικές προσκλήσεις</div>
+                    <div id="dash-relevant" class="fs-kpi-value is-good">—</div>
+                </div>
+                <div class="fs-kpi">
+                    <div class="fs-kpi-label" data-i18n="dash.kpi.closing">Λήγουν ≤14 ημέρες</div>
+                    <div id="dash-closing" class="fs-kpi-value is-danger">—</div>
+                </div>
+                <div class="fs-kpi">
+                    <div class="fs-kpi-label" data-i18n="dash.kpi.active">Ενεργές προτάσεις</div>
+                    <div id="dash-active" class="fs-kpi-value">—</div>
+                </div>
+                <div class="fs-kpi">
+                    <div class="fs-kpi-label" data-i18n="dash.kpi.submitted">Υποβλημένες</div>
+                    <div id="dash-submitted" class="fs-kpi-value">—</div>
+                </div>
+            </div>
+            <div class="fs-panel" style="margin-top:16px">
+                <div class="fs-panel-head">
+                    <span class="fs-panel-title" data-i18n="dash.alerts.title">Ειδοποιήσεις</span>
+                    <button type="button" id="alerts-seen-btn" class="fs-btn fs-btn-ghost fs-btn-sm" data-i18n="dash.alerts.mark">Σήμανση ως αναγνωσμένες</button>
+                </div>
+                <div class="fs-panel-body"><div id="alerts-list" class="fs-rowlist"></div></div>
+            </div>
+            <div class="fs-panel" style="margin-top:16px">
+                <div class="fs-panel-head"><span class="fs-panel-title" data-i18n="dash.roi.title">Outcome & ROI</span></div>
+                <div class="fs-panel-body">
+                    <div class="fs-kpis">
+                        <div class="fs-kpi"><div class="fs-kpi-label" data-i18n="dash.roi.won">Χρηματοδότηση που κερδήθηκε</div><div id="roi-won" class="fs-kpi-value is-good">?</div></div>
+                        <div class="fs-kpi"><div class="fs-kpi-label" data-i18n="dash.roi.pipeline">Ενεργό pipeline</div><div id="roi-pipeline" class="fs-kpi-value">?</div></div>
+                        <div class="fs-kpi"><div class="fs-kpi-label" data-i18n="dash.roi.rate">Win rate</div><div id="roi-rate" class="fs-kpi-value">?</div></div>
+                        <div class="fs-kpi"><div class="fs-kpi-label" data-i18n="dash.roi.cycle">Κύκλος απόφασης</div><div id="roi-cycle" class="fs-kpi-value">?</div></div>
+                    </div>
+                    <div class="fs-table-wrap">
+                        <table class="fs-table">
+                            <thead><tr>
+                                <th data-i18n="dash.roi.program">Πρόγραμμα</th>
+                                <th data-i18n="dash.roi.applied">Υποβολές</th>
+                                <th data-i18n="dash.roi.won_col">Εγκρίσεις</th>
+                                <th data-i18n="dash.roi.lost_col">Απορρίψεις</th>
+                                <th data-i18n="dash.roi.rate_col">Win rate</th>
+                                <th data-i18n="dash.roi.amount">Ποσό</th>
+                            </tr></thead>
+                            <tbody id="roi-programs"></tbody>
+                        </table>
+                    </div>
+                    <div class="fs-note" id="roi-notes"></div>
+                </div>
+            </div>
+            <div class="fs-grid2">
+                <div class="fs-panel">
+                    <div class="fs-panel-head"><span class="fs-panel-title" data-i18n="dash.closing_title">Λήγουν σύντομα</span></div>
+                    <div class="fs-panel-body"><div id="dash-closing-list" class="fs-rowlist"></div></div>
+                </div>
+                <div class="fs-panel">
+                    <div class="fs-panel-head"><span class="fs-panel-title" data-i18n="dash.relevant_title">Σχετικές ανοιχτές προσκλήσεις</span></div>
+                    <div class="fs-panel-body"><div id="dash-relevant-list" class="fs-rowlist"></div></div>
+                </div>
+            </div>
+            <div class="fs-panel" style="margin-top:16px">
+                <div class="fs-panel-head"><span class="fs-panel-title" data-i18n="dash.pipeline_title">Pipeline προτάσεων</span></div>
+                <div class="fs-table-wrap">
+                    <table class="fs-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="dash.th.project">Έργο</th>
+                                <th data-i18n="dash.th.owner">Υπεύθυνος</th>
+                                <th data-i18n="dash.th.status">Κατάσταση</th>
+                                <th data-i18n="dash.th.updated">Ενημερώθηκε</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-projects"></tbody>
+                    </table>
+                </div>
+                <div id="dash-projects-empty" class="fs-empty" style="display:none" data-i18n="pj.empty">Κανένα έργο ακόμα.</div>
+            </div>
+            <div class="fs-note" id="dash-weak"></div>
+            <div class="fs-note" id="dash-method"></div>
+        </section>
+
+        <!-- Συνεργασίες (Partner finder) -->
+        <section id="view-partners" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="pt.title">Συνεργασίες (κοινοπραξίες)</h1>
+                    <p class="fs-sub" data-i18n="pt.sub">Πραγματικοί συμμετέχοντες σε χρηματοδοτημένα έργα ΕΕ με τα θέματά σας — από τη σελίδα κάθε έργου CORDIS.</p>
+                </div>
+                <span class="fs-chip" id="pt-stats">—</span>
+            </div>
+            <div class="fs-toolbar">
+                <div class="fs-field" style="flex:1;max-width:420px">
+                    <label data-i18n="pt.keywords">Λέξεις-κλειδιά (κενό = από το ίδρυμα)</label>
+                    <input id="pt-keywords" type="text" class="fs-input" style="width:100%" data-i18n-ph="pt.placeholder" placeholder="cybersecurity, machine learning">
+                </div>
+                <div style="flex:1"></div>
+                <button id="pt-load" class="fs-btn fs-btn-primary" data-i18n="common.load">Φόρτωση</button>
+            </div>
+            <div class="fs-panel">
+                <div class="fs-table-wrap">
+                    <table class="fs-table" style="min-width:900px">
+                        <thead>
+                            <tr>
+                                <th data-i18n="pt.th.partner">Εταίρος</th>
+                                <th data-i18n="pt.th.country">Χώρα</th>
+                                <th data-i18n="pt.th.role">Ρόλος</th>
+                                <th style="text-align:right" data-i18n="pt.th.projects">Έργα</th>
+                                <th style="text-align:right" data-i18n="pt.th.ec">Συμμετοχές ΕΕ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pt-rows"></tbody>
+                    </table>
+                </div>
+                <div id="pt-empty" class="fs-empty" style="display:none" data-i18n="pt.empty">Καμία συνεργασία — δοκίμασε άλλα keywords.</div>
+            </div>
+            <div class="fs-note" id="pt-method"></div>
+        </section>
+
+        <!-- Στοιχεία ιδρύματος -->
+        <section id="view-institution" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="inst.title">Στοιχεία ιδρύματος</h1>
+                    <p class="fs-sub" data-i18n="inst.sub">Organization Twin του ιδρύματος: στοιχεία + τμήματα με λέξεις-κλειδιά — τροφοδοτούν τον πίνακα.</p>
+                </div>
+            </div>
+            <div id="inst-hint" class="fs-alert-warn" style="display:none;margin-bottom:12px"></div>
+            <div class="fs-panel">
+                <div class="fs-panel-body">
+                    <div class="fs-grid2">
+                        <div class="fs-field">
+                            <label data-i18n="inst.name">Επωνυμία ιδρύματος *</label>
+                            <input id="inst-name" type="text" class="fs-input">
+                        </div>
+                        <div class="fs-field">
+                            <label data-i18n="inst.vat">ΑΦΜ</label>
+                            <input id="inst-vat" type="text" class="fs-input">
+                        </div>
+                        <div class="fs-field">
+                            <label data-i18n="inst.country">Χώρα (ISO)</label>
+                            <input id="inst-country" type="text" class="fs-input" value="GR" maxlength="2">
+                        </div>
+                        <div class="fs-field">
+                            <label data-i18n="inst.pic">PIC (Participant Identification Code)</label>
+                            <input id="inst-pic" type="text" class="fs-input">
+                        </div>
+                    </div>
+                    <div class="fs-field" style="margin-top:12px">
+                        <label data-i18n="inst.departments">Τμήματα — ένα ανά γραμμή: Τμήμα: keyword1, keyword2</label>
+                        <textarea id="inst-departments" rows="5" class="fs-input" style="height:auto;padding:10px 12px;width:100%" placeholder="Computer Science: machine learning, cybersecurity&#10;Medicine: public health, epidemiology"></textarea>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px">
+                        <span id="inst-saved" class="fs-pill good" style="display:none" data-i18n="inst.saved">Αποθηκεύτηκε.</span>
+                        <button id="inst-save" class="fs-btn fs-btn-primary" data-i18n="common.save">Αποθήκευση</button>
+                    </div>
+                    <div id="inst-error" class="fs-alert-error" style="display:none;margin-top:12px"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Οργανισμός -->
+        <section id="view-org" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="org.title">Ο Οργανισμός σας</h1>
+                    <p class="fs-sub" data-i18n="org.sub">Organization Twin — δηλωμένες ικανότητες και επαληθευμένο ιστορικό (αναθέσεις ΚΗΜΔΗΣ ανά ΑΦΜ).</p>
+                </div>
+            </div>
+            <div class="fs-panel"><div class="fs-panel-body" id="org-twin">…</div></div>
+        </section>
+
+        <!-- Bridge -->
+        <section id="view-bridge" style="display:none">
+            <div class="fs-topbar">
+                <div>
+                    <h1 class="fs-title" data-i18n="bridge.title">Έργα → Προκήρυξη</h1>
+                    <p class="fs-sub" data-i18n="bridge.sub">Χρηματοδοτημένα έργα που δεν έχουν προκηρυχθεί ακόμη, με το ιστορικό παράθυρο προκήρυξης (n από πραγματικές μεταβάσεις — abstention με n&lt;10).</p>
+                </div>
+                <span class="fs-chip" id="br-stats">—</span>
+            </div>
+            <div class="fs-toolbar">
+                <div class="fs-field">
+                    <label data-i18n="common.min_amount">Ελάχιστο ποσό (€)</label>
+                    <input id="br-min" type="number" min="0" step="50000" class="fs-input" style="width:160px">
+                </div>
+                <div class="fs-field">
+                    <label data-i18n="common.amount">Ποσό</label>
+                    <select id="br-scope" class="fs-select">
+                        <option value="" data-i18n="common.all_amounts">Όλα</option>
+                        <option value="project" data-i18n="bridge.scope_project">Μόνο ποσά έργου</option>
+                        <option value="call" data-i18n="bridge.scope_call">Όρια πρόσκλησης</option>
+                    </select>
+                </div>
+                <div style="flex:1"></div>
+                <button id="br-load" class="fs-btn fs-btn-primary" data-i18n="common.load">Φόρτωση</button>
+            </div>
+            <div class="fs-panel">
+                <div class="fs-table-wrap">
+                    <table class="fs-table" style="min-width:900px">
+                        <thead>
+                            <tr>
+                                <th data-i18n="bridge.th.project">Έργο</th>
+                                <th data-i18n="bridge.th.milestone">Ορόσημο</th>
+                                <th style="text-align:right" data-i18n="common.amount">Ποσό</th>
+                                <th data-i18n="bridge.th.window">Παράθυρο προκήρυξης</th>
+                                <th style="text-align:right" data-i18n="bridge.th.days">Ημέρες</th>
+                            </tr>
+                        </thead>
+                        <tbody id="br-rows"></tbody>
+                    </table>
+                </div>
+                <div id="br-empty" class="fs-empty" style="display:none" data-i18n="common.empty">Καμία εγγραφή.</div>
+            </div>
+            <div class="fs-note" id="br-method"></div>
+        </section>
+    </main>
+</div>
+
+<!-- Modal: Παρόμοιες / Οδηγός -->
+<div id="fs-modal" class="fs-modal" style="display:none" role="dialog" aria-modal="true">
+    <div class="fs-modal-backdrop" data-modal-close="1"></div>
+    <div class="fs-modal-dialog">
+        <div class="fs-modal-head">
+            <span id="fs-modal-title" class="fs-panel-title">—</span>
+            <button type="button" class="fs-modal-close" data-modal-close="1" aria-label="Κλείσιμο">×</button>
+        </div>
+        <div id="fs-modal-body" class="fs-modal-body"></div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[Unit]
+Description=TenderSense Local AI inference (rerank/embed/ner/morph, 127.0.0.1:8310)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/tendersense
+Environment=LOCAL_AI_PORT=8310
+Environment=PYTHONPATH=/var/www/tendersense
+Environment=PYTHONUNBUFFERED=1
+Environment=TOKENIZERS_PARALLELISM=false
+ExecStart=/opt/ts-ai/venv/bin/python scripts/run_local_ai.py
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=30
+MemoryMax=16G
+
+[Install]
+WantedBy=multi-user.target

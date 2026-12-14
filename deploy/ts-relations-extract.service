@@ -1,0 +1,19 @@
+[Unit]
+Description=TenderSense Relations extractor (semantic layer Phase 2 — DeepSeek + evidence lock)
+After=network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/tendersense
+ExecStart=/opt/ts-ner-bench/venv/bin/python scripts/relations_extract_worker.py --workers 6 --continuous
+Restart=always
+RestartSec=15
+Nice=10
+CPUWeight=30
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

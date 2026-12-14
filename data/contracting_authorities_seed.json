@@ -1,0 +1,169 @@
+[
+  {
+    "official_name": "Πανεπιστημιακό Γενικό Νοσοκομείο Ηρακλείου (ΠΑΓΝΗ)",
+    "short_name": "ΠΑΓΝΗ",
+    "aliases": ["PAGNI", "Παν. Νοσ. Ηρακλείου"],
+    "type": "HOSPITAL",
+    "region": "Κρήτη",
+    "prefecture": "Ηρακλείου",
+    "city": "Ηράκλειο",
+    "isupplies": {"enabled": true, "subdomain": "pagni", "base_url": "https://pagni.isupplies.gr"}
+  },
+  {
+    "official_name": "Γενικό Νοσοκομείο Καβάλας",
+    "short_name": "Γ.Ν. Καβάλας",
+    "type": "HOSPITAL",
+    "region": "Ανατολική Μακεδονία και Θράκη",
+    "prefecture": "Καβάλας",
+    "city": "Καβάλα",
+    "isupplies": {"enabled": true, "subdomain": "kavala", "base_url": "https://kavala.isupplies.gr"}
+  },
+  {
+    "official_name": "Γενικό Νοσοκομείο Λασιθίου - ΝΜ Αγίου Νικολάου",
+    "short_name": "Γ.Ν. Αγ. Νικολάου",
+    "type": "HOSPITAL",
+    "region": "Κρήτη",
+    "prefecture": "Λασιθίου",
+    "city": "Άγιος Νικόλαος",
+    "isupplies": {"enabled": true, "subdomain": "agiosnikolaos", "base_url": "https://agiosnikolaos.isupplies.gr"}
+  },
+  {
+    "official_name": "Γενικό Νοσοκομείο - ΚΥ Σητείας",
+    "short_name": "Γ.Ν.-Κ.Υ. Σητείας",
+    "type": "HOSPITAL",
+    "region": "Κρήτη",
+    "prefecture": "Λασιθίου",
+    "city": "Σητεία",
+    "isupplies": {"enabled": true, "subdomain": "siteia", "base_url": "https://siteia.isupplies.gr"}
+  },
+  {
+    "official_name": "Γενικό Νοσοκομείο Νίκαιας \"Άγιος Παντελεήμων\"",
+    "short_name": "Γ.Ν. Νίκαιας",
+    "type": "HOSPITAL",
+    "region": "Αττική",
+    "prefecture": "Πειραιά",
+    "city": "Νίκαια",
+    "isupplies": {"enabled": true, "subdomain": "nikaia", "base_url": "https://nikaia.isupplies.gr"}
+  },
+  {
+    "official_name": "Πανεπιστημιακό Γενικό Νοσοκομείο Πατρών (Ρίο)",
+    "short_name": "Π.Γ.Ν. Πατρών",
+    "aliases": ["Ρίο", "Π.Γ.Ν.Π."],
+    "type": "HOSPITAL",
+    "region": "Δυτική Ελλάδα",
+    "prefecture": "Αχαΐας",
+    "city": "Πάτρα",
+    "isupplies": {"enabled": true, "subdomain": "patra", "base_url": "https://patra.isupplies.gr"}
+  },
+  {
+    "official_name": "Γενικό Νοσοκομείο Άρτας",
+    "short_name": "Γ.Ν. Άρτας",
+    "type": "HOSPITAL",
+    "region": "Ήπειρος",
+    "prefecture": "Άρτας",
+    "city": "Άρτα",
+    "isupplies": {"enabled": true, "subdomain": "artas", "base_url": "https://artas.isupplies.gr"}
+  },
+  {
+    "official_name": "3η Υγειονομική Περιφέρεια Μακεδονίας",
+    "short_name": "3η ΥΠΕ",
+    "type": "PUBLIC_ENTERPRISE",
+    "region": "Κεντρική Μακεδονία",
+    "city": "Θεσσαλονίκη",
+    "isupplies": {"enabled": true, "subdomain": "3ype", "base_url": "https://3ype.isupplies.gr"}
+  },
+  {
+    "official_name": "6η Υγειονομική Περιφέρεια Πελοποννήσου, Ιονίων Νήσων, Ηπείρου & Δυτικής Ελλάδας",
+    "short_name": "6η ΥΠΕ",
+    "type": "PUBLIC_ENTERPRISE",
+    "region": "Δυτική Ελλάδα",
+    "city": "Πάτρα",
+    "isupplies": {"enabled": true, "subdomain": "6ype", "base_url": "https://6ype.isupplies.gr"}
+  },
+  {
+    "official_name": "1η Υγειονομική Περιφέρεια Αττικής",
+    "short_name": "1η ΥΠΕ",
+    "type": "PUBLIC_ENTERPRISE",
+    "region": "Αττική",
+    "city": "Αθήνα"
+  },
+  {
+    "official_name": "2η Υγειονομική Περιφέρεια Πειραιώς και Αιγαίου",
+    "short_name": "2η ΥΠΕ",
+    "type": "PUBLIC_ENTERPRISE",
+    "region": "Αττική",
+    "city": "Πειραιάς"
+  },
+  {
+    "official_name": "4η Υγειονομική Περιφέρεια Μακεδονίας και Θράκης",
+    "short_name": "4η ΥΠΕ",
+    "type": "PUBLIC_ENTERPRISE",
+    "region": "Κεντρική Μακεδονία",
+    "city": "Θεσσαλονίκη"
+  },
+  {
+    "official_name": "5η Υγειονομική Περιφέρεια Θεσσαλίας και Στερεάς Ελλάδας",
+    "short_name": "5η ΥΠΕ",
+    "type": "PUBLIC_ENTERPRISE",
+    "region": "Θεσσαλία",
+    "city": "Λάρισα"
+  },
+  {
+    "official_name": "7η Υγειονομική Περιφέρεια Κρήτης",
+    "short_name": "7η ΥΠΕ",
+    "type": "PUBLIC_ENTERPRISE",
+    "region": "Κρήτη",
+    "city": "Ηράκλειο"
+  },
+  { "official_name": "Περιφέρεια Αττικής", "type": "REGION", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Περιφέρεια Κεντρικής Μακεδονίας", "type": "REGION", "region": "Κεντρική Μακεδονία", "city": "Θεσσαλονίκη" },
+  { "official_name": "Περιφέρεια Ανατολικής Μακεδονίας και Θράκης", "type": "REGION", "region": "Ανατολική Μακεδονία και Θράκη", "city": "Κομοτηνή" },
+  { "official_name": "Περιφέρεια Δυτικής Μακεδονίας", "type": "REGION", "region": "Δυτική Μακεδονία", "city": "Κοζάνη" },
+  { "official_name": "Περιφέρεια Ηπείρου", "type": "REGION", "region": "Ήπειρος", "city": "Ιωάννινα" },
+  { "official_name": "Περιφέρεια Θεσσαλίας", "type": "REGION", "region": "Θεσσαλία", "city": "Λάρισα" },
+  { "official_name": "Περιφέρεια Στερεάς Ελλάδας", "type": "REGION", "region": "Στερεά Ελλάδα", "city": "Λαμία" },
+  { "official_name": "Περιφέρεια Δυτικής Ελλάδας", "type": "REGION", "region": "Δυτική Ελλάδα", "city": "Πάτρα" },
+  { "official_name": "Περιφέρεια Πελοποννήσου", "type": "REGION", "region": "Πελοπόννησος", "city": "Τρίπολη" },
+  { "official_name": "Περιφέρεια Ιονίων Νήσων", "type": "REGION", "region": "Ιόνια Νησιά", "city": "Κέρκυρα" },
+  { "official_name": "Περιφέρεια Βορείου Αιγαίου", "type": "REGION", "region": "Βόρειο Αιγαίο", "city": "Μυτιλήνη" },
+  { "official_name": "Περιφέρεια Νοτίου Αιγαίου", "type": "REGION", "region": "Νότιο Αιγαίο", "city": "Ερμούπολη" },
+  { "official_name": "Περιφέρεια Κρήτης", "type": "REGION", "region": "Κρήτη", "city": "Ηράκλειο" },
+
+  { "official_name": "Δήμος Αθηναίων", "type": "MUNICIPALITY", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Δήμος Θεσσαλονίκης", "type": "MUNICIPALITY", "region": "Κεντρική Μακεδονία", "city": "Θεσσαλονίκη" },
+  { "official_name": "Δήμος Πειραιώς", "type": "MUNICIPALITY", "region": "Αττική", "city": "Πειραιάς" },
+  { "official_name": "Δήμος Πατρέων", "type": "MUNICIPALITY", "region": "Δυτική Ελλάδα", "city": "Πάτρα" },
+  { "official_name": "Δήμος Ηρακλείου Κρήτης", "type": "MUNICIPALITY", "region": "Κρήτη", "city": "Ηράκλειο" },
+  { "official_name": "Δήμος Λαρισαίων", "type": "MUNICIPALITY", "region": "Θεσσαλία", "city": "Λάρισα" },
+  { "official_name": "Δήμος Βόλου", "type": "MUNICIPALITY", "region": "Θεσσαλία", "city": "Βόλος" },
+  { "official_name": "Δήμος Ιωαννιτών", "type": "MUNICIPALITY", "region": "Ήπειρος", "city": "Ιωάννινα" },
+  { "official_name": "Δήμος Καβάλας", "type": "MUNICIPALITY", "region": "Ανατολική Μακεδονία και Θράκη", "city": "Καβάλα" },
+  { "official_name": "Δήμος Καλαμάτας", "type": "MUNICIPALITY", "region": "Πελοπόννησος", "city": "Καλαμάτα" },
+  { "official_name": "Δήμος Χανίων", "type": "MUNICIPALITY", "region": "Κρήτη", "city": "Χανιά" },
+  { "official_name": "Δήμος Ρόδου", "type": "MUNICIPALITY", "region": "Νότιο Αιγαίο", "city": "Ρόδος" },
+  { "official_name": "Δήμος Κερκυραίων", "type": "MUNICIPALITY", "region": "Ιόνια Νησιά", "city": "Κέρκυρα" },
+  { "official_name": "Δήμος Χαλκιδέων", "type": "MUNICIPALITY", "region": "Στερεά Ελλάδα", "city": "Χαλκίδα" },
+  { "official_name": "Δήμος Σερρών", "type": "MUNICIPALITY", "region": "Κεντρική Μακεδονία", "city": "Σέρρες" },
+
+  { "official_name": "Υπουργείο Υγείας", "type": "MINISTRY", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Υπουργείο Παιδείας, Θρησκευμάτων και Αθλητισμού", "type": "MINISTRY", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Υπουργείο Εθνικής Άμυνας", "type": "MINISTRY", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Υπουργείο Εσωτερικών", "type": "MINISTRY", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Υπουργείο Ψηφιακής Διακυβέρνησης", "type": "MINISTRY", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Υπουργείο Υποδομών και Μεταφορών", "type": "MINISTRY", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Υπουργείο Προστασίας του Πολίτη", "type": "MINISTRY", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Υπουργείο Οικονομικών", "type": "MINISTRY", "region": "Αττική", "city": "Αθήνα" },
+
+  { "official_name": "Εθνικό και Καποδιστριακό Πανεπιστήμιο Αθηνών", "short_name": "ΕΚΠΑ", "type": "UNIVERSITY", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης", "short_name": "ΑΠΘ", "type": "UNIVERSITY", "region": "Κεντρική Μακεδονία", "city": "Θεσσαλονίκη" },
+  { "official_name": "Πανεπιστήμιο Πατρών", "type": "UNIVERSITY", "region": "Δυτική Ελλάδα", "city": "Πάτρα" },
+  { "official_name": "Πανεπιστήμιο Κρήτης", "type": "UNIVERSITY", "region": "Κρήτη", "city": "Ηράκλειο" },
+  { "official_name": "Πολυτεχνείο Κρήτης", "type": "UNIVERSITY", "region": "Κρήτη", "city": "Χανιά" },
+  { "official_name": "Εθνικό Μετσόβιο Πολυτεχνείο", "short_name": "ΕΜΠ", "type": "UNIVERSITY", "region": "Αττική", "city": "Αθήνα" },
+
+  { "official_name": "Εθνικός Οργανισμός Δημόσιας Υγείας", "short_name": "ΕΟΔΥ", "type": "PUBLIC_ENTERPRISE", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Εθνικός Οργανισμός Παροχής Υπηρεσιών Υγείας", "short_name": "ΕΟΠΥΥ", "type": "PUBLIC_ENTERPRISE", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Δημόσια Επιχείρηση Ηλεκτρισμού", "short_name": "ΔΕΗ", "type": "PUBLIC_ENTERPRISE", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Οργανισμός Σιδηροδρόμων Ελλάδος", "short_name": "ΟΣΕ", "type": "PUBLIC_ENTERPRISE", "region": "Αττική", "city": "Αθήνα" },
+  { "official_name": "Εταιρεία Ύδρευσης και Αποχέτευσης Πρωτευούσης", "short_name": "ΕΥΔΑΠ", "type": "PUBLIC_ENTERPRISE", "region": "Αττική", "city": "Αθήνα" }
+]

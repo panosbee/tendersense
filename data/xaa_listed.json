@@ -1,0 +1,827 @@
+{
+ "as_of": "2026-10-17",
+ "source": "EODHD exchange-symbol-list/AT + graph verification",
+ "note": "Verified ΑΦΜ: 26 από join ΚΗΜΔΗΣ + 56 από ΓΕΜΗ search (scored, οπτικά ελεγμένα). Τα 35 από τα νέα 56 δεν είναι στον γράφο ΚΗΜΔΗΣ (χωρίς δημόσιες συμβάσεις) — το quote υπάρχει, αλλά drawer join γίνεται μόνο όπου υπάρχει εταιρεία στον γράφο.",
+ "listed": [
+  {
+   "ticker": "HTO",
+   "name": "Hellenic Telecommunications Organization S.A",
+   "isin": "GRS260333000",
+   "afm": "094019245",
+   "matched_name": "ΟΡΓΑΝΙΣΜΟΣ ΤΗΛΕΠΙΚΟΙΝΩΝΙΩΝ ΤΗΣ ΕΛΛΑΔΟΣ",
+   "shares": 389733414
+  },
+  {
+   "ticker": "PPC",
+   "name": "Public Power Corporation S.A.",
+   "isin": "GRS434003000",
+   "afm": "090000045",
+   "matched_name": "ΔΗΜΟΣΙΑ ΕΠΙΧΕΙΡΗΣΗ ΗΛΕΚΤΡΙΣΜΟΥ",
+   "shares": 587364308
+  },
+  {
+   "ticker": "ALPHA",
+   "name": "Alpha Bank S.A.",
+   "isin": "GRS015003007",
+   "afm": "094014249",
+   "matched_name": "ΑΛΦΑ ΤΡΑΠΕΖΑ",
+   "shares": 2256243315
+  },
+  {
+   "ticker": "EUROB",
+   "name": "Eurobank Ergasias Services and Holdings S.A.",
+   "isin": "GRS829003003",
+   "afm": "094014250",
+   "matched_name": "EUROBANK ERGASIAS",
+   "shares": 3588111536
+  },
+  {
+   "ticker": "ETE",
+   "name": "National Bank of Greece S.A",
+   "isin": "GRS003003035",
+   "afm": "094014201",
+   "matched_name": "ΕΘΝΙΚΗ ΤΡΑΠΕΖΑ ΤΗΣ ΕΛΛΑΔΟΣ",
+   "shares": 896140638
+  },
+  {
+   "ticker": "MTLN",
+   "name": "Metlen Energy & Metals PLC",
+   "isin": "",
+   "afm": "094316669",
+   "matched_name": "ΜΥΤΙΛΗΝΑΙΟΣ",
+   "shares": 142205770
+  },
+  {
+   "ticker": "ADMIE",
+   "name": "Admie Holding S.A",
+   "isin": "GRS518003009",
+   "afm": "997104101",
+   "matched_name": "ΑΔΜΗΕ",
+   "shares": 362864197
+  },
+  {
+   "ticker": "SPACE",
+   "name": "Space Hellas SA",
+   "isin": "GRS402003008",
+   "afm": "094149709",
+   "matched_name": "SPACE HELLAS",
+   "shares": 6456530
+  },
+  {
+   "ticker": "GEKTERNA",
+   "name": "GEK TERNA Holdings Real Estate Construction S.A",
+   "isin": "GRS145003000",
+   "afm": "094005751",
+   "matched_name": "ΓΕΚ ΤΕΡΝΑ",
+   "shares": 101088778
+  },
+  {
+   "ticker": "BELA",
+   "name": "Jumbo S.A.",
+   "isin": "GRS282183003",
+   "afm": "094173365",
+   "matched_name": "JUMBO",
+   "shares": 134365561
+  },
+  {
+   "ticker": "OLTH",
+   "name": "Thessaloniki Port Authority SA",
+   "isin": "GRS427003009",
+   "afm": "099356700",
+   "matched_name": "ΟΡΓΑΝΙΣΜΟΣ ΛΙΜΕΝΟΣ ΘΕΣΣΑΛΟΝΙΚΗΣ",
+   "shares": 10080000
+  },
+  {
+   "ticker": "EYDAP",
+   "name": "Athens Water Supply and Sewerage Company S.A",
+   "isin": "GRS359353000",
+   "afm": "094079101",
+   "matched_name": "ΕΥΔΑΠ",
+   "shares": 106500000
+  },
+  {
+   "ticker": "EXAE",
+   "display_ticker": "EXCr",
+   "name": "Hellenic Exchanges - Athens Stock Exchange SA",
+   "isin": "GRS395363005",
+   "afm": "099755108",
+   "matched_name": "ΕΛΛΗΝΙΚΑ ΧΡΗΜΑΤΙΣΤΗΡΙΑ",
+   "shares": 57850000
+  },
+  {
+   "ticker": "OTOEL",
+   "name": "Autohellas S.A.",
+   "isin": "GRS337003008",
+   "afm": "094005806",
+   "matched_name": "AUTOHELLAS",
+   "shares": 48094093
+  },
+  {
+   "ticker": "SAR",
+   "name": "Gr. Sarantis S.A.",
+   "isin": "GRS204003008",
+   "afm": "018261423",
+   "matched_name": "ΣΑΡΑΝΤΗΣ",
+   "shares": 63700000
+  },
+  {
+   "ticker": "KARE",
+   "name": "Karelia Tobacco Company Inc",
+   "isin": "GRS120131008",
+   "afm": "801321680",
+   "matched_name": "ΚΑΡΕΛΙΑΣ",
+   "shares": 2760000
+  },
+  {
+   "ticker": "KRI",
+   "name": "Kri-Kri Milk Industry S.A",
+   "isin": "GRS469003024",
+   "afm": "0942289571",
+   "matched_name": "ΚΡΙ ΚΡΙ",
+   "shares": 33003095
+  },
+  {
+   "ticker": "QUAL",
+   "name": "Quality & Reliability A.B.E.E",
+   "isin": "GRS396003006",
+   "afm": "094352681",
+   "matched_name": "QUALITY & RELIABILITY",
+   "shares": 35315034
+  },
+  {
+   "ticker": "PROF",
+   "name": "Profile Systems & Software SA",
+   "isin": "GRS472003011",
+   "afm": "094434127",
+   "matched_name": "PROFILE",
+   "shares": 24240731
+  },
+  {
+   "ticker": "REALCONS",
+   "name": "Real Consulting IT Business Solutions S.A.",
+   "isin": "",
+   "afm": "999687985",
+   "matched_name": "REAL CONSULTING",
+   "shares": 30671974
+  },
+  {
+   "ticker": "PERF",
+   "name": "Performance Technologies S.A.",
+   "isin": "",
+   "afm": "094423506",
+   "matched_name": "PERFORMANCE TECHNOLOGIES",
+   "shares": 14340633
+  },
+  {
+   "ticker": "MEDIC",
+   "name": "Medicon Hellas S.A.",
+   "isin": "GRS424003002",
+   "afm": "094240321",
+   "matched_name": "MEDICON HELLAS",
+   "shares": 4419616
+  },
+  {
+   "ticker": "ALMY",
+   "name": "Alumil Aluminium Industry S.A",
+   "isin": "GRS289103004",
+   "afm": "094220266",
+   "matched_name": "ΑΛΟΥΜΥΛ",
+   "shares": 32413681
+  },
+  {
+   "ticker": "PPA",
+   "name": "Piraeus Port Authority S.A",
+   "isin": "GRS470003013",
+   "afm": "090010223",
+   "matched_name": "ΟΡΓΑΝΙΣΜΟΣ ΛΙΜΕΝΟΣ ΠΕΙΡΑΙΩΣ",
+   "shares": 25000000
+  },
+  {
+   "ticker": "LAVI",
+   "name": "Lavipharm S.A",
+   "isin": "GRS246073001",
+   "afm": "094355289",
+   "matched_name": "LAVIPHARM HELLAS",
+   "shares": 170778483
+  },
+  {
+   "ticker": "OPTRON",
+   "name": "Optronics Technologies S.A.",
+   "isin": "",
+   "afm": "084018345",
+   "matched_name": "ΟΠΤΟΗΛΕΚΤΡΟΝΙΚΕΣ ΤΕΧΝΟΛΟΓΙΕΣ",
+   "shares": 3333500
+  },
+  {
+   "ticker": "AIA",
+   "name": "ATHENS INTERNATIONAL AIRPORT S.",
+   "isin": "GRS536003007",
+   "afm": "094440299",
+   "matched_name": "ΔΙΕΘΝΗΣ ΑΕΡΟΛΙΜΕΝΑΣ ΑΘΗΝΩΝ ΑΕ",
+   "source": "gemi_verified",
+   "shares": 318028704
+  },
+  {
+   "ticker": "ANDRO",
+   "name": "Alpha Trust Andromeda Investment Trust S.A",
+   "isin": "GRS433003019",
+   "afm": "099759863",
+   "matched_name": "ALPHA TRUST- ΑΝΔΡΟΜΕΔΑ ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ΕΠΕΝΔΥΣΕΩΝ ΧΑΡΤΟΦΥΛΑΚΙΟΥ",
+   "source": "gemi_verified",
+   "shares": 3576935
+  },
+  {
+   "ticker": "EIS",
+   "name": "European Innovation Solutions S.A.",
+   "isin": "",
+   "afm": "094372028",
+   "matched_name": "Ευρωπαϊκές Καινοτομικές Λύσεις – European Innovation Solutions Α.Ε.",
+   "source": "gemi_verified",
+   "shares": 15425420
+  },
+  {
+   "ticker": "INLIF",
+   "name": "Interlife General Insurance S.A.",
+   "isin": "",
+   "afm": "094342626",
+   "matched_name": "ΙΝΤΕΡΛΑΪΦ (INTERLIFE) Ανώνυμη Ασφαλιστική Εταιρία Γενικών Ασφαλίσεων",
+   "source": "gemi_verified",
+   "shares": 18476769
+  },
+  {
+   "ticker": "MOTO",
+   "name": "Emporiki Eisagogiki Aftokiniton Ditrohon kai Mihanon Thalassis Societe Anonyme",
+   "isin": "GRS488003005",
+   "afm": "094311650",
+   "matched_name": "ΚΑΡΑΘΑΝΑΣΗΣ ΑΝΩΝΥΜΗ ΕΜΠΟΡΙΚΗ ΚΑΙ ΕΙΣΑΓΩΓΙΚΗ ΕΤΑΙΡΕΙΑ ΑΥΤΟΚΙΝΗΤΩΝ, ΜΟΤΟΠΟΔΗΛΑΤΩΝ ΚΑΙ ΜΟΤΟΣΥ",
+   "source": "gemi_verified",
+   "shares": 29198964
+  },
+  {
+   "ticker": "AEGN",
+   "name": "Aegean Airlines S.A.",
+   "isin": "GRS495003006",
+   "afm": "094468339",
+   "matched_name": "ΑΕΡΟΠΟΡΙΑ ΑΙΓΑΙΟΥ ΑΝΩΝΥΜΗ ΑΕΡΟΠΟΡΙΚΗ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 89872508
+  },
+  {
+   "ticker": "BRIQ",
+   "name": "BriQ Properties Real Estate Investment Company",
+   "isin": "GRS517003000",
+   "afm": "997521479",
+   "matched_name": "BriQ Properties Ανώνυμη Εταιρεία Επενδύσεων σε Ακίνητη Περιουσία",
+   "source": "gemi_verified",
+   "shares": 47699638
+  },
+  {
+   "ticker": "DOMIK",
+   "name": "Domiki Kritis S.A.",
+   "isin": "GRS364253005",
+   "afm": "094121006",
+   "matched_name": "ΔΟΜΙΚΗ ΚΡΗΤΗΣ ΑΝΩΝΥΜΟΣ-ΤΕΧΝΙΚΗ-ΕΜΠΟΡΙΚΗ-ΞΕΝΟΔΟΧΕΙΑΚΗ- ΒΙΟΜΗΧΑΝΙΚΗ ΕΤΑΙΡΕΙΑ.",
+   "source": "gemi_verified",
+   "shares": 15878748
+  },
+  {
+   "ticker": "EEE",
+   "name": "Coca-Cola HBC AG",
+   "isin": "CH0198251305",
+   "afm": "094024697",
+   "matched_name": "COCA-COLA ΕΛΛΗΝΙΚΗ ΕΤΑΙΡΙΑ ΕΜΦΙΑΛΩΣΕΩΣ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΙΑ",
+   "source": "gemi_verified",
+   "shares": 364464550
+  },
+  {
+   "ticker": "IATR",
+   "name": "Athens Medical C.S.A.",
+   "isin": "GRS147233001",
+   "afm": "998160700",
+   "matched_name": "A.M.P. ATHENS MEDICAL PARTNERS ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ΔΙΟΙΚΗΣΕΩΣ ΚΑΙ ΔΙΑΧΕΙΡΗΣΕΩΣ ΦΟΡΕΩΝ ΥΓΕΙΟΝΟ",
+   "source": "gemi_verified",
+   "shares": 86735981
+  },
+  {
+   "ticker": "PLAKR",
+   "name": "Plastika Kritis S.A.",
+   "isin": "GRS326003019",
+   "afm": "094046978",
+   "matched_name": "ΠΛΑΣΤΙΚΑ ΚΡΗΤΗΣ, ΑΝΩΝΥΜΟΣ ΒΙΟΜΗΧΑΝΙΚΗ ΚΑΙ ΕΜΠΟΡΙΚΗ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 27379200
+  },
+  {
+   "ticker": "VOSYS",
+   "name": "Vogiatzoglou Systems S.A",
+   "isin": "GRS407183003",
+   "afm": "094353573",
+   "matched_name": "ΒΟΓΙΑΤΖΟΓΛΟΥ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΙΑ",
+   "source": "gemi_verified",
+   "shares": 6325000
+  },
+  {
+   "ticker": "CNLCAP",
+   "name": "CNL Capital EKES-AIFM",
+   "isin": "",
+   "afm": "800596087",
+   "matched_name": "CNL CAPITAL ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ΚΕΦΑΛΑΙΟΥ ΕΠΙΧΕΙΡΗΜΑΤΙΚΩΝ ΣΥΜΜΕΤΟΧΩΝ - ΔΙΑΧΕΙΡΙΣΗΣ ΟΡΓΑΝΙΣΜΩΝ",
+   "source": "gemi_verified",
+   "shares": 733340
+  },
+  {
+   "ticker": "IKTIN",
+   "name": "Iktinos Hellas S.A. Greek Marble Industry Technical and Touristic Company",
+   "isin": "GRS372003004",
+   "afm": "094043546",
+   "matched_name": "ΕΛΛΗΝΙΚΗ ΒΙΟΜΗΧΑΝΙΑ ΜΑΡΜΑΡΩΝ ΤΕΧΝΙΚΗ ΚΑΙ ΤΟΥΡΙΣΤΙΚΗ ΕΤΑΙΡΕΙΑ ΙΚΤΙΝΟΣ ΕΛΛΑΣ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕ",
+   "source": "gemi_verified",
+   "shares": 113830484
+  },
+  {
+   "ticker": "MODA",
+   "name": "N. Varveris-Moda Bagno S.A",
+   "isin": "GRS375183001",
+   "afm": "094078571",
+   "matched_name": "Ν. ΒΑΡΒΕΡΗΣ -  MODA BAGNO ΕΙΔΗ ΥΓΙΕΙΝΗΣ ΠΛΑΚΙΔΙΑ ΚΑΙ ΕΠΙΠΛΩΣΕΙΣ, ΑΝΩΝΥΜΟΣ ΒΙΟΜΗΧΑΝΙΚΗ ΚΑΙ ",
+   "source": "gemi_verified",
+   "shares": 18810000
+  },
+  {
+   "ticker": "ORILINA",
+   "name": "Orilina Properties REIC S.A.",
+   "isin": "",
+   "afm": "801077433",
+   "matched_name": "ORILINA PROPERTIES ΑΝΩΝΥΜΗ ΕΤΑΙΡΙΑ ΕΠΕΝΔΥΣΕΩΝ ΣΕ ΑΚΙΝΗΤΗ ΠΕΡΙΟΥΣΙΑ",
+   "source": "gemi_verified",
+   "shares": 152754652
+  },
+  {
+   "ticker": "TPEIR",
+   "name": "Piraeus Financial Holdings S.A",
+   "isin": "GRS831003009",
+   "afm": "094014298",
+   "matched_name": "Πειραιώς Financial Holdings A.E",
+   "source": "gemi_verified",
+   "shares": 1232003102
+  },
+  {
+   "ticker": "ADPS",
+   "name": "ATTICA DPS",
+   "isin": "",
+   "afm": "999400954",
+   "matched_name": "ΑΤΤΙΚΑ ΠΟΛΥΚΑΤΑΣΤΗΜΑΤΑ Α.Ε.",
+   "source": "gemi_verified",
+   "shares": 60161600
+  },
+  {
+   "ticker": "ATTICA",
+   "name": "Attica Holdings S.A.",
+   "isin": "GRS144003001",
+   "afm": "094008311",
+   "matched_name": "ATTICA ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΙΑ ΣΥΜΜΕΤΟΧΩΝ",
+   "source": "gemi_verified",
+   "shares": 243164193
+  },
+  {
+   "ticker": "BIOKA",
+   "name": "Biokarpet S.A.",
+   "isin": "GRS165063009",
+   "afm": "094028950",
+   "matched_name": "ΒΙΟΚΑΡΠΕΤ ΑΝΩΝΥΜΗ ΕΤΑΙΡΙΑ ΒΙΟΜΗΧΑΝΙΚΕΣ ΚΑΙ ΕΜΠΟΡΙΚΕΣ ΕΠΙΧΕΙΡΗΣΕΙΣ",
+   "source": "gemi_verified",
+   "shares": 23986500
+  },
+  {
+   "ticker": "BLEKEDROS",
+   "name": "BLE Kedros R.E.I.C.",
+   "isin": "",
+   "afm": "997656128",
+   "matched_name": "ΜΠΛΕ ΚΕΔΡΟΣ ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ΕΠΕΝΔΥΣΕΩΝ ΑΚΙΝΗΤΗΣ ΠΕΡΙΟΥΣΙΑΣ",
+   "source": "gemi_verified",
+   "shares": 40406240
+  },
+  {
+   "ticker": "DIMAND",
+   "name": "Dimand S.A.",
+   "isin": "GRS525003000",
+   "afm": "999631074",
+   "matched_name": "DIMAND ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ΑΞΙΟΠΟΙΗΣΗΣ ΚΑΙ ΕΚΜΕΤΑΛΛΕΥΣΗΣ ΑΚΙΝΗΤΩΝ ΚΑΙ ΚΑΤΑΣΚΕΥΩΝ ΥΠΗΡΕΣΙΩΝ ΚΑ",
+   "source": "gemi_verified",
+   "shares": 18598135
+  },
+  {
+   "ticker": "DOPPLER",
+   "name": "Doppler S.A.",
+   "isin": "",
+   "afm": "099142598",
+   "matched_name": "ΝΤΟΠΛΕΡ ΑΝΩΝΥΜΟΣ ΒΙΟΜΗΧΑΝΙΚΗ ΕΜΠΟΡΙΚΗ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 12481290
+  },
+  {
+   "ticker": "ELBE",
+   "name": "Elve S.A",
+   "isin": "GRS240003012",
+   "afm": "094137692",
+   "matched_name": "ΕΛΒΕ ΑΝΩΝΥΜΗ ΒΙΟΜΗΧΑΝΙΚΗ ΕΜΠΟΡΙΚΗ ΕΤΑΙΡΙΑ",
+   "source": "gemi_verified",
+   "shares": 3307500
+  },
+  {
+   "ticker": "ELLAKTOR",
+   "name": "Ellaktor S.A",
+   "isin": "GRS191213008",
+   "afm": "094004914",
+   "matched_name": "ΕΛΛΑΚΤΩΡ ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 345575500
+  },
+  {
+   "ticker": "INTRK",
+   "name": "Intracom Holdings S.A.",
+   "isin": "GRS087003000",
+   "afm": "094057643",
+   "matched_name": "ΙΝΤΡΑΚΟΜ ΑΝΩΝΥΜΗ ΕΤΑΙΡΙΑ ΣΥΜΜΕΤΟΧΩΝ",
+   "source": "gemi_verified",
+   "shares": 82982152
+  },
+  {
+   "ticker": "MEVA",
+   "name": "Mevaco S.A",
+   "isin": "GRS319103008",
+   "afm": "094419148",
+   "matched_name": "MEVACO ΜΕΤΑΛΛΟΥΡΓΙΚΗ ΑΝΩΝΥΜΗ ΒΙΟΜΗΧΑΝΙΚΗ ΚΑΙ ΕΜΠΟΡΙΚΗ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 10500000
+  },
+  {
+   "ticker": "OPTIMA",
+   "name": "Optima bank SA",
+   "isin": "GRS533003000",
+   "afm": "099369013",
+   "matched_name": "Τράπεζα Optima bank A.E.",
+   "source": "gemi_verified",
+   "shares": 221093456
+  },
+  {
+   "ticker": "QUEST",
+   "name": "Quest Holdings S.A",
+   "isin": "GRS310003009",
+   "afm": "094155882",
+   "matched_name": "Quest Συμμετοχών Ανώνυμη Εταιρεία",
+   "source": "gemi_verified",
+   "shares": 105773079
+  },
+  {
+   "ticker": "PRODEA",
+   "name": "Prodea Real Estate Investment Co.",
+   "isin": "GRS509003018",
+   "afm": "099555020",
+   "matched_name": "Προντέα Ανώνυμη Εταιρεία Επενδύσεων σε Ακίνητη Περιουσία",
+   "source": "gemi_verified",
+   "shares": 265494534
+  },
+  {
+   "ticker": "KEKR",
+   "name": "Kekrops S.A.",
+   "isin": "GRS070003009",
+   "afm": "099202194",
+   "matched_name": "ΚΕΚΡΩΨ ΕΜΠΟΡΙΑ ΓΕΝΙΚΩΝ ΠΡΟΙΟΝΤΩΝ ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 19804134
+  },
+  {
+   "ticker": "LEBEK",
+   "name": "N. Leventeris S.A.",
+   "isin": "GRS090101007",
+   "afm": "094008624",
+   "matched_name": "Ανώνυμος, Εμπορική, Ναυτιλιακή και Βιομηχανική Εταιρεία, Σύρματα, Συρματόσχοινα Ν. ΛΕΒΕΝΤΕ",
+   "source": "gemi_verified",
+   "shares": 8321682
+  },
+  {
+   "ticker": "LEBEP",
+   "name": "N. Leventeris S.A",
+   "isin": "",
+   "afm": "094008624",
+   "matched_name": "Ανώνυμος, Εμπορική, Ναυτιλιακή και Βιομηχανική Εταιρεία, Σύρματα, Συρματόσχοινα Ν. ΛΕΒΕΝΤΕ",
+   "source": "gemi_verified"
+  },
+  {
+   "ticker": "OLYMP",
+   "name": "Technical Olympic S.A",
+   "isin": "GRS403003007",
+   "afm": "094105288",
+   "matched_name": "ΤΕΧΝΙΚΗ ΟΛΥΜΠΙΑΚΗ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 39689802
+  },
+  {
+   "ticker": "PETRO",
+   "name": "Petros Petropoulos AEBE",
+   "isin": "GRS345503007",
+   "afm": "997722566",
+   "matched_name": "ΠΕΤΡΟΣ ΠΕΤΡΟΠΟΥΛΟΣ ΚΑΙ ΣΙΑ Ε.Ε.",
+   "source": "gemi_verified",
+   "shares": 6543079
+  },
+  {
+   "ticker": "QLCO",
+   "name": "QUALCO GROUP S.A.",
+   "isin": "",
+   "afm": "094503426",
+   "matched_name": "QUALCO Μονοπρόσωπη Aνώνυμη Εταιρεία Συστημάτων Πληροφορικής",
+   "source": "gemi_verified",
+   "shares": 70029804
+  },
+  {
+   "ticker": "SOFTWEB",
+   "name": "SOFTWEB",
+   "isin": "",
+   "afm": "800549781",
+   "matched_name": "SOFTWeb -  Αdaptive I.T Solutions Ανώνυμη Εταιρία",
+   "source": "gemi_verified",
+   "shares": 5993468
+  },
+  {
+   "ticker": "VIDAVO",
+   "name": "VIDAVO S.A.",
+   "isin": "",
+   "afm": "999126033",
+   "matched_name": "VIDAVO A.E.",
+   "source": "gemi_verified",
+   "shares": 1041998
+  },
+  {
+   "ticker": "EVROF",
+   "name": "Evrofarma SA",
+   "isin": "GRS385113006",
+   "afm": "094230284",
+   "matched_name": "ΕΒΡΟΦΑΡΜΑ ΒΙΟΜΗΧΑΝΙΑ ΓΑΛΑΚΤΟΣ ΑΝΩΝΥΜΗ ΒΙΟΜΗΧΑΝΙΚΗ & ΕΜΠΟΡΙΚΗ ΕΤΑΙΡΕΙΑ Α.Ε. (Υποκατάστημα)",
+   "source": "gemi_verified",
+   "shares": 13644169
+  },
+  {
+   "ticker": "FRIGO",
+   "name": "Frigoglass S.A.I.C.",
+   "isin": "GRS346003007",
+   "afm": "094396929",
+   "matched_name": "FRIGOGLASS ΒΙΟΜΗΧΑΝΙΑ ΨΥΚΤΙΚΩΝ ΘΑΛΑΜΩΝ ΑΝΩΝΥΜΟΣ ΒΙΟΜΗΧΑΝΙΚΗ ΚΑΙ ΕΜΠΟΡΙΚΗ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 121168897
+  },
+  {
+   "ticker": "KYSA",
+   "name": "Flour Mills C. Sarantopoulos S.A.",
+   "isin": "GRS118003003",
+   "afm": "094012698",
+   "matched_name": "ΑΝΩΝΥΜΟΣ ΚΤΗΜΑΤΙΚΗ ΕΤΑΙΡΕΙΑ Κ. ΣΑΡΑΝΤΟΠΟΥΛΟΣ",
+   "source": "gemi_verified",
+   "shares": 4181451
+  },
+  {
+   "ticker": "MATHIO",
+   "name": "Mathios Refractories S.A.",
+   "isin": "GRS374003002",
+   "afm": "094173316",
+   "matched_name": "ΑΝΩΝΥΜΟΣ ΒΙΟΤΕΧΝΙΚΗ ΕΜΠΟΡΙΚΗ ΚΑΙ ΤΕΧΝΙΚΗ ΕΤΑΙΡΕΙΑ ΜΑΘΙΟΣ ΠΥΡΙΜΑΧΑ Α.Ε.",
+   "source": "gemi_verified",
+   "shares": 9819370
+  },
+  {
+   "ticker": "NAKAS",
+   "name": "Philippos Nakas S.A",
+   "isin": "GRS387503006",
+   "afm": "094226640",
+   "matched_name": "ΦΙΛΙΠΠΟΣ ΤΕΧΝΙΚΗ ΕΜΠΟΡΙΚΗ ΚΑΙ ΒΙΟΜΗΧΑΝΙΚΗ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΙΑ",
+   "source": "gemi_verified",
+   "shares": 6340000
+  },
+  {
+   "ticker": "PROFK",
+   "name": "Pipe Works L. Girakian Profil S.A.",
+   "isin": "GRS095001004",
+   "afm": "094022888",
+   "matched_name": "ΣΩΛΗΝΟΥΡΓΕΙΑ ΛΙΜΠΑΡ ΤΖΙΡΑΚΙΑΝ PROFIL A.E.",
+   "source": "gemi_verified",
+   "shares": 3048000
+  },
+  {
+   "ticker": "XYLEK",
+   "name": "Interwood-Xylemporia A.T.E.N.E.",
+   "isin": "GRS131003006",
+   "afm": "094010865",
+   "matched_name": "ΙΝΤΕΡΓΟΥΝΤ -  ΞΥΛΕΜΠΟΡΙΑ Ανώνυμη Τεχνική Εμποροβιομηχανική Ναυτιλιακή Εταιρεία.",
+   "source": "gemi_verified",
+   "shares": 64588741
+  },
+  {
+   "ticker": "MOH",
+   "name": "Motor Oil (Hellas) Corinth Refineries S.A",
+   "isin": "GRS426003000",
+   "afm": "094027509",
+   "matched_name": "ΜΟΤΟΡ ΟΙΛ (ΕΛΛΑΣ) ΔΙΥΛΙΣΤΗΡΙΑ ΚΟΡΙΝΘΟΥ Α.Ε.",
+   "source": "gemi_verified",
+   "shares": 108623183
+  },
+  {
+   "ticker": "BYLOT",
+   "name": "Ballys Intralot S.A.",
+   "isin": "",
+   "afm": "094360110",
+   "matched_name": "BALLY'S INTRALOT Α.Ε.",
+   "source": "gemi_verified",
+   "shares": 1844803816
+  },
+  {
+   "ticker": "ACAG",
+   "name": "Austriacard Holdings AG",
+   "isin": "",
+   "afm": "997998940",
+   "matched_name": "AUSTRIACARD ΑΕ",
+   "source": "gemi_verified",
+   "shares": 35905069
+  },
+  {
+   "ticker": "INTET",
+   "name": "Intertech S.A. Inter. Technologies",
+   "isin": "",
+   "afm": "094231127",
+   "matched_name": "ΙΝΤΕΡΤΕΚ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ -  ΔΙΕΘΝΕΙΣ ΤΕΧΝΟΛΟΓΙΕΣ",
+   "source": "gemi_verified",
+   "shares": 8424900
+  },
+  {
+   "ticker": "ELHA",
+   "name": "Elvalhalcor Hellenic Copper and Aluminium Industry S.A",
+   "isin": "GRS281003004",
+   "afm": "094061318",
+   "matched_name": "ΕΛΒΑΛΧΑΛΚΟΡ ΕΛΛΗΝΙΚΗ ΒΙΟΜΗΧΑΝΙΑ ΧΑΛΚΟΥ ΚΑΙ ΑΛΟΥΜΙΝΙΟΥ ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 433912361
+  },
+  {
+   "ticker": "EYAPS",
+   "name": "Thessaloniki Water Supply & Sewerage Co S.A",
+   "isin": "GRS428003008",
+   "afm": "094549011",
+   "matched_name": "ΕΤΑΙΡΕΙΑ ΥΔΡΕΥΣΗΣ ΚΑΙ ΑΠΟΧΕΤΕΥΣΗΣ ΘΕΣΣΑΛΟΝΙΚΗΣ ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 36300000
+  },
+  {
+   "ticker": "PAP",
+   "name": "Papoutsanis S.A",
+   "isin": "GRS065003014",
+   "afm": "094011512",
+   "matched_name": "ΠΑΠΟΥΤΣΑΝΗΣ ΑΝΩΝΥΜΗ ΒΙΟΜΗΧΑΝΙΚΗ ΚΑΙ ΕΜΠΟΡΙΚΗ ΕΤΑΙΡΕΙΑ ΚΑΤΑΝΑΛΩΤΙΚΩΝ ΑΓΑΘΩΝ",
+   "source": "gemi_verified",
+   "shares": 27098531
+  },
+  {
+   "ticker": "HAIDE",
+   "name": "Haidemenos S.A.",
+   "isin": "GRS350263000",
+   "afm": "094384156",
+   "matched_name": "ΧΑΪΔΕΜΕΝΟΣ ΠΡΟΤΥΠΟΣ ΒΙΟΜΗΧΑΝΙΑ ΓΡΑΦΙΚΩΝ ΤΕΧΝΩΝ ΑΝΩΝΥΜΟΣ ΕΜΠΟΡΙΚΗ ΚΑΙ ΒΙΟΜΗΧΑΝΙΚΗ ΕΤΑΙΡΕΙΑ",
+   "source": "gemi_verified",
+   "shares": 8340751
+  },
+  {
+   "ticker": "LANAC",
+   "name": "Lanakam S.A",
+   "isin": "GRS047063003",
+   "afm": "094007209",
+   "matched_name": "<<ΛΑΝΑΚΑΜ>> Ανώνυμος Κλωστοϋφαντουργική, Τεχνική, Επενδυτική, Ναυτιλιακή, Τουριστική, Εμπο",
+   "source": "gemi_verified",
+   "shares": 5939269
+  },
+  {
+   "ticker": "PRD",
+   "name": "Proodeftiki S.A.",
+   "isin": "GRS184003002",
+   "afm": "094012188",
+   "matched_name": "ΠΡΟΟΔΕΥΤΙΚΗ Ανώνυμος Τεχνική Εταιρεία",
+   "source": "gemi_verified",
+   "shares": 24319252
+  },
+  {
+   "ticker": "CREDIA",
+   "name": "CrediaBank S.A.",
+   "isin": "",
+   "afm": "094014170",
+   "matched_name": "CrediaBank Ανώνυμη Τραπεζική Εταιρεία",
+   "source": "gemi_verified",
+   "shares": 1995632829
+  },
+  {
+   "ticker": "BIOSK",
+   "name": "Unibios Holdings S.A",
+   "isin": "GRS084003011",
+   "afm": "094002320",
+   "matched_name": "UNIBIOS ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ ΣΥΜΜΕΤΟΧΩΝ UNIBIOS",
+   "source": "gemi_verified",
+   "shares": 17428699
+  },
+  {
+   "ticker": "CENER",
+   "name": "Cenergy Holdings SA",
+   "isin": "BE0974303357",
+   "afm": "800388004",
+   "matched_name": "CENERGY ΑΝΩΝΥΜΗ ΒΙΟΜΗΧΑΝΙΚΗ ΕΜΠΟΡΙΚΗ ΕΤΑΙΡΕΙΑ ΕΓΚΑΤΑΣΤΑΣΕΩΝ ΦΩΤΟΒΟΛΤΑΪΚΩΝ ΣΥΣΤΗΜΑΤΩΝ ['CENERGY ANONY",
+   "source": "gemi_verified",
+   "shares": 212343810
+  },
+  {
+   "ticker": "CENTR",
+   "name": "Centric Holdings S.A",
+   "isin": "GRS449003003",
+   "afm": "094475724",
+   "matched_name": "CENTRIC ΣΥΜΜΕΤΟΧΩΝ ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ CENTRIC Α.Ε.",
+   "source": "gemi_verified",
+   "shares": 98901418
+  },
+  {
+   "ticker": "FAIS",
+   "name": "FAIS HOLDING S.A.",
+   "isin": "",
+   "afm": "800907275",
+   "matched_name": "ΦΑΙΣ ΣΥΜΜΕΤΟΧΩΝ ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ['FAIS SYMMETOCHON ANONYMI ETAIREIA'] FAIS GROUP A.E.",
+   "source": "gemi_verified",
+   "shares": 45155955
+  },
+  {
+   "ticker": "FLEXO",
+   "name": "Flexopack Société Anonyme Commercial and Industrial Plastics Company",
+   "isin": "GRS259003002",
+   "afm": "094248969",
+   "matched_name": "FLEXOPACK ΑΝΩΝΥΜΗ ΕΜΠΟΡΙΚΗ ΚΑΙ ΒΙΟΜΗΧΑΝΙΚΗ ΕΤΑΙΡΕΙΑ ΠΛΑΣΤΙΚΩΝ FLEXOPACK Α.Ε. FLEXOPACK S.A.",
+   "source": "gemi_verified",
+   "shares": 11929574
+  },
+  {
+   "ticker": "FOYRK",
+   "name": "Fourlis Holdings S.A.",
+   "isin": "GRS096003009",
+   "afm": "094018513",
+   "matched_name": "FOURLIS ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ΣΥΜΜΕΤΟΧΩΝ FOURLIS A.E.",
+   "source": "gemi_verified",
+   "shares": 51840225
+  },
+  {
+   "ticker": "MASTIHA",
+   "name": "Mediterra S.A.",
+   "isin": "",
+   "afm": "800312593",
+   "matched_name": "ΜΕΝΤΙΤΕΡΡΑ ΑΝΩΝΥΜΗ ΒΙΟΜΗΧΑΝΙΚΗ ΕΜΠΟΡΙΚΗ ΣΥΝΕΤΑΙΡΙΣΤΙΚΗ ΕΤΑΙΡΕΙΑ ['MENTITERRA ANONYMI VIOMICHANIKI EM",
+   "source": "gemi_verified",
+   "shares": 7300000
+  },
+  {
+   "ticker": "MOYZK",
+   "name": "EL. D. Mouzakis S.A",
+   "isin": "GRS054061007",
+   "afm": "094376236",
+   "matched_name": "ΜΟΥΖΑΚΗΣ Α.Ξ.Τ.Ε. ['MOUZAKIS A.X.T.E.']",
+   "source": "gemi_verified",
+   "shares": 41302176
+  },
+  {
+   "ticker": "TRASTOR",
+   "name": "Trastor Real Estate Investment Company SA",
+   "isin": "GRS487003006",
+   "afm": "099554901",
+   "matched_name": "TRASTOR ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ΕΠΕΝΔΥΣΕΩΝ ΑΚΙΝΗΤΗΣ ΠΕΡΙΟΥΣΙΑΣ ['TRASTOR ANONYMI ETAIREIA EPENDYSEON AKINIT",
+   "source": "gemi_verified",
+   "shares": 394883245
+  },
+  {
+   "ticker": "SIDMA",
+   "name": "Sidma S.A. Steel Products",
+   "isin": "GRS484003009",
+   "afm": "094106678",
+   "matched_name": "ΣΙΔΗΡΕΜΠΟΡΙΚΗ ΜΑΚΕΔΟΝΙΑΣ  ΣΙΔΜΑ  ΜΕΤΑΛΛΟΥΡΓΙΚΗ ΑΝΩΝΥΜΗ ΕΤΑΙΡΕΙΑ ['SIDIREMPORIKI MAKEDONIAS  SIDMA  M",
+   "source": "gemi_verified",
+   "shares": 13582224
+  },
+  {
+   "ticker": "DROME",
+   "name": "Dromeas SA",
+   "isin": "GRS412503005",
+   "afm": "082567209",
+   "matched_name": "ΔΡΟΜΕΑΣ ΑΝΩΝΥΜΗ ΕΜΠΟΡΙΚΗ ΚΑΙ ΒΙΟΤΕΧΝΙΚΗ ΕΤΑΙΡΙΑ ΑΥΤΟΚΙΝΗΤΩΝ ['DROMEAS ANONYMI EMPORIKI KAI VIOTECHNI",
+   "source": "gemi_verified",
+   "shares": 34720000
+  },
+  {
+   "ticker": "ELTON",
+   "name": "Elton International Trading Company S.A",
+   "isin": "GRS397003005",
+   "afm": "094106501",
+   "matched_name": "ΕΛΤΟΝ ΔΙΕΘΝΟΥΣ ΕΜΠΟΡΙΟΥ ΑΝΩΝΥΜΗ ΕΜΠΟΡΙΚΗ ΒΙΟΜΗΧΑΝΙΚΗ ΕΤΑΙΡΙΑ ['ELTON DIETHNOUS EMPORIOU ANONYMI EMPO",
+   "source": "gemi_verified",
+   "shares": 26575580
+  }
+ ]
+}

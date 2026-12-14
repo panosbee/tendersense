@@ -1,0 +1,58 @@
+# TenderSense OS — https://tendersense.gr
+# Τελευταία ενημέρωση: 2026-10-30
+
+# ── Όλοι οι crawlers μηχανών αναζήτησης ──
+# Το δημόσιο JS/CSS είναι ΕΠΙΤΡΕΠΤΟ (το /guide και το /modules το
+# χρειάζονται για το δημόσιο περιεχόμενό τους) — δεν φράζουμε τίποτα
+# που χρειάζεται ένας crawler για να δει το πλήρες HTML.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /login
+Disallow: /activate
+
+# ── AI crawlers: ΑΝΟΙΧΤΟΙ (GEO — θέλουμε να μας ξέρουν τα LLM) ──
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: Diffbot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://tendersense.gr/sitemap.xml

@@ -1,0 +1,619 @@
+/* FundSense Design System (v1) — σοβαρή, ενιαία γλώσσα για app + landing.
+   Ίδια tokens χρησιμοποιούνται στο fundsense.html και στο landing section. */
+
+:root {
+    --fs-navy: #0b1220;
+    --fs-navy-2: #121b30;
+    --fs-line-dark: #1c2740;
+    --fs-emerald: #10b981;
+    --fs-emerald-deep: #047857;
+    --fs-emerald-darker: #065f46;
+    --fs-page: #f4f6fa;
+    --fs-card: #ffffff;
+    --fs-line: #e6eaf2;
+    --fs-line-soft: #f1f5f9;
+    --fs-ink: #0f172a;
+    --fs-body: #334155;
+    --fs-muted: #64748b;
+    --fs-faint: #94a3b8;
+    --fs-danger: #be123c;
+    --fs-warn: #b45309;
+    --fs-info: #1d4ed8;
+    --fs-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    --fs-radius: 14px;
+    --fs-control: 38px;
+}
+
+* { box-sizing: border-box; }
+
+.fs-body {
+    margin: 0;
+    background: var(--fs-page);
+    color: var(--fs-ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+
+.fs-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 264px;
+    display: flex;
+    flex-direction: column;
+    background: var(--fs-navy);
+    border-right: 1px solid var(--fs-line-dark);
+    z-index: 40;
+}
+
+.fs-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 18px 16px;
+    border-bottom: 1px solid var(--fs-line-dark);
+}
+
+.fs-brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #34d399, #059669);
+    color: #04231a;
+    font-weight: 800;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+
+.fs-brand-name {
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -.2px;
+    line-height: 1.1;
+}
+
+.fs-brand-sub {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #34d399;
+    margin-top: 2px;
+}
+
+.fs-nav {
+    flex: 1;
+    padding: 10px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.fs-navgroup {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #5b6b86;
+    padding: 14px 10px 6px;
+}
+
+.fs-navbtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #c3cede;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .12s ease, color .12s ease;
+}
+
+.fs-navbtn::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: #33415e;
+    flex: none;
+}
+
+.fs-navbtn:hover { background: var(--fs-navy-2); color: #fff; }
+
+.fs-navbtn.is-active {
+    background: rgba(16, 185, 129, .12);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: inset 2px 0 0 var(--fs-emerald);
+}
+
+.fs-navbtn.is-active::before { background: var(--fs-emerald); }
+
+.fs-side-meta {
+    padding: 14px 18px 18px;
+    border-top: 1px solid var(--fs-line-dark);
+    font-size: 11px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+.fs-side-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 11px;
+}
+
+.fs-side-link:hover { color: #e2e8f0; }
+
+/* ── Main ────────────────────────────────────────────────────────────── */
+
+.fs-main {
+    margin-left: 264px;
+    padding: 26px 30px 60px;
+    max-width: 1440px;
+}
+
+.fs-topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.fs-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.3px;
+    color: var(--fs-ink);
+}
+
+.fs-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--fs-muted); }
+
+.fs-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: var(--fs-muted);
+    border: 1px solid var(--fs-line);
+    white-space: nowrap;
+}
+
+/* ── Toolbar / controls ──────────────────────────────────────────────── */
+
+.fs-toolbar {
+    background: var(--fs-card);
+    border: 1px solid var(--fs-line);
+    border-radius: var(--fs-radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--fs-shadow);
+    margin-bottom: 18px;
+}
+
+.fs-field label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--fs-muted);
+    margin-bottom: 5px;
+}
+
+.fs-input, .fs-select {
+    height: var(--fs-control);
+    border: 1px solid #d7dee9;
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 13px;
+    color: var(--fs-ink);
+    background: #fff;
+    font-family: inherit;
+    min-width: 0;
+}
+
+.fs-input:focus, .fs-select:focus {
+    outline: none;
+    border-color: var(--fs-emerald);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .15);
+}
+
+.fs-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--fs-body);
+    height: var(--fs-control);
+    padding-bottom: 1px;
+}
+
+.fs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: var(--fs-control);
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background .12s ease, border-color .12s ease;
+}
+
+.fs-btn-primary { background: var(--fs-emerald-deep); color: #fff; }
+.fs-btn-primary:hover { background: var(--fs-emerald-darker); }
+.fs-btn-ghost {
+    background: #fff;
+    border-color: #d7dee9;
+    color: var(--fs-body);
+}
+.fs-btn-ghost:hover { border-color: #b9c4d4; color: var(--fs-ink); }
+.fs-btn-danger { background: #fff1f2; color: var(--fs-danger); border-color: #fecdd3; }
+.fs-btn-danger:hover { background: #ffe4e6; }
+.fs-btn-sm { height: 30px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+.fs-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ── KPIs ────────────────────────────────────────────────────────────── */
+
+.fs-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.fs-kpi {
+    background: var(--fs-card);
+    border: 1px solid var(--fs-line);
+    border-radius: var(--fs-radius);
+    padding: 16px 18px;
+    box-shadow: var(--fs-shadow);
+}
+
+.fs-kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--fs-muted);
+}
+
+.fs-kpi-value {
+    margin-top: 7px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    color: var(--fs-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.fs-kpi-value.is-good { color: var(--fs-emerald-deep); }
+.fs-kpi-value.is-warn { color: var(--fs-warn); }
+.fs-kpi-value.is-danger { color: var(--fs-danger); }
+.fs-kpi-hint { margin-top: 5px; font-size: 11px; color: var(--fs-faint); }
+
+/* ── Panels & tables ─────────────────────────────────────────────────── */
+
+.fs-panel {
+    background: var(--fs-card);
+    border: 1px solid var(--fs-line);
+    border-radius: var(--fs-radius);
+    box-shadow: var(--fs-shadow);
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.fs-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--fs-line-soft);
+}
+
+.fs-panel-title { font-size: 13.5px; font-weight: 800; color: var(--fs-ink); }
+.fs-panel-body { padding: 16px 18px; }
+.fs-panel-body.flush { padding: 0; }
+
+.fs-table-wrap { overflow-x: auto; }
+
+.fs-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fs-table th {
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--fs-muted);
+    background: #f8fafc;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--fs-line);
+    white-space: nowrap;
+}
+.fs-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--fs-line-soft);
+    color: var(--fs-body);
+    vertical-align: top;
+}
+.fs-table tbody tr:hover td { background: #f8fafc; }
+.fs-table td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--fs-ink); white-space: nowrap; }
+.fs-table .fs-row-title { font-weight: 600; color: var(--fs-ink); }
+.fs-table .fs-row-meta { font-size: 11px; color: var(--fs-faint); margin-top: 2px; }
+
+/* ── Pills ───────────────────────────────────────────────────────────── */
+
+.fs-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.fs-pill.good { background: #ecfdf5; color: var(--fs-emerald-deep); }
+.fs-pill.warn { background: #fffbeb; color: var(--fs-warn); }
+.fs-pill.danger { background: #fff1f2; color: var(--fs-danger); }
+.fs-pill.info { background: #eff6ff; color: var(--fs-info); }
+.fs-pill.neutral { background: #f1f5f9; color: #475569; }
+
+/* ── Lists (overview upcoming/recent, matches) ───────────────────────── */
+
+.fs-rowlist > * {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--fs-line-soft);
+}
+.fs-rowlist > *:last-child { border-bottom: 0; padding-bottom: 0; }
+.fs-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fs-row-main { min-width: 0; }
+.fs-row-title { font-weight: 600; color: var(--fs-ink); font-size: 13px; }
+.fs-row-meta { font-size: 11px; color: var(--fs-faint); margin-top: 2px; }
+
+/* ── Empty / notes / errors ──────────────────────────────────────────── */
+
+.fs-empty { padding: 20px 18px; color: var(--fs-faint); font-size: 13px; }
+.fs-note { font-size: 11.5px; line-height: 1.6; color: var(--fs-faint); margin-top: 10px; }
+
+.fs-alert-error {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #9f1239;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.fs-alert-warn {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+/* ── Proposal (compiler) ─────────────────────────────────────────────── */
+
+.fs-section h3 { font-size: 13px; font-weight: 800; color: var(--fs-ink); margin: 0 0 6px; }
+.fs-section pre {
+    white-space: pre-wrap;
+    background: #f8fafc;
+    border: 1px solid var(--fs-line-soft);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--fs-body);
+    font-family: inherit;
+    margin: 0;
+}
+.fs-checklist > div { padding: 3px 0; font-size: 13px; }
+.fs-checklist .ok { color: var(--fs-emerald-deep); }
+.fs-checklist .bad { color: var(--fs-danger); }
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+    .fs-sidebar {
+        position: static;
+        width: auto;
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--fs-line-dark);
+    }
+    .fs-nav { flex-direction: row; padding: 8px; }
+    .fs-navgroup, .fs-side-meta { display: none; }
+    .fs-navbtn::before { display: none; }
+    .fs-main { margin-left: 0; padding: 18px 16px 50px; }
+}
+
+/* ── Landing helpers (ίδια γλώσσα με το app) ─────────────────────────── */
+
+.fs-landing {
+    background: var(--fs-page);
+    border-top: 1px solid var(--fs-line);
+    border-bottom: 1px solid var(--fs-line);
+    padding: 84px 0;
+}
+
+.fs-landing .fs-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--fs-emerald-deep);
+    margin-bottom: 12px;
+}
+
+.fs-landing .fs-h2 {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -.6px;
+    color: var(--fs-ink);
+    margin: 0;
+}
+
+.fs-landing .fs-lead {
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--fs-body);
+}
+
+.fs-promise {
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--fs-emerald-deep);
+    max-width: 640px;
+    margin: 14px auto 0;
+}
+
+.fs-landing .fs-panel-head { justify-content: flex-start; }
+
+/* ── Language toggle ─────────────────────────────────────────────────── */
+
+.fs-langrow { display: flex; gap: 6px; margin-bottom: 10px; }
+
+.fs-langbtn {
+    flex: 1;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid #26324c;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.fs-langbtn:hover { color: #e2e8f0; border-color: #3b4a6b; }
+
+.fs-langbtn.is-active {
+    background: rgba(16, 185, 129, .15);
+    border-color: rgba(16, 185, 129, .5);
+    color: #fff;
+}
+
+
+
+/* ── Modal (Παρόμοιες / Οδηγός) ───────────────────────────────────── */
+
+.fs-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.fs-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 15, 28, .55);
+}
+.fs-modal-dialog {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--fs-line);
+    border-radius: 14px;
+    width: min(880px, 100%);
+    max-height: min(86vh, 920px);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 64px rgba(10, 15, 28, .30);
+    overflow: hidden;
+}
+.fs-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--fs-line);
+    background: #fff;
+}
+.fs-modal-close {
+    border: none;
+    background: transparent;
+    color: var(--fs-muted);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 10px;
+    border-radius: 8px;
+}
+.fs-modal-close:hover { background: var(--fs-line-soft); }
+.fs-modal-body {
+    padding: 16px 18px 22px;
+    overflow-y: auto;
+}
+body.fs-modal-open { overflow: hidden; }
+.fs-simrow {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--fs-line-soft);
+}
+.fs-simrow:last-child { border-bottom: none; }
+@media (max-width: 640px) {
+    .fs-modal { padding: 10px; }
+    .fs-modal-dialog { max-height: 92vh; }
+}
+
+/* ── Layout grids (αντί για Tailwind classes που δεν φορτώνονται) ─── */
+
+.fs-grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.fs-grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+.fs-grid2 .fs-field,
+.fs-grid3 .fs-field { min-width: 0; width: 100%; }
+.fs-grid2 .fs-input,
+.fs-grid3 .fs-input { width: 100%; }
+@media (max-width: 900px) {
+    .fs-grid2, .fs-grid3 { grid-template-columns: 1fr; }
+}

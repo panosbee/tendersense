@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Inbox προκηρύξεων</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/nav.js?v=20261029-nav1"></script>
+    <style>
+        .ib-drop { transition: border-color .12s, background .12s; }
+        .ib-drop.drag { border-color: #4f46e5; background: #eef2ff; }
+        .ib-badge { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header data-ts-app="1" class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-7 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">Inbox</span>
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/today" class="text-slate-600 hover:text-slate-900">Σήμερα</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="#" onclick="tsLogout(); return false;" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-6 py-8 space-y-5">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">📥 Inbox προκηρύξεων</h1>
+        <p class="text-sm text-slate-500 mt-1">
+            Ανέβασε διακήρυξη (PDF ή TXT) — την αναλύουμε και τη συγκρίνουμε με τον
+            κατάλογό σου. Ό,τι δεν υπάρχει στο έγγραφο, δεν το εφευρίσκουμε.
+        </p>
+    </div>
+
+    <div id="ib-drop" class="ib-drop bg-white border-2 border-dashed border-slate-300 rounded-xl p-8 text-center cursor-pointer">
+        <input id="ib-file" type="file" accept=".pdf,.txt,.md" class="hidden" />
+        <div class="text-3xl mb-2">⬆️</div>
+        <div class="text-sm font-semibold text-slate-800">Σύρετε εδώ το PDF της προκήρυξης</div>
+        <div class="text-xs text-slate-500 mt-1">ή κλικ για επιλογή · έως 20 MB</div>
+        <div id="ib-msg" class="text-xs mt-3 text-slate-500"></div>
+    </div>
+
+    <div id="ib-list" class="space-y-3"></div>
+</main>
+
+<script>
+(function () {
+    var API = '/api/inbox';
+    var token = localStorage.getItem('ts_token') || '';
+    var pollTimer = null;
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function eur(v) {
+        if (v == null) return '—';
+        return new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 }).format(v) + ' €';
+    }
+    function statusBadge(s) {
+        var map = {
+            processing: ['Επεξεργασία…', 'bg-amber-50 text-amber-700 border border-amber-200'],
+            ready: ['Έτοιμο', 'bg-emerald-50 text-emerald-700 border border-emerald-200'],
+            failed: ['Αποτυχία', 'bg-rose-50 text-rose-700 border border-rose-200'],
+            pending: ['Αναμονή', 'bg-slate-100 text-slate-600 border border-slate-200'],
+        };
+        var m = map[s] || map.pending;
+        return '<span class="ib-badge ' + m[1] + '">' + m[0] + '</span>';
+    }
+
+    async function load() {
+        try {
+            var r = await fetch(API, { headers: { Authorization: 'Bearer ' + token } });
+            if (!r.ok) return;
+            var d = await r.json();
+            render(d.items || []);
+            var busy = (d.items || []).some(function (x) {
+                return x.status === 'processing' || x.status === 'pending';
+            });
+            if (busy && !pollTimer) pollTimer = setInterval(load, 3000);
+            if (!busy && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        } catch (e) { /* ignore */ }
+    }
+
+    function render(items) {
+        var host = document.getElementById('ib-list');
+        if (!items.length) {
+            host.innerHTML = '<div class="text-sm text-slate-400 text-center py-6">Κανένα έγγραφο ακόμα.</div>';
+            return;
+        }
+        host.innerHTML = items.map(function (d) {
+            var a = d.analysis || {};
+            var matches = (d.matches || []).map(function (m) {
+                return '<span class="text-[11px] bg-indigo-50 text-indigo-700 border border-indigo-200 rounded px-2 py-0.5">'
+                    + esc(m.name || m.sku) + ' · ' + Math.round((m.score || 0) * 100) + '%</span>';
+            }).join(' ');
+            var reqs = (a.requirements || []).slice(0, 4).map(function (r) {
+                return '<li>' + esc(r) + '</li>';
+            }).join('');
+            return '<div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2">'
+                + '<div class="flex items-start justify-between gap-3 flex-wrap">'
+                + '<div class="min-w-0"><div class="text-sm font-bold text-slate-900">'
+                + esc(a.title || d.filename) + '</div>'
+                + '<div class="text-[11px] text-slate-400">' + esc(d.filename)
+                + (d.pages ? ' · ' + d.pages + ' σελ.' : '') + '</div></div>'
+                + '<div class="flex items-center gap-2">' + statusBadge(d.status)
+                + '<button onclick="window.ibDelete(\'' + esc(d.id) + '\')" class="text-[11px] text-rose-600 hover:underline">✕</button>'
+                + '</div></div>'
+                + (d.status === 'processing'
+                    ? '<div class="text-xs text-slate-500">Ανάλυση σε εξέλιξη…</div>' : '')
+                + (d.status === 'failed'
+                    ? '<div class="text-xs text-rose-600">' + esc(d.error || 'Αποτυχία') + '</div>' : '')
+                + (a.authority ? '<div class="text-xs text-slate-600">🏛 ' + esc(a.authority)
+                    + (a.deadline ? ' · ⏰ ' + esc(a.deadline) : '')
+                    + ' · 💶 ' + eur(a.budget_eur) + '</div>' : '')
+                + (a.summary ? '<div class="text-xs text-slate-600 leading-relaxed">' + esc(a.summary) + '</div>' : '')
+                + (reqs ? '<ul class="text-[11px] text-slate-500 list-disc ml-5">' + reqs + '</ul>' : '')
+                + (matches ? '<div class="flex flex-wrap gap-1 pt-1"><b class="text-[11px] text-slate-500">Ταιριάζει με:</b>' + matches + '</div>' : '')
+                + '</div>';
+        }).join('');
+    }
+
+    async function upload(file) {
+        if (!file) return;
+        var msg = document.getElementById('ib-msg');
+        msg.textContent = 'Ανέβασμα…';
+        var fd = new FormData();
+        fd.append('file', file);
+        try {
+            var r = await fetch(API + '/upload', {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + token },
+                body: fd,
+            });
+            var d = await r.json().catch(function () { return {}; });
+            if (!r.ok) {
+                msg.textContent = 'Σφάλμα: ' + (d.detail || r.status);
+                return;
+            }
+            msg.textContent = 'Ανέβηκε — η ανάλυση ξεκίνησε.';
+            load();
+        } catch (e) {
+            msg.textContent = 'Σφάλμα δικτύου.';
+        }
+    }
+
+    window.ibDelete = async function (id) {
+        if (!confirm('Διαγραφή του εγγράφου;')) return;
+        await fetch(API + '/' + id, {
+            method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
+        });
+        load();
+    };
+
+    var drop = document.getElementById('ib-drop');
+    var input = document.getElementById('ib-file');
+    drop.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () { upload(input.files[0]); });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) {
+            e.preventDefault();
+            drop.classList.add('drag');
+        });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) {
+            e.preventDefault();
+            drop.classList.remove('drag');
+        });
+    });
+    drop.addEventListener('drop', function (e) {
+        upload(e.dataTransfer.files && e.dataTransfer.files[0]);
+    });
+
+    load();
+})();
+</script>
+</body>
+</html>

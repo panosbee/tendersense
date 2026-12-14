@@ -1,0 +1,21 @@
+[Unit]
+Description=TenderSense NER extractor (semantic layer — GLiNER multi + deterministic)
+After=network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/tendersense
+ExecStart=/opt/ts-ner-bench/venv/bin/python scripts/ner_extract_worker.py --workers 8 --threads 3 --continuous
+Restart=always
+RestartSec=15
+Nice=10
+# 8 workers × ~2GB (μοντέλο) — άνετα στα 251GB, αλλά αφήνουμε χώρο.
+MemoryMax=32G
+CPUWeight=50
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

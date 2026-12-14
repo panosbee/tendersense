@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense OS — Documentation</title>
+    <link rel="icon" href="/static/favicon.ico?v=1">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <meta name="description" content="TenderSense OS — τεκμηρίωση: γιατί το λέμε λειτουργικό σύστημα (για επιχειρηματίες) και το πλήρες τεχνικό documentation για developers (API v1, Action Protocol, webhooks, modules)." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://tendersense.gr/docs" />
+    <link rel="alternate" hreflang="el" href="https://tendersense.gr/docs" />
+    <link rel="alternate" hreflang="x-default" href="https://tendersense.gr/docs" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="el_GR" />
+    <meta property="og:site_name" content="TenderSense OS" />
+    <meta property="og:title" content="Documentation — γιατί OS + πλήρες τεχνικό documentation" />
+    <meta property="og:description" content="Μέρος 1: το αφήγημα για επιχειρηματίες. Μέρος 2: API v1, Action Protocol, webhooks, modules, quickstart — για developers." />
+    <meta property="og:url" content="https://tendersense.gr/docs" />
+    <meta property="og:image" content="https://tendersense.gr/static/og-image.png?v=1" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="article:published_time" content="2026-09-11" />
+    <meta property="article:modified_time" content="2026-09-11" />
+    <meta property="article:section" content="Technology" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TenderSense OS — Documentation" />
+    <meta name="twitter:description" content="Γιατί το λέμε λειτουργικό σύστημα + το πλήρες τεχνικό documentation για developers." />
+    <meta name="twitter:image" content="https://tendersense.gr/static/og-image.png?v=1" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "TenderSense OS — γιατί το λέμε λειτουργικό σύστημα + πλήρες τεχνικό documentation",
+      "description": "Δύο μέρη: το αφήγημα «γιατί OS» για επιχειρηματίες (το πρόβλημα, η λύση, τα τρία επιχειρήματα) και η πλήρης τεχνική τεκμηρίωση για developers (API v1, Action Protocol v1.0, webhooks με HMAC, module manifest, ledger/replay, όρια).",
+      "inLanguage": "el",
+      "datePublished": "2026-09-11",
+      "dateModified": "2026-09-11",
+      "author": { "@id": "https://tendersense.gr/#organization" },
+      "publisher": { "@id": "https://tendersense.gr/#organization" },
+      "mainEntityOfPage": "https://tendersense.gr/docs",
+      "proficiencyLevel": "Beginner",
+      "dependencies": "Public API v1 (https://tendersense.gr/api/v1), Action Protocol v1.0"
+    }
+    </script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen">
+<header class="border-b border-slate-800 sticky top-0 bg-slate-950/90 backdrop-blur z-10">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434-white.png?v=1" alt="TenderSense OS" class="h-8 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">Docs</span>
+        </div>
+        <nav class="flex gap-5 text-sm">
+            <a href="/" class="text-slate-400 hover:text-white">Αρχική</a>
+            <a href="/os" class="text-slate-400 hover:text-white">Το OS</a>
+            <a href="/modules" class="text-slate-400 hover:text-white">Modules</a>
+            <a href="/guide" class="text-slate-400 hover:text-white">Εγχειρίδιο</a>
+            <a href="/login" class="text-indigo-400 font-medium hover:text-indigo-300">Είσοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-6 py-12">
+
+    <section class="text-center mb-14">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white leading-tight">
+            Documentation <span class="text-indigo-400">—</span> <span class="text-emerald-400">γιατί OS</span> + <span class="text-indigo-400">πώς συνδέεσαι</span>
+        </h1>
+        <p class="text-slate-400 text-lg mt-4 max-w-2xl mx-auto">
+            Δύο μέρη. Πρώτα το <b class="text-white">αφήγημα</b> — για επιχειρηματίες που θέλουν
+            να καταλάβουν γιατί πρέπει να το δώσουν στους developers τους. Μετά το
+            <b class="text-white">πλήρες τεχνικό documentation</b> — για τους developers.
+        </p>
+        <div class="mt-6 flex justify-center gap-3 text-sm">
+            <a href="#narrative" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-2.5 rounded-xl">Για επιχειρηματίες — γιατί OS</a>
+            <a href="#technical" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-2.5 rounded-xl">Για developers — η τεκμηρίωση</a>
+        </div>
+    </section>
+
+    <!-- ══════════════════ ΜΕΡΟΣ 1 — ΤΟ ΑΦΗΓΗΜΑ ══════════════════ -->
+    <section id="narrative" class="mb-16">
+        <h2 class="text-2xl font-bold text-white mb-6">Μέρος 1 — Γιατί το λέμε λειτουργικό σύστημα</h2>
+
+        <div class="bg-indigo-950/60 border border-indigo-800 rounded-xl p-5 mb-6">
+            <div class="text-xs text-indigo-300 font-semibold mb-1">ΣΕ ΜΙΑ ΠΡΟΤΑΣΗ</div>
+            <p class="text-slate-200 leading-relaxed">Το TenderSense OS είναι το λειτουργικό σύστημα των
+            ελληνικών B2G: ένας πυρήνας με όλα τα δεδομένα των δημόσιων συμβάσεων (χρηματοδότηση,
+            προκήρυξη, σύμβαση, πληρωμή) σε immutable ledger, μία κοινή γλώσσα (Action Protocol)
+            και ένα API — έτσι ώστε κάθε εταιρεία να συνδέει τα συστήματά της αντί να ξαναχτίζει
+            υποδομή, και κάθε δημόσιος φορέας να έχει μία καθαρή εικόνα των έργων του.</p>
+        </div>
+
+        <div class="space-y-6 text-slate-300 leading-relaxed">
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <h3 class="font-bold text-white mb-2">Το πρόβλημα που βλέπουμε κάθε εβδομάδα</h3>
+                <p class="mb-3">Μια τεχνολογική εταιρεία που δουλεύει με το Δημόσιο ξοδεύει, σήμερα,
+                εκατοντάδες ώρες developers για να χτίσει — ξανά και ξανά — τα ίδια πέντε πράγματα:
+                πώς μπαίνουν οι διαγωνισμοί στο σύστημά της, πώς ειδοποιείται η ομάδα, πώς
+                παρακολουθείται μία σύμβαση, πώς βγαίνει η αναφορά για το ΔΣ, πώς αποδεικνύεται
+                στο τέλος τι έγινε και πότε.</p>
+                <p class="mb-3">Αυτά τα πέντε πράγματα είναι <b class="text-white">υποδομή</b>. Δεν
+                είναι το προϊόν κανενός. Και όμως κάθε εταιρεία τα ξαναπληρώνει — στο δικό της
+                silo, με τον δικό της τρόπο, που αύριο δεν μιλάει με τίποτα.</p>
+                <p>Όσο τα δεδομένα των δημόσιων συμβάσεων αλλάζουν κάθε μέρα (νέες προκηρύξεις,
+                τροποποιήσεις, πληρωμές), τόσο ακριβότερο γίνεται το «ξαναχτίσιμο». Το πρόβλημα
+                δεν είναι η έλλειψη δεδομένων — είναι ότι <b class="text-white">δεν υπάρχει ένα
+                σύστημα στο οποίο συνδέεσαι</b>. Υπάρχουν εργαλεία που σε βάζουν μέσα στο δικό
+                τους κουτί.</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <h3 class="font-bold text-white mb-2">Η λύση — ένα «λειτουργικό», όχι ένα «εργαλείο»</h3>
+                <p class="mb-3">Το TenderSense OS είναι το στρώμα που λείπει: ο <b class="text-white">πυρήνας
+                δεδομένων</b> (όλα τα έργα, οι φάσεις, οι πληρωμές, σε μία γλώσσα), το
+                <b class="text-white">Action Protocol</b> (η γλώσσα με την οποία κάθε πρόγραμμα
+                ζητάει πράγματα από τον πυρήνα) και το <b class="text-white">API</b> (η πόρτα
+                μέσα από την οποία συνδέεται οποιοδήποτε δικό σας σύστημα).</p>
+                <p class="mb-3">Όπως τα Windows ή το Linux δεν είναι «μία εφαρμογή» — είναι αυτό
+                που κάνει όλες τις εφαρμογές να δουλεύουν μαζί — έτσι και εδώ: το OS δεν
+                αντικαθιστά το ERP ή το CRM σας. <b class="text-white">Τα συνδέει.</b></p>
+                <p>Όταν η εταιρεία σας συνδεθεί, παύει να «εισάγει διαγωνισμούς» — το σύστημα
+                τους ξέρει ήδη. Παύει να «παρακολουθεί συμβάσεις» — το σύστημα τις παρακολουθεί
+                και σας ειδοποιεί. Οι developers σας παύουν να φτιάχνουν υποδομή — φτιάχνουν
+                αυτό που μόνο εσείς ξέρετε να φτιάξετε: το δικό σας προϊόν.</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <h3 class="font-bold text-white mb-2">Τα τρία επιχειρήματα για το ΔΣ σας</h3>
+                <div class="grid md:grid-cols-3 gap-4 text-sm">
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
+                        <div class="text-emerald-400 font-bold mb-1">1. Δεν ξαναπληρώνετε υποδομή</div>
+                        <p class="text-slate-400">Συνδεθείτε και λαμβάνετε. Το κόστος σύνδεσης ενός
+                        συστήματος είναι ώρες — όχι μήνες. Ό,τι χτίζουν οι developers σας πάνω
+                        στο OS είναι δικό σας προϊόν, όχι σκαλωσιά.</p>
+                    </div>
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
+                        <div class="text-emerald-400 font-bold mb-1">2. Τα δεδομένα σας μένουν δικά σας</div>
+                        <p class="text-slate-400">Immutable ledger — κάθε γεγονός με προέλευση.
+                        Αποδεικνύετε τι έγινε, πότε, από ποιον. Το audit για το Δημόσιο δεν είναι
+                        report που φτιάχνετε — είναι replay που τρέχετε.</p>
+                    </div>
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
+                        <div class="text-emerald-400 font-bold mb-1">3. Μέλλον, όχι κουτί</div>
+                        <p class="text-slate-400">Ό,τι χτίζετε γίνεται module που μιλάει το Action
+                        Protocol — δουλεύει με όλα τα υπόλοιπα, σήμερα και με ό,τι έρθει αύριο.
+                        Δεν αγοράζετε ένα εργαλείο που θα ξεπεράσετε. Συνδέεστε με ένα σύστημα.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <h3 class="font-bold text-white mb-2">Η πρόταση — δώστε αυτό στους developers σας</h3>
+                <p class="text-slate-400 text-sm mb-3">Αν είστε επιχειρηματίας, αυτό είναι το email
+                που στέλνετε στην ομάδα σας:</p>
+                <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-300 leading-relaxed overflow-x-auto">«Παιδιά, σταματάμε να ξαναφτιάχνουμε την υποδομή των δημόσιων συμβάσεων.
+Το TenderSense OS έχει ήδη τον πυρήνα: όλα τα έργα, οι φάσεις, οι πληρωμές,
+σε ένα immutable ledger. Έχει Action Protocol — μία γλώσσα για ό,τι χτίζουμε.
+Έχει API με keys και webhooks.
+
+Διαβάστε το documentation παρακάτω, συνδεθείτε, και ό,τι ώρες θα πηγαίναν
+σε scraping, εισαγωγές και αναφορές — πηγαίνουν στο προϊόν μας.»
+
+— και μετά, το Μέρος 2.</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════ ΜΕΡΟΣ 2 — ΤΕΧΝΙΚΗ ΤΕΚΜΗΡΙΩΣΗ ══════════════════ -->
+    <section id="technical" class="mb-16">
+        <h2 class="text-2xl font-bold text-white mb-6">Μέρος 2 — Τεχνική τεκμηρίωση για developers</h2>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">Η αρχιτεκτονική με μία ματιά</h3>
+            <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-300 overflow-x-auto">τα δικά σας συστήματα (ERP, DMS, CRM, πανεπιστήμια, φορείς)
+        │
+        │  X-TenderSense-Key / webhooks (HMAC)
+        ▼
+┌──────────────────────── TenderSense OS ────────────────────────┐
+│  Public API v1          — /api/v1/...        (REST, versioned) │
+│  MCP Server (agents)    — /mcp               (AI, JSON-RPC)    │
+│  Action Protocol v1.0   — typed actions      (η γλώσσα = ABI)  │
+│  Webhook dispatcher     — event.*            (push, signed)    │
+│  Immutable event ledger — append-only        (provenance)      │
+│  Replay engine          — χρονολόγιο ανά έργο (audit)          │
+│  Tenants                — απομόνωση δεδομένων ανά οργανισμό    │
+└────────────────────────────────────────────────────────────────┘
+        ▲
+        │  εμείς: οι εφαρμογές Revenue OS + Authority OS
+        │  (Bid Room, Contract Room, Cockpit, Project Twin, Command Center)</pre>
+            <p class="text-slate-400 text-xs mt-3">Ο πυρήνας είναι <b class="text-white">append-only</b>:
+            τίποτα δεν διαγράφεται, κάθε γεγονός έχει χρονοσφραγίδα, προέλευση και fingerprint.
+            Οι όψεις (UI) ξαναχτίζονται από τα γεγονότα — γι' αυτό μπορούμε να αναπαράγουμε
+            το ιστορικό κάθε έργου ακριβώς όπως έγινε (replay).</p>
+        </div>
+
+        <!-- Quickstart -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">Quickstart — πρώτη σύνδεση σε 3 βήματα</h3>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <div class="text-indigo-300 font-semibold mb-1">1. Δημιουργήστε API key</div>
+                    <p class="text-slate-400 mb-2">Μετά την είσοδο (session), δημιουργείτε κλειδί με
+                    τα scopes που χρειάζεστε. Το secret εμφανίζεται <b class="text-white">μία μόνο φορά</b> —
+                    αποθηκεύουμε μόνο τον hash.</p>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300 overflow-x-auto">curl -X POST https://tendersense.gr/api/v1/keys \
+  -H "Authorization: Bearer $TS_SESSION" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "my-erp", "scopes": ["read:events", "write:feedback"]}'
+
+→ { "id": "...", "name": "my-erp", "secret": "ts_…", "scopes": [...], ... }</pre>
+                </div>
+                <div>
+                    <div class="text-indigo-300 font-semibold mb-1">2. Διαβάστε τον πυρήνα</div>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300 overflow-x-auto">curl https://tendersense.gr/api/v1/health
+→ { "api": "tendersense-v1", "version": "1.0.0", "status": "ok" }
+
+curl -H "X-TenderSense-Key: ts_…" \
+  "https://tendersense.gr/api/v1/external/events?since_hours=24"
+→ { "api_version": "1.0.0", "since": "…", "stats": {...}, "events": [...] }</pre>
+                </div>
+                <div>
+                    <div class="text-indigo-300 font-semibold mb-1">3. Γράψτε πίσω — feedback</div>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300 overflow-x-auto">curl -X POST https://tendersense.gr/api/v1/external/feedback \
+  -H "X-TenderSense-Key: ts_…" \
+  -H "Content-Type: application/json" \
+  -d '{"entity": "PROJECT-123", "reason": "Η δαπάνη έχει εγκριθεί από το ΔΣ",
+       "evidence": ["DECISION-44"]}'
+→ 202 { "accepted": true, "action_id": "…" }</pre>
+                    <p class="text-slate-400 mt-2">Το feedback γίνεται typed action και φτάνει στον
+                    ιδιοκτήτη των δεδομένων για έγκριση — με πλήρες audit. Ο κύκλος
+                    <b class="text-white">read → act → write back</b> κλείνει χωρίς μεσολάβηση.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">Πιστοποίηση (Authentication)</h3>
+            <div class="space-y-4">
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
+                    <div class="text-xs text-slate-300 font-semibold mb-1">
+                        <span class="font-mono text-indigo-300">Authorization: Bearer &lt;token&gt;</span>
+                        <span class="ml-2 px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px]">Session χρήστη</span>
+                    </div>
+                    <p class="text-slate-400 text-xs">Χρησιμοποιείται από τα δικά σας endpoints — βλέπει
+                    <b class="text-white">μόνο τα δικά σας δεδομένα</b> (tenant guard).</p>
+                    <p class="font-mono text-[11px] text-slate-500 mt-1">/api/v1/events · /api/v1/projects/{key} · /api/v1/keys · /api/v1/webhooks · POST /api/v1/modules</p>
+                </div>
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
+                    <div class="text-xs text-slate-300 font-semibold mb-1">
+                        <span class="font-mono text-indigo-300">X-TenderSense-Key: ts_…</span>
+                        <span class="ml-2 px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px]">Server-to-server</span>
+                    </div>
+                    <p class="text-slate-400 text-xs">Για εξωτερικά συστήματα — scoped keys, ανάκληση
+                    ανά πάσα στιγμή (soft — το audit παραμένει).</p>
+                    <p class="font-mono text-[11px] text-slate-500 mt-1">/api/v1/external/events · /api/v1/external/feedback</p>
+                </div>
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
+                    <div class="text-xs text-slate-300 font-semibold mb-1">
+                        <span class="font-mono text-indigo-300">X-API-Key: ts_…</span>
+                        <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300 text-[10px]">Ενιαίο — Public API v1 + MCP</span>
+                    </div>
+                    <p class="text-slate-400 text-xs">Το ίδιο key για REST
+                    (<span class="font-mono">/api/v1/companies…</span>), MCP
+                    (<span class="font-mono">/mcp</span>) και events/external — 1 credit/κλήση
+                    στα data endpoints (5.000 starter credits). Δημιουργία: InvestSense →
+                    «🔌 API», Ρυθμίσεις, ή <span class="font-mono">POST /api/v1/keys</span>.</p>
+                </div>
+            </div>
+            <p class="text-slate-400 text-xs mt-3">Λάθος ή ανακλημένο key: <span class="font-mono">401</span>
+            με κεφαλίδα <span class="font-mono">WWW-Authenticate: X-TenderSense-Key</span>.</p>
+        </div>
+
+        <!-- Scopes -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">Scopes</h3>
+            <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
+                    <div class="font-mono text-xs text-emerald-300">read:events</div>
+                    <div class="text-slate-400 text-xs mt-1">Ανάγνωση των γεγονότων του πυρήνα (external/events).</div>
+                </div>
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
+                    <div class="font-mono text-xs text-emerald-300">read:projects</div>
+                    <div class="text-slate-400 text-xs mt-1">Ανάγνωση χρονολογίου έργων.</div>
+                </div>
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
+                    <div class="font-mono text-xs text-emerald-300">write:feedback</div>
+                    <div class="text-slate-400 text-xs mt-1">Υποβολή feedback (typed action) στον ιδιοκτήτη.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Endpoints -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">API Reference — Public API v1 (1.0.0)</h3>
+            <div class="space-y-4 text-sm">
+                <div class="border-b border-slate-800/60 pb-4">
+                    <div class="font-mono text-xs text-indigo-300 mb-1">GET /api/v1/health</div>
+                    <p class="text-slate-400 text-xs">Δημόσιο. Έκδοση + κατάσταση του API — για monitors και handshake.</p>
+                </div>
+                <div class="border-b border-slate-800/60 pb-4">
+                    <div class="font-mono text-xs text-indigo-300 mb-1">GET /api/v1/events?since_hours=24&amp;event_type=&amp;limit=100</div>
+                    <p class="text-slate-400 text-xs">Session. «Τι άλλαξε στον πυρήνα» — append-only events.
+                    <span class="font-mono">since_hours</span> 1–720, <span class="font-mono">limit</span> 1–500.
+                    Επιστρέφει <span class="font-mono">stats</span> (μετρήσεις ανά τύπο) + <span class="font-mono">events</span>.</p>
+                </div>
+                <div class="border-b border-slate-800/60 pb-4">
+                    <div class="font-mono text-xs text-indigo-300 mb-1">GET /api/v1/projects/{project_key}</div>
+                    <p class="text-slate-400 text-xs">Session. Το χρονολόγιο ενός έργου από το replay —
+                    ο πυρήνας, όχι η όψη. 404 αν δεν υπάρχει.</p>
+                </div>
+                <div class="border-b border-slate-800/60 pb-4">
+                    <div class="font-mono text-xs text-indigo-300 mb-1">GET /api/v1/external/events?since_hours=24&amp;limit=100</div>
+                    <p class="text-slate-400 text-xs">API key (read:events). Η ίδια ροή γεγονότων για εξωτερικά συστήματα.</p>
+                </div>
+                <div class="border-b border-slate-800/60 pb-4">
+                    <div class="font-mono text-xs text-indigo-300 mb-1">POST /api/v1/external/feedback</div>
+                    <p class="text-slate-400 text-xs">API key (write:feedback). Body:
+                    <span class="font-mono">{"entity": "...", "reason": "...", "evidence": ["..."]}</span> →
+                    202 + action_id. Γίνεται typed action <span class="font-mono">EXTERNAL_FEEDBACK</span>.</p>
+                </div>
+                <div class="border-b border-slate-800/60 pb-4">
+                    <div class="font-mono text-xs text-indigo-300 mb-1">GET / POST /api/v1/keys · DELETE /api/v1/keys/{key_id}</div>
+                    <p class="text-slate-400 text-xs">Session. Διαχείριση API keys (max 10). Το secret μία φορά.
+                    Ανάκληση = soft (audit διατηρείται).</p>
+                </div>
+                <div class="border-b border-slate-800/60 pb-4">
+                    <div class="font-mono text-xs text-indigo-300 mb-1">GET /api/v1/modules · POST /api/v1/modules</div>
+                    <p class="text-slate-400 text-xs">Το GET είναι δημόσιο (κατάλογος). Το POST θέλει session —
+                    καταχωρεί module που μιλάει το Action Protocol.</p>
+                </div>
+                <div>
+                    <div class="font-mono text-xs text-indigo-300 mb-1">GET / POST /api/v1/webhooks · DELETE /api/v1/webhooks/{webhook_id}</div>
+                    <p class="text-slate-400 text-xs">Session. Καταχώρηση endpoint (max 10) — δείτε παρακάτω «Webhooks».</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MCP -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">MCP Server — AI agents (Model Context Protocol)</h3>
+            <p class="text-slate-400 text-sm mb-3">Οι agents σας (Claude, Cursor, Windsurf ή δικός σας)
+            συνδέονται με <b class="text-white">streamable HTTP + JSON-RPC 2.0</b> στο
+            <span class="font-mono text-indigo-300">/mcp</span> με header
+            <span class="font-mono text-indigo-300">X-API-Key</span> — ίδια keys με το Public API v1,
+            1 credit/κλήση, 5.000 starter credits ανά οργανισμό.</p>
+            <div class="grid md:grid-cols-2 gap-4 text-sm">
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
+                    <div class="text-xs text-slate-300 font-semibold mb-1">Tools</div>
+                    <p class="font-mono text-[11px] text-emerald-300">search_companies · get_company · get_company_llm</p>
+                    <p class="text-slate-400 text-xs mt-2">Αναζήτηση εταιρειών (όνομα/ΑΦΜ), πλήρες προφίλ
+                    (οικονομικά ΓΕΜΗ, μέτοχοι/διοίκηση, συνεργασίες, φορείς, ΧΑΑ, κυρώσεις), και το ίδιο
+                    προφίλ σε markdown για AI context — μία κλήση αντί για πέντε.</p>
+                </div>
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-4">
+                    <div class="text-xs text-slate-300 font-semibold mb-1">Discovery</div>
+                    <p class="font-mono text-[11px] text-indigo-300">/.well-known/mcp/server-card.json
+/.well-known/ai-catalog.json</p>
+                    <p class="text-slate-400 text-xs mt-2">Host-aware: κάθε enterprise+++ κόμβος
+                    (<span class="font-mono">org.tendersense.gr</span>) δηλώνει το δικό του MCP URL
+                    (<span class="font-mono">https://org.tendersense.gr/mcp</span>) — default, χωρίς config.</p>
+                </div>
+            </div>
+            <p class="text-slate-400 text-xs mt-3">Σφάλματα: <span class="font-mono">401</span> χωρίς/λάθος key ·
+            <span class="font-mono">402</span> χωρίς credits. Οι agents παίρνουν <b class="text-white">μόνο ό,τι
+            υπάρχει</b> στα δεδομένα — καμία συμπλήρωση με εικασίες.</p>
+        </div>
+
+        <!-- Webhooks -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">Webhooks — push συμβάντων με υπογραφή (replay-safe)</h3>
+            <p class="text-slate-400 text-sm mb-3">Καταχωρείτε URL + λίστα συμβάντων + secret. Κάθε
+            delivery φέρει τέσσερις κεφαλίδες — η υπογραφή καλύπτει
+            <b class="text-white">timestamp + delivery-id + body</b>, ώστε ένα παλιό
+            delivery να μην μπορεί να επαναπαιχθεί:</p>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-300 mb-4 overflow-x-auto">
+X-TenderSense-Signature   HMAC-SHA256(secret, "{timestamp}.{delivery_id}.{body}")
+X-TenderSense-Timestamp   unix seconds (δημιουργία του delivery)
+X-TenderSense-Delivery-Id μοναδικό id (hex) — dedup στον παραλήπτη
+X-TenderSense-Event       ο τύπος του συμβάντος</div>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <div class="text-slate-300 font-semibold text-xs mb-2">Υποστηριζόμενα συμβάντα</div>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300 overflow-x-auto">event.created
+tender.published
+contract.expiring
+approval.requested
+payment.recorded
+authority.feedback
+stage_transition
+typed_action_proposal</pre>
+                </div>
+                <div>
+                    <div class="text-slate-300 font-semibold text-xs mb-2">Επαλήθευση + replay protection (Python)</div>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300 overflow-x-auto">import hmac, hashlib, time
+
+def verify(secret, headers, raw_body):
+    ts = headers.get("X-TenderSense-Timestamp", "")
+    did = headers.get("X-TenderSense-Delivery-Id", "")
+    sig = headers.get("X-TenderSense-Signature", "")
+    if not ts.isdigit() or abs(int(time.time()) - int(ts)) &gt; 300:
+        return False  # replay: πολύ παλιό delivery
+    material = f"{ts}.{did}.".encode() + raw_body
+    expected = hmac.new(secret.encode(), material,
+                        hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, sig)
+    # + κρατήστε τα delivery-id που έχετε δει (dedup)</pre>
+                    <p class="text-slate-400 text-xs mt-2">Τα δημόσια webhook URLs πρέπει να είναι
+                    <span class="font-mono">https</span> (τα συμβάντα περιέχουν επιχειρησιακά δεδομένα).
+                    <span class="font-mono">http</span> μόνο για localhost. Αποτυχημένα deliveries
+                    ξαναδοκιμάζονται (3 attempts, backoff) — όλα στο audit.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Protocol -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">Action Protocol v1.0 — το ABI</h3>
+            <p class="text-slate-400 text-sm mb-3">Κανένα πρόγραμμα δεν αλλάζει κρίσιμα δεδομένα —
+            <b class="text-white">υποβάλλει δομημένη πρόταση</b>. Ο άνθρωπος εγκρίνει.</p>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <div class="text-slate-300 font-semibold text-xs mb-2">Το σχήμα</div>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300 overflow-x-auto">{
+  "action": "REQUEST_PRICING_APPROVAL",
+  "entity": "OPP-2048",
+  "reason": "...",
+  "evidence": ["PRICE-12", "COST-44"],
+  "confidence": 0.91,
+  "requires_human_approval": true
+}</pre>
+                    <p class="text-slate-400 text-xs mt-2">Κύκλος ζωής:
+                    <span class="font-mono">proposed → approved → executed</span> — ή
+                    <span class="font-mono">rejected / expired</span>. Όλα στο ledger.</p>
+                </div>
+                <div>
+                    <div class="text-slate-300 font-semibold text-xs mb-2">Το λεξικό (γνωστές ενέργειες)</div>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300 overflow-x-auto">REQUEST_PRICING_APPROVAL
+REQUEST_COMPLIANCE_REVIEW
+REQUEST_LEGAL_REVIEW
+REQUEST_BID_APPROVAL
+SUBMIT_OFFER
+LOG_DECISION
+NOTIFY_OWNER
+AUTHORITY_CONFIRM_TENDER
+EXTERNAL_FEEDBACK</pre>
+                    <p class="text-slate-400 text-xs mt-2">Ευαίσθητες (SUBMIT_OFFER, εγκρίσεις κ.λπ.)
+                    <b class="text-white">ποτέ</b> δεν εκτελούνται αυτόματα — απαιτούν ανθρώπινη έγκριση.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module manifest -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">Module manifest — για ό,τι χτίζετε πάνω στο OS</h3>
+            <div class="bg-amber-950/50 border border-amber-900 rounded-lg p-4 mb-3">
+                <p class="text-amber-200 text-xs leading-relaxed">
+                <b>Τι σημαίνει «καταχώρηση»:</b> το marketplace είναι <b>μητρώο</b> (directory).
+                Εμείς αποθηκεύουμε ΜΟΝΟ το manifest — <b>ποτέ δεν εκτελούμε τον κώδικά σας</b>
+                μέσα στο TenderSense. Το module τρέχει στο <b>δικό σας</b> σύστημα και συνδέεται
+                με τον πυρήνα μέσω API key (read/write) και <span class="font-mono">webhook_url</span>
+                (push). «Εγκατάσταση» = ο τελικός χρήστης δίνει το δικό του key στο module σας —
+                δεν ανεβαίνει κώδικας σε εμάς.</p>
+            </div>
+            <p class="text-slate-400 text-sm mb-3">Το
+            <span class="font-mono">action_protocol_version</span> δηλώνει ποια έκδοση του ABI μιλάει
+            (τρέχουσα: <span class="font-mono">1.0</span>). Το slug είναι δικό σας — κανείς άλλος
+            δεν μπορεί να το πάρει.</p>
+            <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto">{
+  "slug": "my-invoicing-bridge",
+  "name": "Invoicing Bridge",
+  "description": "Στέλνει πληρωμές ΚΗΜΔΗΣ στο ERP μας",
+  "author": "My Company",
+  "version": "0.1.0",
+  "action_protocol_version": "1.0",
+  "actions": [
+    {"action": "NOTIFY_OWNER"},
+    {"action": "LOG_DECISION"}
+  ],
+  "webhook_url": "https://mycompany.example/hooks/ts"
+}</pre>
+            <p class="text-slate-400 text-xs mt-3">Κανόνες: slug αλφαριθμητικό (a-z0-9-_), name
+            υποχρεωτικό, τουλάχιστον μία action, max 50 actions, description ≤ 500, version ≤ 30
+            χαρακτήρες, webhook_url ≤ 300.</p>
+        </div>
+
+        <!-- Ledger -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">Ο πυρήνας — immutable event ledger + replay</h3>
+            <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-400">
+                <div>
+                    <b class="text-white">Append-only (εφαρμογή).</b> Κανένα API δεν τροποποιεί ούτε
+                    διαγράφει γεγονός — μόνο append. Κάθε γεγονός έχει τύπο, οντότητα,
+                    χρονοσφραγίδα, προέλευση και fingerprint (τα διπλότυπα δεν περνάνε).
+                </div>
+                <div>
+                    <b class="text-white">Tamper-evident (hash chain).</b> Κάθε γεγονός αποθηκεύει
+                    <span class="font-mono">prev_hash</span> + <span class="font-mono">hash</span>
+                    (SHA-256 πάνω στο προηγούμενο + το δικό του περιεχόμενο). Αλλαγή ενός
+                    γεγονότος σπάει ολόκληρη την αλυσίδα — ελέγξιμο με
+                    <span class="font-mono">verify_ledger_integrity()</span>.
+                </div>
+                <div>
+                    <b class="text-white">Replay.</b> Το χρονολόγιο κάθε έργου αναπαράγεται από τα
+                    γεγονότα — όχι από αποθηκευμένη όψη. Έτσι ένα audit είναι απλώς
+                    «τρέξε το replay» — και το αποτέλεσμα είναι πάντα ίδιο με το τότε.
+                </div>
+                <div>
+                    <b class="text-white">Τι ΔΕΝ είναι.</b> Δεν είναι blockchain — δεν υπάρχει
+                    κατανεμημένη συναίνεση· η εμπιστοσύνη στηρίζεται στη δική μας υποδομή
+                    (MongoDB) και στον έλεγχο πρόσβασης. Το tamper-evidence εντοπίζει
+                    αλλαγές — δεν τις αποτρέπει από διαχειριστή της βάσης.
+                </div>
+            </div>
+        </div>
+
+        <!-- OpenAPI & SDK -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">OpenAPI specification &amp; SDK</h3>
+            <p class="text-slate-400 text-sm mb-3">Το πλήρες μηχαναγνώσιμο σχήμα του API είναι
+            δημοσιευμένο — για codegen (openapi-generator, Postman, client libraries):</p>
+            <div class="flex flex-wrap gap-3 text-sm mb-4">
+                <a href="/api/openapi.json" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 py-2 rounded-lg">OpenAPI 3.1 JSON →</a>
+                <a href="/api/docs" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg">Swagger UI</a>
+                <a href="/api/redoc" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg">ReDoc</a>
+                <a href="/static/sdk/tendersense_sdk.py" target="_blank" rel="noopener" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-lg">🐍 Python SDK (άνοιγμα)</a>
+                <a href="/static/sdk/tendersense_sdk.py" download class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-lg">↓ Λήψη SDK</a>
+            </div>
+            <div class="text-slate-300 font-semibold text-xs mb-2">Python SDK — πλήρες παράδειγμα</div>
+            <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto">from tendersense_sdk import TenderSenseClient
+
+ts = TenderSenseClient(api_key="ts_...")
+
+ts.health()                                   # { "api": "tendersense-v1", "version": "1.0.0", "status": "ok" }
+ts.external_events(since_hours=24)            # η ροή γεγονότων του πυρήνα
+ts.external_feedback("PROJECT-123",
+                     "Η δαπάνη εγκρίθηκε", ["DECISION-44"])   # → typed action
+
+# Webhook επαλήθευση με replay protection:
+TenderSenseClient.verify_webhook_request(
+    secret, request_headers, raw_body, max_age_seconds=300)
+
+# Με session χρήστη (για keys / webhooks / modules):
+ts2 = TenderSenseClient(session_token="&lt;bearer&gt;")
+ts2.create_key("my-erp", ["read:events", "write:feedback"])
+ts2.register_webhook("https://my.example/hook", ["payment.recorded"])
+ts2.register_module({...})                    # manifest — βλέπε παραπάνω</pre>
+            <p class="text-slate-400 text-xs mt-3">Το SDK είναι μόνο stdlib — αντιγράφεται,
+            ενσωματώνεται και διανέμεται ελεύθερα. Πλήρης τεκμηρίωση στο docstring.</p>
+        </div>
+
+        <!-- Security -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
+            <h3 class="font-bold text-white mb-3">Ασφάλεια — αρχιτεκτονική, όχι υπόσχεση</h3>
+            <ul class="text-sm text-slate-400 space-y-2 list-disc list-inside">
+                <li><b class="text-white">Immutable ledger</b> — append-only + SHA-256 hash chain: κάθε γεγονός δεσμεύει το προηγούμενο (tamper-evident, ελέγξιμο).</li>
+                <li><b class="text-white">Action Protocol</b> — καμία ευαίσθητη ενέργεια χωρίς ανθρώπινη έγκριση· confidence 1.0 μόνο για ντετερμινιστικές συνδέσεις κωδικών.</li>
+                <li><b class="text-white">Tenant απομόνωση</b> — κάθε οργανισμός βλέπει μόνο τα δεδομένα του· το API δεν μπορεί να διαρρεύσει δεδομένα άλλου.</li>
+                <li><b class="text-white">API keys</b> — μόνο hash αποθηκεύεται· ανάκληση = soft (audit διατηρείται).</li>
+                <li><b class="text-white">Webhooks</b> — HMAC-SHA256 πάνω σε timestamp+delivery-id+body· replay-safe.</li>
+                <li><b class="text-white">Υποδομή</b> — εντός Ευρωπαϊκής Ένωσης, GDPR, αντίγραφα ασφαλείας.</li>
+            </ul>
+        </div>
+
+        <!-- Limits -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <h3 class="font-bold text-white mb-3">Όρια &amp; πολιτικές</h3>
+            <ul class="text-sm text-slate-400 space-y-2 list-disc list-inside">
+                <li><span class="font-mono">since_hours</span>: 1–720 · <span class="font-mono">limit</span>: 1–500 σε όλα τα list endpoints.</li>
+                <li>API keys: max <b class="text-white">10</b> ανά λογαριασμό · webhooks: max <b class="text-white">10</b> ανά λογαριασμό.</li>
+                <li>Ανάκληση key / webhook = soft delete — το ιστορικό (audit) παραμένει.</li>
+                <li>Tenant απομόνωση: με session βλέπετε <b class="text-white">μόνο</b> τα δικά σας δεδομένα — το API δεν μπορεί να διαρρεύσει δεδομένα άλλου οργανισμού.</li>
+                <li>Versioning: το API είναι versioned (<span class="font-mono">/api/v1</span>) — νέες εκδόσεις δεν σπάνε υπάρχουσες συνδέσεις.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="text-center border-t border-slate-800 pt-10">
+        <p class="text-slate-500 text-sm">Ερωτήσεις; <a href="/contact" class="text-indigo-400 hover:text-indigo-300">Επικοινωνήστε μαζί μας</a>.</p>
+        <div class="mt-4 flex justify-center gap-3">
+            <a href="/os" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-6 py-3 rounded-xl">🧬 Το OS</a>
+            <a href="/login" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-8 py-3 rounded-xl">Είσοδος στο OS →</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

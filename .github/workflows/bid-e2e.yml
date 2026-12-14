@@ -1,0 +1,27 @@
+name: Bid UI E2E
+
+on:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          python -m playwright install --with-deps chromium
+      - name: Bid async job + export
+        env:
+          TS_E2E_BASE_URL: ${{ secrets.TS_E2E_BASE_URL }}
+          TS_E2E_TOKEN: ${{ secrets.TS_E2E_TOKEN }}
+          TS_E2E_BID_ID: ${{ secrets.TS_E2E_BID_ID }}
+          TS_E2E_APPROVE: "1"
+        run: python scripts/e2e_bid_ui.py

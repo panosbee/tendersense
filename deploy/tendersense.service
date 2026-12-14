@@ -1,0 +1,20 @@
+# /etc/systemd/system/tendersense.service
+# WEB μόνο — ο scheduler ζει στο tendersense-scheduler.service
+# (CRAWLER_ENABLED=false εδώ υπερισχύει του .env)
+[Unit]
+Description=TenderSense web backend (FastAPI, 3 workers)
+After=network.target docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/tendersense
+EnvironmentFile=/var/www/tendersense/.env
+Environment=CRAWLER_ENABLED=false
+ExecStart=/var/www/tendersense/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 3 --bind 127.0.0.1:8300 --timeout 300 --graceful-timeout 60 backend.main:app
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,114 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Ακολουθώ</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/nav.js?v=20261029-nav1"></script>
+    <script defer src="/static/js/watchlist.js?v=20261015-1"></script>
+    <style>
+        .wl-card { transition: box-shadow .12s; }
+        .wl-card:hover { box-shadow: 0 6px 18px rgba(15,23,42,.07); }
+        .wl-unread-dot { width: 8px; height: 8px; border-radius: 999px; background: #6366f1; flex: none; }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header data-ts-app="1" class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-7 w-auto">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">Ακολουθώ</span>
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/today" class="text-slate-600 hover:text-slate-900">Σήμερα</a>
+            <a href="/tenders" class="text-slate-600 hover:text-slate-900">Διαγωνισμοί</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+            <a href="#" id="wl-logout" class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto p-6 space-y-6">
+    <div class="text-center py-4">
+        <div class="text-2xl font-bold text-slate-900">👁 Ακολουθώ</div>
+        <p class="text-sm text-slate-500 mt-1">Φορείς, εταιρείες και CPV που σε ενδιαφέρουν — οι κινήσεις τους έρχονται εδώ, αυτόματα.</p>
+    </div>
+
+    <div id="wl-error" class="hidden bg-rose-50 border-l-4 border-rose-500 text-rose-800 px-4 py-3 rounded text-sm"></div>
+
+    <!-- ➕ Προσθήκη -->
+    <section class="bg-white border border-slate-200 rounded-xl p-4 wl-card">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500 mb-3">Νέο «Ακολουθώ»</h2>
+        <form id="wl-add-form" class="flex flex-wrap gap-2 items-stretch">
+            <select id="wl-kind" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                <option value="authority">Φορέας</option>
+                <option value="company">Εταιρεία</option>
+                <option value="cpv">CPV</option>
+            </select>
+            <input id="wl-name" type="text" autocomplete="off" required minlength="3" maxlength="300"
+                   class="flex-1 min-w-[220px] border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                   placeholder="π.χ. Δήμος Λαμιέων, ΟΤΕ Α.Ε., 32522000" />
+            <button type="submit" id="wl-add-btn"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                Ακολούθησέ το
+            </button>
+        </form>
+        <p class="text-xs text-slate-400 mt-2">Θα ειδοποιείσαι για νέους διαγωνισμούς, σήματα και σχέσεις γράφου που αφορούν ό,τι ακολουθείς. Τα παλιά ΔΕΝ σε πλημμυρίζουν — μόνο οι νέες κινήσεις.</p>
+    </section>
+
+    <!-- 📌 Τα items -->
+    <section>
+        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500 mb-2">Τα «Ακολουθώ» μου <span id="wl-count" class="text-slate-400 font-normal"></span></h2>
+        <div id="wl-items" class="space-y-2">
+            <div class="text-slate-400 text-sm py-3">Φόρτωση…</div>
+        </div>
+    </section>
+
+    <!-- 🔔 Κινήσεις -->
+    <section>
+        <div class="flex items-center justify-between mb-2 gap-3 flex-wrap">
+            <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">
+                Κινήσεις <span id="wl-unread-chip" class="hidden ml-1 inline-flex items-center bg-indigo-600 text-white text-[11px] font-bold rounded-full px-2 py-0.5"></span>
+            </h2>
+            <div class="flex gap-3 items-center">
+                <label class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <input id="wl-unread-only" type="checkbox" class="rounded border-slate-300"> Μόνο αδιάβαστα
+                </label>
+                <button id="wl-read-all" type="button"
+                        class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold underline">
+                    Σήμανε όλα ως διαβασμένα
+                </button>
+            </div>
+        </div>
+        <div id="wl-feed" class="space-y-2">
+            <div class="text-slate-400 text-sm py-3">Φόρτωση…</div>
+        </div>
+    </section>
+</main>
+
+<script>
+    document.getElementById('wl-logout').addEventListener('click', function (e) {
+        e.preventDefault();
+        localStorage.removeItem('ts_token');
+        localStorage.removeItem('ts_me_cache');
+        window.location.href = '/';
+    });
+</script>
+</body>
+</html>

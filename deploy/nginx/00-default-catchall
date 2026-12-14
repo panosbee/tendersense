@@ -1,0 +1,17 @@
+# Default catch-all — άγνωστα hosts (wildcard DNS *.tendersense.gr χωρίς org)
+# ΠΡΟΣΟΧΗ: τα γνωστά server_name blocks (tendersense.gr, www, medresearch-ai.org,
+# neuroionm.eu, ...) επιλέγονται ΠΡΙΝ το default_server — μηδέν επίπτωση.
+# Τα org blocks (π.χ. halden.tendersense.gr) θα έχουν δικό τους server_name+cert.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 444;
+}
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}

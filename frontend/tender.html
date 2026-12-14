@@ -1,0 +1,1553 @@
+﻿<!doctype html>
+<html lang="el">
+<head>
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TenderSense — Διαγωνισμός</title>
+    <link rel="stylesheet" href="/static/css/tailwind.css?v=1" />
+    <link rel="stylesheet" href="/static/css/supplement.css?v=2" />
+    <script defer src="/static/js/alpine.min.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css?v=7" />
+    <script src="/static/js/api.js?v=20261022-context3"></script>
+    <script src="/static/js/tender.js?v=20261030-winintel1"></script>
+    <script src="/static/js/drawer.js?v=20261030-exposure3"></script>
+<script>
+(function () {
+    try {
+        if (window.__TSD_BUILD !== '2026-10-17-r2') {
+            var k = 'ts_drawer_reload';
+            var last = parseInt(sessionStorage.getItem(k) || '0', 10);
+            if (Date.now() - last > 10000) {
+                sessionStorage.setItem(k, String(Date.now()));
+                location.reload();
+            }
+        }
+    } catch (e) {}
+})();
+</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GQM94300JJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-GQM94300JJ');
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+<link rel="icon" href="/static/favicon.ico?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png?v=1">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png?v=1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=1">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="/static/TenderSense-logo-434.png?v=1" alt="TenderSense" class="h-6 w-auto">
+        </div>
+        <nav class="flex gap-4 text-sm">
+            <a href="/overview" class="text-slate-600 hover:text-slate-900">Overview</a>
+            <a href="/app" class="text-slate-600 hover:text-slate-900">Catalog</a>
+            <a href="/knowledge" class="text-slate-600 hover:text-slate-900">Knowledge</a>
+            <a href="/tenders" class="text-indigo-600 font-medium">Διαγωνισμοί</a>
+            <a href="/opportunities" class="text-slate-600 hover:text-slate-900">Opportunities</a>
+            <a href="/matches" class="text-slate-600 hover:text-slate-900">Matches</a>
+            <a href="/drafts" class="text-slate-600 hover:text-slate-900">Drafts</a>
+            <a href="/insights" class="text-slate-600 hover:text-slate-900">Insights</a>
+            <a href="/awards" class="text-slate-600 hover:text-slate-900">Διαύγεια</a>
+            <a href="/command" class="text-slate-600 hover:text-slate-900">⚡ Command</a>
+            <a href="/admin" id="admin-nav-link" style="display:none" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a href="/settings" class="text-slate-600 hover:text-slate-900">⚙️</a>
+                <a href="/onboarding" class="text-slate-600 hover:text-slate-900">+ Νέο ingestion</a>
+            <a href="#" @click.prevent="tsLogout()"
+               class="text-slate-600 hover:text-slate-900">Έξοδος</a>
+        </nav>
+    </div>
+</header>
+
+<main x-data="tenderDetailPage()" x-init="init()" class="max-w-6xl mx-auto p-6 space-y-6">
+
+    <a href="/tenders" class="text-sm text-slate-500 hover:text-slate-900">← Πίσω στη λίστα</a>
+
+    <p x-show="error" x-text="error" class="text-red-600"></p>
+    <p x-show="loading" class="text-slate-500">Φόρτωση…</p>
+
+    <template x-if="!loading && tender">
+    <div class="space-y-6">
+
+        <!-- Header card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+            <div class="flex items-start justify-between gap-4 flex-wrap">
+                <div class="flex-1 min-w-0">
+                    <div class="flex gap-2 items-center text-xs text-slate-500 mb-2">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 uppercase tracking-wide" x-text="tender.source"></span>
+                        <span x-show="tender.extra_metadata?.order_number"
+                              x-text="'Αρ. ' + tender.extra_metadata.order_number"></span>
+                        <span class="px-2 py-0.5 rounded text-xs"
+                              :class="tender.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'"
+                              x-text="tender.status"></span>
+                        <span class="font-mono select-all help-hint" title="Tender ID (για Bid Room / API)" x-text="'ID: ' + tender.id"></span>
+                    <button @click="tsOpenEntityDrawer('tender', tender.id, tender.title)"
+                            class="text-xs font-semibold text-violet-700 hover:underline ml-3">🔍 Live Object</button>
+                    </div>
+                    <h1 class="text-xl md:text-2xl font-bold text-slate-900 leading-snug" x-text="tender.title"></h1>
+                    <div class="text-slate-600 mt-2 flex items-center gap-2 flex-wrap">
+                        <span x-text="tender.authority_name"></span>
+                        <button @click="toggleWatch()" :disabled="watchBusy"
+                                class="text-xs font-semibold rounded-full px-2.5 py-1 border transition-colors disabled:opacity-50"
+                                :class="watchedAuthority ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-white text-slate-600 border-slate-300 hover:border-indigo-300 hover:text-indigo-700'"
+                                :title="watchedAuthority ? 'Σταμάτα να ακολουθείς τον φορέα' : 'Ενημερώσου για τις κινήσεις του φορέα (νέοι διαγωνισμοί, σήματα, σχέσεις γράφου)'">
+                            <span x-text="watchedAuthority ? '✓ Ακολουθείς' : '+ Ακολουθώ φορέα'"></span>
+                        </button>
+                        <span x-show="watchNotice" x-text="watchNotice" class="text-xs text-slate-400"></span>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2 shrink-0 items-end">
+                    <a :href="'/proposal/' + tender.id"
+                       class="shrink-0 px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-lg text-center">
+                        📄 Η προσφορά μου — έτοιμη
+                    </a>
+                    <button @click="createBidRoom()" :disabled="brBusy"
+                            class="shrink-0 px-4 py-2 bg-violet-700 hover:bg-violet-800 text-white text-sm font-semibold rounded-lg text-center disabled:opacity-50"
+                            title="Δημιουργία Bid Room για αυτόν τον διαγωνισμό — χωρίς χειροκίνητο id">
+                        <span x-show="!brBusy">📋 Δημιουργία Bid Room</span>
+                        <span x-show="brBusy">…</span>
+                    </button>
+                    <a :href="tender.url" target="_blank" rel="noopener"
+                       class="shrink-0 px-3 py-2 bg-slate-900 hover:bg-slate-700 text-white text-sm rounded-lg">
+                        ↗ Άνοιγμα στο portal
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 text-sm">
+                <div>
+                    <div class="text-slate-500 text-xs uppercase tracking-wide">Λήξη</div>
+                    <div class="font-semibold text-slate-900" x-text="formatDate(tender.deadline) || '—'"></div>
+                </div>
+                <div>
+                    <div class="text-slate-500 text-xs uppercase tracking-wide">Προϋπολογισμός</div>
+                    <div class="font-semibold text-slate-900 tabular-nums"
+                         x-text="tender.estimated_value_eur ? '€ ' + tender.estimated_value_eur.toLocaleString('el-GR') : '—'"></div>
+                </div>
+                <div>
+                    <div class="text-slate-500 text-xs uppercase tracking-wide">CPV</div>
+                    <div class="font-mono text-xs text-slate-700"
+                         x-text="(tender.cpv_codes && tender.cpv_codes.length) ? tender.cpv_codes.join(', ') : '—'"></div>
+                </div>
+                <div>
+                    <div class="text-slate-500 text-xs uppercase tracking-wide">Ανάρτηση</div>
+                    <div class="font-semibold text-slate-900" x-text="formatDate(tender.published_at) || '—'"></div>
+                </div>
+            </div>
+            <p x-show="brNotice" class="text-xs text-emerald-700 mt-3" x-text="brNotice"></p>
+            <p x-show="brError" class="text-xs text-rose-600 mt-3" x-text="brError"></p>
+        </div>
+
+        <!-- Description -->
+        <div x-show="tender.description" class="bg-white rounded-2xl border border-slate-200 p-6">
+            <h2 class="font-semibold text-slate-900 mb-3">Περιγραφή</h2>
+            <div class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed" x-text="tender.description"></div>
+        </div>
+
+        <!-- AI Summary -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-semibold text-slate-900">🤖 AI Σύνοψη</h2>
+                <div class="flex gap-2">
+                    <button @click="loadSummary(false)" :disabled="summaryBusy"
+                            class="text-xs px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded disabled:opacity-50">
+                        <span x-show="!summary && !summaryBusy">Δημιουργία</span>
+                        <span x-show="summary && !summaryBusy">Επαναφόρτωση</span>
+                        <span x-show="summaryBusy">…</span>
+                    </button>
+                    <button @click="loadSummary(true)" :disabled="summaryBusy"
+                            x-show="summary"
+                            class="text-xs px-3 py-1.5 border border-slate-300 hover:bg-slate-50 rounded disabled:opacity-50">
+                        ⟳ Νέα σύνοψη
+                    </button>
+                </div>
+            </div>
+            <p x-show="summaryBusy" class="text-sm text-slate-500 mb-2">Παράγω AI σύνοψη…</p>
+            <p x-show="summaryError" class="text-red-600 text-sm" x-text="summaryError"></p>
+            <template x-if="summary">
+                <div>
+                    <div class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed" x-text="summary.summary"></div>
+                </div>
+            </template>
+            <p x-show="!summary && !summaryBusy && !summaryError" class="text-sm text-slate-500">
+                Πάτα <strong>Δημιουργία</strong> για να συνθέσει ο AI σύντομη περίληψη.
+            </p>
+        </div>
+
+        <!-- My Matches -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-semibold text-slate-900">🎯 Τα δικά σου matches</h2>
+                <span class="text-xs text-slate-500" x-text="matches.length + ' προϊόντα'"></span>
+            </div>
+            <p x-show="matchesLoading" class="text-sm text-slate-500">Φόρτωση…</p>
+            <p x-show="!matchesLoading && matches.length === 0" class="text-sm text-slate-500">
+                Κανένα προϊόν από τον κατάλογό σου δεν ταίριαξε σ' αυτόν τον διαγωνισμό.
+            </p>
+            <div class="divide-y divide-slate-100" x-show="matches.length > 0">
+                <template x-for="m in matches" :key="m.id">
+                    <div class="py-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-medium text-slate-900 truncate" x-text="m.product_name"></div>
+                            <div class="text-xs text-slate-500">
+                                SKU: <span class="font-mono" x-text="m.product_sku"></span>
+                                · status: <span x-text="m.user_status"></span>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-semibold tabular-nums"
+                                 :class="m.score >= 0.75 ? 'text-emerald-700' : (m.score >= 0.55 ? 'text-amber-700' : 'text-slate-500')"
+                                 x-text="(m.score * 100).toFixed(0) + '%'"></div>
+                        </div>
+                        <button @click="generateDraft(m)"
+                                :disabled="draftBusy === m.id"
+                                class="shrink-0 px-3 py-1.5 bg-violet-600 hover:bg-violet-700 disabled:opacity-50 text-white text-xs rounded">
+                            <span x-show="draftBusy !== m.id">📝 Draft</span>
+                            <span x-show="draftBusy === m.id">…</span>
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Διαύγεια pricing intel -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+            <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+                <h2 class="font-semibold text-slate-900">💰 Pricing intel — Διαύγεια</h2>
+                <div class="flex gap-2">
+                    <input type="text" x-model="awardsQuery" @keydown.enter="loadAwards()"
+                           placeholder="Όροι αναζήτησης"
+                           class="border border-slate-300 rounded px-2 py-1 text-sm w-64" />
+                    <button @click="loadAwards()" :disabled="awardsBusy"
+                            class="text-xs px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded disabled:opacity-50">
+                        <span x-show="!awardsBusy">Αναζήτηση</span>
+                        <span x-show="awardsBusy">…</span>
+                    </button>
+                </div>
+            </div>
+            <p x-show="awardsError" class="text-red-600 text-sm" x-text="awardsError"></p>
+
+            <template x-if="awards && awards.pricing">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-sm">
+                    <div class="bg-slate-50 rounded p-2">
+                        <div class="text-xs text-slate-500">Πλήθος</div>
+                        <div class="font-semibold" x-text="awards.pricing.count || 0"></div>
+                    </div>
+                    <div class="bg-slate-50 rounded p-2">
+                        <div class="text-xs text-slate-500">Διάμεσος</div>
+                        <div class="font-semibold tabular-nums"
+                             x-text="awards.pricing.median ? '€ ' + awards.pricing.median.toLocaleString('el-GR') : '—'"></div>
+                    </div>
+                    <div class="bg-slate-50 rounded p-2">
+                        <div class="text-xs text-slate-500">Min</div>
+                        <div class="font-semibold tabular-nums"
+                             x-text="awards.pricing.min ? '€ ' + awards.pricing.min.toLocaleString('el-GR') : '—'"></div>
+                    </div>
+                    <div class="bg-slate-50 rounded p-2">
+                        <div class="text-xs text-slate-500">Max</div>
+                        <div class="font-semibold tabular-nums"
+                             x-text="awards.pricing.max ? '€ ' + awards.pricing.max.toLocaleString('el-GR') : '—'"></div>
+                    </div>
+                </div>
+            </template>
+
+            <div class="divide-y divide-slate-100" x-show="awards && awards.decisions && awards.decisions.length > 0">
+                <template x-for="d in (awards?.decisions || []).slice(0, 8)" :key="d.ada">
+                    <div class="py-2">
+                        <div class="text-sm font-medium text-slate-900 line-clamp-2" :title="d.subject || d.title || ''" x-text="d.subject || d.title || '—'"></div>
+                        <div class="flex justify-between text-xs text-slate-500 mt-0.5">
+                            <span>
+                                <span x-show="d.contractor" class="text-slate-700" x-text="d.contractor"></span>
+                                <span x-show="d.organization_name" x-text="' · ' + d.organization_name"></span>
+                            </span>
+                            <span class="font-semibold text-slate-900 tabular-nums"
+                                  x-text="d.amount_eur ? '€ ' + d.amount_eur.toLocaleString('el-GR') : '—'"></span>
+                        </div>
+                        <a :href="'https://diavgeia.gov.gr/decision/view/' + d.ada" target="_blank" rel="noopener"
+                           class="text-xs text-indigo-600 hover:underline" x-text="'ΑΔΑ ' + d.ada"></a>
+                    </div>
+                </template>
+            </div>
+            <p x-show="awards && (!awards.decisions || awards.decisions.length === 0) && !awardsBusy"
+               class="text-sm text-slate-500">Καμία απόφαση δεν βρέθηκε.</p>
+        </div>
+
+        <!-- ───── AI Ανάλυση (3 agents) ───── -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <h2 class="font-semibold text-slate-900 text-lg">🧠 AI Ανάλυση Διαγωνισμού</h2>
+                <div class="text-xs text-slate-500">Πάτα «Εκτέλεση Ανάλυσης» — η ΤΝ θα διαβάσει τη διακήρυξη και θα γεμίσει όλες τις καρτέλες</div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 mb-4">
+                <button @click="aiTab='analyzer'"
+                        :class="aiTab==='analyzer' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    📋 Ανάλυση Διακήρυξης
+                    <span x-show="analyzer" class="ml-1 text-xs">✓</span>
+                </button>
+                <button @click="aiTab='pricing'"
+                        :class="aiTab==='pricing' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    💶 Στρατηγική Τιμής
+                    <span x-show="pricing" class="ml-1 text-xs">✓</span>
+                </button>
+                <button @click="aiTab='draft'"
+                        :class="aiTab==='draft' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    📝 Προσχέδιο Πρότασης
+                    <span x-show="draft" class="ml-1 text-xs">✓</span>
+                </button>
+                <button @click="aiTab='compliance'"
+                        :class="aiTab==='compliance' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    ✅ Compliance Matrix
+                    <span x-show="compliance" class="ml-1 text-xs">✓</span>
+                </button>
+                <button @click="aiTab='package'"
+                        :class="aiTab==='package' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    📦 Draft Package
+                    <span x-show="draftPackage" class="ml-1 text-xs">✓</span>
+                </button>
+                <button @click="openProposalQa()"
+                        :class="aiTab==='qa' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    🧪 Proposal QA
+                    <span x-show="proposalQa && proposalQa.available" class="ml-1 text-xs"
+                          x-text="proposalQa && proposalQa.score != null ? proposalQa.score + '%' : ''"></span>
+                </button>
+                <button @click="aiTab='bid'"
+                        :class="aiTab==='bid' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    🎯 Bid/No-Bid
+                    <span x-show="bidDecision" class="ml-1 text-xs">✓</span>
+                </button>
+                <button @click="aiTab='competitors'"
+                        :class="aiTab==='competitors' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    🥊 Ανταγωνιστές
+                    <span x-show="competitors" class="ml-1 text-xs">✓</span>
+                </button>
+                <button @click="aiTab='battlecard'"
+                        :class="aiTab==='battlecard' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    🎯 Battlecard
+                    <span x-show="battlecard" class="ml-1 text-xs">✓</span>
+                </button>
+                <button @click="loadWinIntel()"
+                        :class="aiTab==='winintel' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    🏆 Win Intelligence
+                    <span x-show="winIntel" class="ml-1 text-xs">✓</span>
+                </button>
+                <button @click="openWinPlan()"
+                        :class="aiTab==='winplan' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    ✅ Win Plan
+                    <span x-show="winPlanActions.length" class="ml-1 text-xs"
+                          x-text="winPlanDone + '/' + winPlanActions.length"></span>
+                </button>
+                <button @click="openPostMortem()"
+                        :class="aiTab==='postmortem' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
+                        class="px-3 py-2 text-sm font-medium border-b-2 whitespace-nowrap">
+                    📉 Post-mortem
+                    <span x-show="postMortem && postMortem.available" class="ml-1 text-xs">✓</span>
+                </button>
+            </div>
+
+            <!-- ANALYZER -->
+            <div x-show="aiTab==='analyzer'">
+                <div class="flex gap-2 mb-3 flex-wrap">
+                    <button @click="runAnalyzer(false)" :disabled="analyzerBusy"
+                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!analyzer && !analyzerBusy">▶ Εκτέλεση Ανάλυσης</span>
+                        <span x-show="analyzer && !analyzerBusy">Φόρτωση cached</span>
+                        <span x-show="analyzerBusy">Ανάλυση…</span>
+                    </button>
+                    <button @click="runAnalyzer(true)" :disabled="analyzerBusy" x-show="analyzer"
+                            class="px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-sm rounded disabled:opacity-50">
+                        ⟳ Επανάληψη
+                    </button>
+                </div>
+                <p x-show="analyzerError" class="text-red-600 text-sm" x-text="analyzerError"></p>
+
+                <template x-if="analyzer && analyzer.payload">
+                    <div class="space-y-4">
+                        <!-- Score badge -->
+                        <div class="flex items-center gap-3 p-3 rounded-lg"
+                             :class="(analyzer.payload.participation_score ?? 0) >= 0.6 ? 'bg-emerald-50' : ((analyzer.payload.participation_score ?? 0) >= 0.3 ? 'bg-amber-50' : 'bg-rose-50')">
+                            <div class="text-3xl font-bold tabular-nums"
+                                 :class="(analyzer.payload.participation_score ?? 0) >= 0.6 ? 'text-emerald-700' : ((analyzer.payload.participation_score ?? 0) >= 0.3 ? 'text-amber-700' : 'text-rose-700')"
+                                 x-text="((analyzer.payload.participation_score ?? 0) * 100).toFixed(0) + '%'"></div>
+                            <div class="text-sm flex-1">
+                                <div class="font-semibold mb-0.5">Καταλληλότητα συμμετοχής</div>
+                                <div class="text-slate-700" x-text="analyzer.payload.participation_rationale"></div>
+                            </div>
+                        </div>
+
+                        <div class="text-sm text-slate-700 leading-relaxed" x-text="analyzer.payload.summary_gr"></div>
+
+                        <div class="grid md:grid-cols-2 gap-3 text-sm">
+                            <div class="bg-slate-50 rounded p-3">
+                                <div class="text-xs uppercase text-slate-500 mb-1">Είδος διαδικασίας</div>
+                                <div x-text="analyzer.payload.procedure_type || '—'"></div>
+                            </div>
+                            <div class="bg-slate-50 rounded p-3">
+                                <div class="text-xs uppercase text-slate-500 mb-1">Κριτήριο ανάθεσης</div>
+                                <div x-text="analyzer.payload.award_criterion || '—'"></div>
+                            </div>
+                            <div class="bg-slate-50 rounded p-3">
+                                <div class="text-xs uppercase text-slate-500 mb-1">Παράδοση</div>
+                                <div x-text="(analyzer.payload.delivery_location || '—') + (analyzer.payload.delivery_deadline_days ? ' · '+analyzer.payload.delivery_deadline_days+' ημ.' : '')"></div>
+                            </div>
+                            <div class="bg-slate-50 rounded p-3">
+                                <div class="text-xs uppercase text-slate-500 mb-1">Πληρωμή</div>
+                                <div x-text="analyzer.payload.payment_terms || '—'"></div>
+                            </div>
+                        </div>
+
+                        <div x-show="(analyzer.payload.killer_clauses || []).length > 0">
+                            <div class="font-semibold text-sm mb-2 text-rose-700">⚠️ Killer clauses</div>
+                            <ul class="space-y-1 text-sm">
+                                <template x-for="(k, i) in analyzer.payload.killer_clauses" :key="i">
+                                    <li class="flex gap-2 p-2 bg-rose-50 rounded">
+                                        <span class="text-rose-600">•</span>
+                                        <div>
+                                            <div class="font-medium" x-text="k.description || k.clause || '—'"></div>
+                                            <div class="text-xs text-slate-600" x-text="k.severity + (k.recommendation || k.rationale ? ' · ' + (k.recommendation || k.rationale) : '')"></div>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div x-show="(analyzer.payload.required_documents || []).length > 0">
+                            <div class="font-semibold text-sm mb-2">📑 Απαιτούμενα δικαιολογητικά</div>
+                            <ul class="text-sm space-y-1 text-slate-700">
+                                <template x-for="(d, i) in analyzer.payload.required_documents" :key="i">
+                                    <li class="flex gap-2">
+                                        <span x-text="(d.mandatory ?? d.required ?? true) ? '✓' : '○'" :class="(d.mandatory ?? d.required ?? true) ? 'text-emerald-600' : 'text-slate-400'"></span>
+                                        <span x-text="d.name"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div x-show="(analyzer.payload.guarantees || []).length > 0">
+                            <div class="font-semibold text-sm mb-2">🛡️ Εγγυήσεις</div>
+                            <ul class="text-sm space-y-1 text-slate-700">
+                                <template x-for="(g, i) in analyzer.payload.guarantees" :key="i">
+                                    <li>
+                                        <span class="font-medium" x-text="g.kind"></span>:
+                                        <span x-show="g.amount_eur" x-text="g.amount_eur != null ? '€'+g.amount_eur.toLocaleString('el-GR') : '—'"></span>
+                                        <span x-show="g.percentage ?? g.percent" x-text="(g.percentage ?? g.percent)+'%'"></span>
+                                        <span x-show="g.notes" class="text-slate-500 text-xs" x-text="' · '+g.notes"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-2 border-t">
+                            Χρόνος ανάλυσης: <span x-text="(analyzer.duration_seconds || 0).toFixed(1)+'s'"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- PRICING -->
+            <div x-show="aiTab==='pricing'">
+                <div class="flex gap-2 mb-3">
+                    <button @click="runPricing(false)" :disabled="pricingBusy"
+                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!pricing && !pricingBusy">▶ Στρατηγική τιμής</span>
+                        <span x-show="pricing && !pricingBusy">Φόρτωση cached</span>
+                        <span x-show="pricingBusy">Ανάλυση…</span>
+                    </button>
+                    <button @click="runPricing(true)" :disabled="pricingBusy" x-show="pricing"
+                            class="px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-sm rounded disabled:opacity-50">
+                        ⟳ Επανάληψη
+                    </button>
+                </div>
+                <p x-show="pricingError" class="text-red-600 text-sm" x-text="pricingError"></p>
+
+                <template x-if="pricing && pricing.payload">
+                    <div class="space-y-4">
+                        <div class="text-sm text-slate-700 leading-relaxed" x-text="pricing.payload.summary_gr"></div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                            <div class="bg-slate-50 rounded p-3">
+                                <div class="text-xs uppercase text-slate-500 mb-1">Πρότ. συνολική προσφορά</div>
+                                <div class="font-semibold tabular-nums"
+                                     x-text="pricing.payload.suggested_total_bid_eur ? '€ '+pricing.payload.suggested_total_bid_eur.toLocaleString('el-GR') : '—'"></div>
+                            </div>
+                            <div class="bg-slate-50 rounded p-3">
+                                <div class="text-xs uppercase text-slate-500 mb-1">Έκπτωση</div>
+                                <div class="font-semibold tabular-nums"
+                                     x-text="pricing.payload.suggested_discount_pct != null ? pricing.payload.suggested_discount_pct + '%' : '—'"></div>
+                            </div>
+                            <div class="bg-slate-50 rounded p-3">
+                                <div class="text-xs uppercase text-slate-500 mb-1">Εκτ. προϋπολογισμός</div>
+                                <div class="font-semibold tabular-nums"
+                                     x-text="pricing.payload.estimated_budget_eur ? '€ '+pricing.payload.estimated_budget_eur.toLocaleString('el-GR') : '—'"></div>
+                            </div>
+                        </div>
+
+                        <div x-show="(pricing.payload.item_recommendations || []).length > 0">
+                            <div class="font-semibold text-sm mb-2">📦 Συστάσεις ανά είδος</div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-xs">
+                                    <thead>
+                                        <tr class="text-left border-b border-slate-200">
+                                            <th class="py-2 pr-2">Είδος</th>
+                                            <th class="py-2 pr-2 text-right">Συνιστώμενη €</th>
+                                            <th class="py-2 pr-2 text-right">Median €</th>
+                                            <th class="py-2 pr-2">Conf.</th>
+                                            <th class="py-2 pr-2">Σχόλιο</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <template x-for="(it, i) in pricing.payload.item_recommendations" :key="i">
+                                            <tr>
+                                                <td class="py-1.5 pr-2" x-text="it.tender_item_description || it.item_label || '—'"></td>
+                                                <td class="py-1.5 pr-2 text-right tabular-nums font-semibold"
+                                                    x-text="it.recommended_unit_price_eur != null ? '€ '+it.recommended_unit_price_eur.toLocaleString('el-GR') : '—'"></td>
+                                                <td class="py-1.5 pr-2 text-right tabular-nums text-slate-500"
+                                                    x-text="it.historical_median_eur != null ? '€ '+it.historical_median_eur.toLocaleString('el-GR') : '—'"></td>
+                                                <td class="py-1.5 pr-2">
+                                                    <span class="px-1.5 py-0.5 rounded text-xs"
+                                                          :class="it.confidence==='high'?'bg-emerald-100 text-emerald-800': it.confidence==='medium'?'bg-amber-100 text-amber-800':'bg-slate-100 text-slate-700'"
+                                                          x-text="it.confidence"></span>
+                                                </td>
+                                                <td class="py-1.5 pr-2 text-slate-600" x-text="it.rationale"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div x-show="(pricing.payload.frequent_winners || []).length > 0">
+                            <div class="font-semibold text-sm mb-2">🏆 Συχνοί νικητές</div>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="(w, i) in pricing.payload.frequent_winners" :key="i">
+                                    <span class="px-2 py-1 bg-slate-100 text-xs rounded"
+                                          x-text="typeof w === 'string' ? w : ((w.contractor || w.name || '—') + (w.wins_count ? ' (' + w.wins_count + ')' : ''))"></span>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-2 border-t">
+                            Χρόνος ανάλυσης: <span x-text="(pricing.duration_seconds || 0).toFixed(1)+'s'"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- COMPLIANCE MATRIX -->
+            <div x-show="aiTab==='compliance'">
+                <div class="flex gap-2 mb-3 flex-wrap">
+                    <button @click="runCompliance(false)" :disabled="complianceBusy"
+                            class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!compliance && !complianceBusy">▶ Έλεγχος Συμμόρφωσης</span>
+                        <span x-show="compliance && !complianceBusy">Φόρτωση cached</span>
+                        <span x-show="complianceBusy">Έλεγχος…</span>
+                    </button>
+                    <button @click="runCompliance(true)" :disabled="complianceBusy" x-show="compliance"
+                            class="px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-sm rounded disabled:opacity-50">
+                        ⟳ Επανάληψη
+                    </button>
+                </div>
+                <p x-show="complianceError" class="text-red-600 text-sm" x-text="complianceError"></p>
+                <p x-show="complianceBusy" class="text-xs text-slate-500">
+                    Χτίζει matrix από Tender Analyzer, matches και linked Product Knowledge PDFs.
+                </p>
+
+                <template x-if="compliance && compliance.payload">
+                    <div class="space-y-4">
+                        <div class="border rounded-lg p-4" :class="complianceOverallClass(compliance.payload.overall_status)">
+                            <div class="flex items-start justify-between gap-4 flex-wrap">
+                                <div>
+                                    <div class="text-sm font-semibold uppercase tracking-wide" x-text="compliance.payload.overall_status || 'needs_review'"></div>
+                                    <div class="text-sm mt-1" x-text="compliance.payload.summary_gr"></div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xs opacity-70">Coverage</div>
+                                    <div class="text-2xl font-bold tabular-nums" x-text="((compliance.payload.coverage_score || 0) * 100).toFixed(0) + '%' "></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3 text-center text-xs">
+                                <div class="bg-white/70 rounded p-2"><div class="opacity-70">Total</div><div class="font-bold" x-text="compliance.payload.requirements_total || 0"></div></div>
+                                <div class="bg-white/70 rounded p-2"><div class="opacity-70">Met</div><div class="font-bold" x-text="compliance.payload.requirements_met || 0"></div></div>
+                                <div class="bg-white/70 rounded p-2"><div class="opacity-70">Partial</div><div class="font-bold" x-text="compliance.payload.requirements_partial || 0"></div></div>
+                                <div class="bg-white/70 rounded p-2"><div class="opacity-70">Missing</div><div class="font-bold" x-text="compliance.payload.requirements_missing || 0"></div></div>
+                                <div class="bg-white/70 rounded p-2"><div class="opacity-70">Review</div><div class="font-bold" x-text="compliance.payload.requirements_needing_review || 0"></div></div>
+                            </div>
+                        </div>
+
+                        <div x-show="(compliance.payload.product_coverage || []).length > 0">
+                            <div class="font-semibold text-sm mb-2">Product evidence coverage</div>
+                            <div class="grid md:grid-cols-2 gap-2 text-sm">
+                                <template x-for="p in compliance.payload.product_coverage" :key="p.sku">
+                                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="font-semibold text-slate-900" x-text="p.product_name"></div>
+                                            <span class="font-mono text-xs text-slate-500" x-text="p.sku"></span>
+                                        </div>
+                                        <div class="text-xs text-slate-600 mt-1">
+                                            KB <span class="font-semibold" x-text="((p.knowledge_completeness || 0) * 100).toFixed(0) + '%' "></span>
+                                            · docs <span x-text="p.linked_documents || 0"></span>
+                                            · evidence <span x-text="p.evidence_count || 0"></span>
+                                            · <span x-text="p.status"></span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div x-show="(compliance.payload.rows || []).length > 0">
+                            <div class="font-semibold text-sm mb-2">Φύλλο συμμόρφωσης</div>
+                            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                                <table class="w-full text-xs bg-white">
+                                    <thead class="bg-slate-100 text-slate-600 uppercase">
+                                        <tr>
+                                            <th class="text-left px-3 py-2">Απαίτηση</th>
+                                            <th class="text-left px-3 py-2">SKU</th>
+                                            <th class="text-left px-3 py-2">Status</th>
+                                            <th class="text-left px-3 py-2">Evidence</th>
+                                            <th class="text-left px-3 py-2">Gap / Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <template x-for="(row, i) in compliance.payload.rows" :key="i">
+                                            <tr class="align-top">
+                                                <td class="px-3 py-2 min-w-[260px]">
+                                                    <div class="font-medium text-slate-900" x-text="row.requirement"></div>
+                                                    <div class="text-slate-500 mt-1" x-text="row.tender_item_description"></div>
+                                                </td>
+                                                <td class="px-3 py-2 min-w-[160px]">
+                                                    <div class="font-semibold" x-text="row.product_name || '—'"></div>
+                                                    <div class="font-mono text-slate-500" x-text="row.sku || '—'"></div>
+                                                </td>
+                                                <td class="px-3 py-2">
+                                                    <span class="inline-block border rounded px-2 py-1 font-semibold whitespace-nowrap"
+                                                          :class="complianceStatusClass(row.status)"
+                                                          x-text="complianceStatusLabel(row.status)"></span>
+                                                    <div class="text-slate-500 mt-1" x-text="((row.confidence || 0) * 100).toFixed(0) + '% · ' + (row.risk_level || 'medium')"></div>
+                                                </td>
+                                                <td class="px-3 py-2 min-w-[300px]">
+                                                    <template x-if="row.evidence && row.evidence.length">
+                                                        <div class="space-y-2">
+                                                            <template x-for="(ev, j) in row.evidence" :key="j">
+                                                                <div class="border border-emerald-100 bg-emerald-50 rounded p-2">
+                                                                    <div class="font-semibold text-emerald-900" x-text="(ev.fact_key || 'Evidence') + (ev.fact_value ? ': ' + ev.fact_value : '')"></div>
+                                                                    <div class="text-slate-700 mt-1" x-text="'“' + ev.quote + '”'"></div>
+                                                                    <div class="text-[11px] text-slate-500 mt-1" x-text="(ev.filename || 'PDF') + (ev.page_number ? ' · σελ. ' + ev.page_number : '')"></div>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                    <span x-show="!row.evidence || !row.evidence.length" class="text-slate-400">—</span>
+                                                </td>
+                                                <td class="px-3 py-2 min-w-[240px] text-slate-700">
+                                                    <div x-show="row.gap" class="text-rose-700" x-text="row.gap"></div>
+                                                    <div x-show="row.action" class="mt-1" x-text="row.action"></div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div x-show="(compliance.payload.recommended_actions || []).length > 0" class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                            <div class="font-semibold text-sm mb-2">Επόμενες ενέργειες</div>
+                            <ul class="space-y-1 text-sm text-slate-700">
+                                <template x-for="(a, i) in compliance.payload.recommended_actions" :key="i">
+                                    <li class="flex gap-2"><span class="text-slate-400" x-text="(i+1)+'.'"></span><span x-text="a"></span></li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-2 border-t">
+                            Χρόνος ανάλυσης: <span x-text="(compliance.duration_seconds || 0).toFixed(1)+'s'"></span>
+                            · PDFs evidence: <span x-text="compliance.payload.evidence_documents_analyzed || 0"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- DRAFT -->
+            <div x-show="aiTab==='draft'">
+                <div class="flex gap-2 mb-3">
+                    <button @click="runDraft(false)" :disabled="draftFullBusy"
+                            class="px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!draft && !draftFullBusy">▶ Δημιουργία Προσχεδίου</span>
+                        <span x-show="draft && !draftFullBusy">Φόρτωση cached</span>
+                        <span x-show="draftFullBusy">Σύνθεση…</span>
+                    </button>
+                    <button @click="runDraft(true)" :disabled="draftFullBusy" x-show="draft"
+                            class="px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-sm rounded disabled:opacity-50">
+                        ⟳ Επανάληψη
+                    </button>
+                </div>
+                <p x-show="draftError" class="text-red-600 text-sm" x-text="draftError"></p>
+                <p x-show="draftFullBusy" class="text-xs text-slate-500">
+                    Αν δεν υπάρχουν analyzer/pricing reports, θα τρέξουν αυτόματα πρώτα. Μπορεί να διαρκέσει 2-4 λεπτά.
+                </p>
+
+                <template x-if="draft && draft.payload">
+                    <div class="space-y-4">
+                        <!-- Decision -->
+                        <div class="p-4 rounded-lg"
+                             :class="draft.payload.should_participate ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200'">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <div class="font-bold text-base"
+                                         :class="draft.payload.should_participate ? 'text-emerald-800' : 'text-rose-800'">
+                                        <span x-show="draft.payload.should_participate">✅ Συνιστάται συμμετοχή</span>
+                                        <span x-show="!draft.payload.should_participate">⛔ Δεν συνιστάται συμμετοχή</span>
+                                    </div>
+                                    <div class="text-xs mt-1 text-slate-600">
+                                        Confidence: <span class="font-semibold uppercase" x-text="draft.payload.confidence"></span>
+                                    </div>
+                                </div>
+                                <div x-show="draft.payload.suggested_total_price_eur" class="text-right">
+                                    <div class="text-xs text-slate-500">Πρότ. συνολική προσφορά</div>
+                                    <div class="font-bold tabular-nums" x-text="'€ '+(draft.payload.suggested_total_price_eur||0).toLocaleString('el-GR')"></div>
+                                </div>
+                            </div>
+                            <div class="text-sm text-slate-700 mt-3" x-text="draft.payload.decision_rationale"></div>
+                        </div>
+
+                        <div class="text-sm text-slate-700 leading-relaxed" x-text="draft.payload.summary_gr"></div>
+
+                        <!-- Gaps -->
+                        <div x-show="(draft.payload.gaps || []).length > 0">
+                            <div class="font-semibold text-sm mb-2">🚩 Κενά / Εμπόδια</div>
+                            <ul class="space-y-2 text-sm">
+                                <template x-for="(g, i) in draft.payload.gaps" :key="i">
+                                    <li class="p-3 rounded"
+                                        :class="g.severity==='blocker'?'bg-rose-50 border border-rose-200': g.severity==='warning'?'bg-amber-50 border border-amber-200':'bg-slate-50'">
+                                        <div class="flex gap-2 items-start">
+                                            <span class="text-xs font-bold px-1.5 py-0.5 rounded uppercase"
+                                                  :class="g.severity==='blocker'?'bg-rose-200 text-rose-900': g.severity==='warning'?'bg-amber-200 text-amber-900':'bg-slate-200 text-slate-700'"
+                                                  x-text="g.severity"></span>
+                                            <div class="flex-1">
+                                                <div x-text="g.description"></div>
+                                                <div x-show="g.mitigation" class="text-xs text-slate-600 mt-1" x-text="'💡 '+g.mitigation"></div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <!-- Sections -->
+                        <div x-show="(draft.payload.sections || []).length > 0">
+                            <div class="font-semibold text-sm mb-2">📄 Προσχέδιο πρότασης</div>
+                            <div class="space-y-2">
+                                <template x-for="(s, i) in draft.payload.sections" :key="i">
+                                    <details class="border border-slate-200 rounded">
+                                        <summary class="px-3 py-2 cursor-pointer hover:bg-slate-50 text-sm font-medium flex items-center justify-between">
+                                            <span x-text="s.title"></span>
+                                            <button @click.stop="copySection(s)" class="text-xs text-indigo-600 hover:underline">📋 Αντιγραφή</button>
+                                        </summary>
+                                        <div class="px-4 py-3 text-sm text-slate-700 leading-relaxed border-t border-slate-100" x-html="renderMarkdownSafe(s.body_md || '')"></div>
+                                    </details>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Checklist -->
+                        <div x-show="(draft.payload.checklist || []).length > 0">
+                            <div class="font-semibold text-sm mb-2">✅ Checklist προετοιμασίας</div>
+                            <ul class="space-y-1 text-sm">
+                                <template x-for="(c, i) in draft.payload.checklist" :key="i">
+                                    <li class="flex items-start gap-2">
+                                        <span x-text="c.have_it === true ? '✅' : (c.have_it === false ? '❌' : '⬜')"></span>
+                                        <div class="flex-1">
+                                            <span x-text="c.label" :class="c.required ? 'font-medium' : ''"></span>
+                                            <span x-show="!c.required" class="text-xs text-slate-400">(προαιρετικό)</span>
+                                            <div x-show="c.notes" class="text-xs text-slate-500" x-text="c.notes"></div>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-2 border-t">
+                            Χρόνος ανάλυσης: <span x-text="(draft.duration_seconds || 0).toFixed(1)+'s'"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- DRAFT PACKAGE -->
+            <div x-show="aiTab==='package'">
+                <div class="flex gap-2 mb-3 flex-wrap">
+                    <button @click="runDraftPackage(false)" :disabled="draftPackageBusy"
+                            class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!draftPackage && !draftPackageBusy">▶ Δημιουργία Πακέτου</span>
+                        <span x-show="draftPackage && !draftPackageBusy">Φόρτωση cached</span>
+                        <span x-show="draftPackageBusy">Σύνθεση…</span>
+                    </button>
+                    <button @click="runDraftPackage(true)" :disabled="draftPackageBusy" x-show="draftPackage"
+                            class="px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-sm rounded disabled:opacity-50">
+                        ⟳ Επανάληψη
+                    </button>
+                </div>
+                <p x-show="draftPackageError" class="text-red-600 text-sm" x-text="draftPackageError"></p>
+                <p x-show="draftPackageBusy" class="text-xs text-slate-500">
+                    Συνθέτει τεχνική πρόταση, φύλλο συμμόρφωσης, evidence annex και checklist από το Compliance Matrix.
+                </p>
+
+                <template x-if="draftPackage && draftPackage.payload">
+                    <div class="space-y-4">
+                        <div class="border rounded-lg p-4" :class="packageStatusClass(draftPackage.payload.package_status)">
+                            <div class="flex items-start justify-between gap-4 flex-wrap">
+                                <div>
+                                    <div class="text-sm font-semibold uppercase tracking-wide" x-text="draftPackage.payload.package_status || 'needs_work'"></div>
+                                    <div class="text-sm mt-1" x-text="draftPackage.payload.summary_gr"></div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xs opacity-70">Coverage</div>
+                                    <div class="text-2xl font-bold tabular-nums" x-text="((draftPackage.payload.coverage_score || 0) * 100).toFixed(0) + '%' "></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div x-show="(draftPackage.payload.sections || []).length > 0" class="space-y-3">
+                            <template x-for="section in draftPackage.payload.sections" :key="section.key">
+                                <details class="bg-white border border-slate-200 rounded-lg" open>
+                                    <summary class="px-4 py-3 cursor-pointer hover:bg-slate-50 flex items-center justify-between gap-3">
+                                        <span class="font-semibold text-slate-900" x-text="section.title"></span>
+                                        <button @click.stop="copyText(section.body_md)" class="text-xs text-indigo-600 hover:underline">Αντιγραφή</button>
+                                    </summary>
+                                    <div class="border-t border-slate-100 px-4 py-3 text-sm text-slate-700 leading-relaxed" x-html="renderMarkdownSafe(section.body_md || '')"></div>
+                                </details>
+                            </template>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-white border border-slate-200 rounded-lg p-4">
+                                <div class="font-semibold text-sm mb-2">Checklist φακέλου</div>
+                                <ul class="space-y-2 text-sm">
+                                    <template x-for="(item, i) in (draftPackage.payload.checklist || [])" :key="i">
+                                        <li class="flex gap-2 items-start">
+                                            <span x-text="item.have_it === true ? '✓' : (item.have_it === false ? '!' : '○')"
+                                                  :class="item.have_it === true ? 'text-emerald-700' : (item.have_it === false ? 'text-rose-700' : 'text-slate-400')"></span>
+                                            <div>
+                                                <div x-text="item.label"></div>
+                                                <div x-show="item.notes" class="text-xs text-slate-500" x-text="item.notes"></div>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-lg p-4">
+                                <div class="font-semibold text-sm mb-2">Evidence refs</div>
+                                <div class="space-y-2 max-h-80 overflow-auto pr-1 text-xs">
+                                    <template x-for="(ev, i) in (draftPackage.payload.evidence_refs || [])" :key="i">
+                                        <div class="border border-emerald-100 bg-emerald-50 rounded p-2">
+                                            <div class="font-semibold text-emerald-900" x-text="(ev.sku || '-') + ' · ' + (ev.filename || 'PDF') + (ev.page_number ? ' σελ. ' + ev.page_number : '')"></div>
+                                            <div class="text-slate-700 mt-1" x-text="'“' + ev.quote + '”'"></div>
+                                        </div>
+                                    </template>
+                                    <div x-show="!(draftPackage.payload.evidence_refs || []).length" class="text-slate-500">Δεν υπάρχουν evidence refs.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-2 border-t">
+                            Χρόνος σύνθεσης: <span x-text="(draftPackage.duration_seconds || 0).toFixed(2)+'s'"></span>
+                            · model: <span x-text="draftPackage.usage?.model || 'deterministic'"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- PROPOSAL QA -->
+            <div x-show="aiTab==='qa'">
+                <div class="flex gap-2 mb-3 flex-wrap items-center">
+                    <button @click="loadProposalQa()" :disabled="proposalQaBusy"
+                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!proposalQaBusy">▶ Έλεγχος φακέλου</span>
+                        <span x-show="proposalQaBusy">⏳ Έλεγχος…</span>
+                    </button>
+                    <span class="text-xs text-slate-500">
+                        Deterministic έλεγχος πάνω στο Draft Package — χωρίς AI εικασίες.
+                    </span>
+                </div>
+                <p x-show="proposalQaError" class="text-rose-700 text-sm bg-rose-50 border border-rose-200 rounded p-2 mb-3"
+                   x-text="proposalQaError"></p>
+
+                <template x-if="proposalQa">
+                    <div class="space-y-4">
+                        <template x-if="!proposalQa.available">
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm text-slate-700">
+                                <div x-text="proposalQa.summary_gr"></div>
+                                <div x-show="proposalQa.next_step" class="text-xs text-slate-500 mt-1"
+                                     x-text="proposalQa.next_step"></div>
+                            </div>
+                        </template>
+
+                        <template x-if="proposalQa.available">
+                            <div class="space-y-4">
+                                <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-4 flex-wrap">
+                                    <div>
+                                        <div class="text-[11px] uppercase text-slate-500">QA Score</div>
+                                        <div class="text-3xl font-bold tabular-nums"
+                                             :class="qaScoreClass(proposalQa.score)"
+                                             x-text="proposalQa.score + '/100'"></div>
+                                    </div>
+                                    <div class="flex-1 min-w-[240px]">
+                                        <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                            <div class="h-2.5 rounded-full"
+                                                 :class="proposalQa.status === 'ready' ? 'bg-emerald-500' : (proposalQa.status === 'blocked' ? 'bg-rose-500' : 'bg-amber-500')"
+                                                 :style="'width:' + proposalQa.score + '%'"></div>
+                                        </div>
+                                        <div class="text-sm text-slate-700 mt-2" x-text="proposalQa.summary_gr"></div>
+                                    </div>
+                                    <span class="px-2 py-1 text-xs font-semibold rounded"
+                                          :class="qaStatusClass(proposalQa.status)"
+                                          x-text="qaStatusLabel(proposalQa.status)"></span>
+                                </div>
+
+                                <div x-show="(proposalQa.blockers || []).length"
+                                     class="bg-rose-50 border border-rose-200 rounded-xl p-4">
+                                    <div class="text-sm font-bold text-rose-900 mb-2">🚫 Blockers</div>
+                                    <template x-for="(b, i) in proposalQa.blockers" :key="i">
+                                        <div class="text-sm text-rose-900 mb-2">
+                                            <div class="font-semibold" x-text="b.label"></div>
+                                            <div x-text="b.detail"></div>
+                                            <ul x-show="(b.items || []).length" class="list-disc ml-5 text-xs">
+                                                <template x-for="(it, j) in b.items" :key="j">
+                                                    <li x-text="it"></li>
+                                                </template>
+                                            </ul>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <div class="bg-white rounded-xl border border-slate-200 p-4">
+                                    <div class="text-sm font-bold text-slate-900 mb-2">Έλεγχοι</div>
+                                    <div class="space-y-2">
+                                        <template x-for="(ch, i) in proposalQa.checks" :key="ch.id">
+                                            <div class="flex items-start gap-2 border-b border-slate-100 pb-2 last:border-0">
+                                                <span class="text-base font-bold"
+                                                      :class="qaCheckClass(ch.status)"
+                                                      x-text="qaCheckIcon(ch.status)"></span>
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="text-sm font-medium text-slate-900" x-text="ch.label"></div>
+                                                    <div class="text-xs text-slate-600" x-text="ch.detail"></div>
+                                                    <ul x-show="(ch.items || []).length"
+                                                        class="list-disc ml-4 text-xs text-slate-600 mt-1">
+                                                        <template x-for="(it, j) in ch.items" :key="j">
+                                                            <li x-text="it"></li>
+                                                        </template>
+                                                    </ul>
+                                                </div>
+                                                <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold"
+                                                      :class="qaCheckBadge(ch.status)"
+                                                      x-text="ch.status"></span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <div class="text-[11px] text-slate-400"
+                                     x-text="'Πηγές: ' + (proposalQa.sources || []).map(s => s.view + ' (n=' + s.n + ')').join(' · ') + ' — ' + (proposalQa.disclaimer || '')"></div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+
+            <!-- BID / NO-BID -->
+            <div x-show="aiTab==='bid'">
+                <div class="flex gap-2 mb-3 flex-wrap">
+                    <button @click="runBidDecision(false)" :disabled="bidDecisionBusy"
+                            class="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!bidDecision && !bidDecisionBusy">▶ Απόφαση Bid/No-Bid</span>
+                        <span x-show="bidDecision && !bidDecisionBusy">Φόρτωση cached</span>
+                        <span x-show="bidDecisionBusy">Υπολογισμός…</span>
+                    </button>
+                    <button @click="runBidDecision(true)" :disabled="bidDecisionBusy" x-show="bidDecision"
+                            class="px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-sm rounded disabled:opacity-50">
+                        ⟳ Επανάληψη
+                    </button>
+                </div>
+                <p x-show="bidDecisionError" class="text-red-600 text-sm" x-text="bidDecisionError"></p>
+                <p x-show="bidDecisionBusy" class="text-xs text-slate-500">
+                    Συνθέτει απόφαση από Analyzer, Compliance Matrix, Pricing, Competitors, Draft Package και persisted matches.
+                </p>
+
+                <template x-if="bidDecision && bidDecision.payload">
+                    <div class="space-y-4">
+                        <div class="border rounded-lg p-4" :class="bidDecisionClass(bidDecision.payload.decision)">
+                            <div class="flex items-start justify-between gap-4 flex-wrap">
+                                <div>
+                                    <div class="text-sm uppercase tracking-wide font-semibold" x-text="bidDecisionLabel(bidDecision.payload.decision)"></div>
+                                    <div class="text-sm mt-1" x-text="bidDecision.payload.summary_gr"></div>
+                                    <div class="text-xs mt-2 opacity-80">
+                                        Confidence: <span class="font-semibold uppercase" x-text="bidDecision.payload.confidence"></span>
+                                        · Win hint: <span class="font-semibold" x-text="bidDecision.payload.win_probability_hint != null ? ((bidDecision.payload.win_probability_hint || 0) * 100).toFixed(0) + '%' : '—'"></span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xs opacity-70">Decision score</div>
+                                    <div class="text-3xl font-bold tabular-nums" x-text="((bidDecision.payload.decision_score || 0) * 100).toFixed(0) + '%' "></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+                            <div class="bg-white border border-slate-200 rounded-lg p-3">
+                                <div class="text-xs text-slate-500">Compliance</div>
+                                <div class="font-bold tabular-nums" x-text="((bidDecision.payload.compliance_score || 0) * 100).toFixed(0) + '%' "></div>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-lg p-3">
+                                <div class="text-xs text-slate-500">Commercial</div>
+                                <div class="font-bold tabular-nums" x-text="((bidDecision.payload.commercial_score || 0) * 100).toFixed(0) + '%' "></div>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-lg p-3">
+                                <div class="text-xs text-slate-500">Competition</div>
+                                <div class="font-bold tabular-nums" x-text="((bidDecision.payload.competition_score || 0) * 100).toFixed(0) + '%' "></div>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-lg p-3">
+                                <div class="text-xs text-slate-500">Readiness</div>
+                                <div class="font-bold tabular-nums" x-text="((bidDecision.payload.readiness_score || 0) * 100).toFixed(0) + '%' "></div>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-lg p-3">
+                                <div class="text-xs text-slate-500">Time</div>
+                                <div class="font-bold tabular-nums" x-text="((bidDecision.payload.time_pressure_score || 0) * 100).toFixed(0) + '%' "></div>
+                            </div>
+                        </div>
+
+                        <div x-show="(bidDecision.payload.factors || []).length" class="bg-white border border-slate-200 rounded-lg p-4">
+                            <div class="font-semibold text-sm mb-3">Decision factors</div>
+                            <div class="space-y-3">
+                                <template x-for="factor in bidDecision.payload.factors" :key="factor.key">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-3 mb-1">
+                                            <div class="font-medium text-sm text-slate-900" x-text="factor.label"></div>
+                                            <div class="text-xs text-slate-500 tabular-nums" x-text="((factor.score || 0) * 100).toFixed(0) + '% · w ' + ((factor.weight || 0) * 100).toFixed(0) + '%' "></div>
+                                        </div>
+                                        <div class="h-2 bg-slate-100 rounded overflow-hidden">
+                                            <div class="h-full" :class="factorBarClass(factor.score)" :style="`width:${Math.max(0, Math.min(100, (factor.score || 0) * 100))}%`"></div>
+                                        </div>
+                                        <div class="text-xs text-slate-600 mt-1" x-text="factor.rationale"></div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div x-show="(bidDecision.payload.blockers || []).length" class="bg-white border border-slate-200 rounded-lg p-4">
+                            <div class="font-semibold text-sm mb-2 text-rose-800">Blockers / risks</div>
+                            <ul class="space-y-2 text-sm">
+                                <template x-for="(blocker, i) in bidDecision.payload.blockers" :key="i">
+                                    <li class="rounded p-3" :class="blocker.severity === 'blocker' ? 'bg-rose-50 border border-rose-200' : (blocker.severity === 'warning' ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-200')">
+                                        <div class="font-semibold uppercase text-xs" x-text="blocker.severity"></div>
+                                        <div class="mt-1" x-text="blocker.description"></div>
+                                        <div x-show="blocker.mitigation" class="text-xs text-slate-600 mt-1" x-text="blocker.mitigation"></div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div x-show="(bidDecision.payload.recommended_actions || []).length" class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                            <div class="font-semibold text-sm mb-2">Επόμενες ενέργειες</div>
+                            <ul class="space-y-1 text-sm text-slate-700">
+                                <template x-for="(action, i) in bidDecision.payload.recommended_actions" :key="i">
+                                    <li class="flex gap-2"><span class="text-slate-400" x-text="(i+1)+'.'"></span><span x-text="action"></span></li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-2 border-t">
+                            Χρόνος υπολογισμού: <span x-text="(bidDecision.duration_seconds || 0).toFixed(2)+'s'"></span>
+                            · model: <span x-text="bidDecision.usage?.model || 'decision-engine'"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- COMPETITORS -->
+            <div x-show="aiTab==='competitors'">
+                <div class="flex gap-2 mb-3 flex-wrap">
+                    <button @click="runCompetitors(false)" :disabled="competitorsBusy"
+                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!competitors && !competitorsBusy">▶ Ανάλυση Ανταγωνιστών</span>
+                        <span x-show="competitors && !competitorsBusy">Φόρτωση cached</span>
+                        <span x-show="competitorsBusy">⏳ Σε εξέλιξη…</span>
+                    </button>
+                    <button x-show="competitors" @click="runCompetitors(true)" :disabled="competitorsBusy"
+                            class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-sm rounded">
+                        ↻ Επανεκτέλεση
+                    </button>
+                </div>
+                <p x-show="competitorsError" class="text-rose-700 text-sm bg-rose-50 border border-rose-200 rounded p-2"
+                   x-text="competitorsError"></p>
+
+                <template x-if="competitors && competitors.payload">
+                    <div class="space-y-4">
+                        <!-- Summary + concentration -->
+                        <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                            <div class="flex items-center gap-3 mb-2 flex-wrap">
+                                <span class="px-2 py-1 text-xs font-semibold rounded"
+                                      :class="{
+                                          'bg-rose-100 text-rose-800': competitors.payload.market_concentration==='monopoly',
+                                          'bg-amber-100 text-amber-800': competitors.payload.market_concentration==='oligopoly',
+                                          'bg-emerald-100 text-emerald-800': competitors.payload.market_concentration==='competitive',
+                                          'bg-sky-100 text-sky-800': competitors.payload.market_concentration==='fragmented',
+                                          'bg-slate-100 text-slate-700': competitors.payload.market_concentration==='unknown'
+                                      }"
+                                      x-text="'Αγορά: ' + competitors.payload.market_concentration"></span>
+                                <span class="text-xs text-slate-500">
+                                    <span x-text="competitors.payload.awards_analyzed"></span> awards αναλύθηκαν
+                                    · <span x-text="competitors.payload.distinct_contractors"></span> ανάδοχοι
+                                </span>
+                                <span x-show="competitors.payload.total_volume_eur" class="text-xs text-slate-600 font-semibold">
+                                    Σύνολο: € <span x-text="((competitors && competitors.payload && competitors.payload.total_volume_eur) || 0).toLocaleString('el-GR', {maximumFractionDigits:0})"></span>
+                                </span>
+                            </div>
+                            <p class="text-sm text-slate-800" x-text="competitors.payload.summary_gr"></p>
+                            <p x-show="competitors.payload.concentration_note"
+                               class="text-xs text-slate-600 mt-2 italic" x-text="competitors.payload.concentration_note"></p>
+                        </div>
+
+                        <!-- Top competitors table -->
+                        <div x-show="competitors.payload.top_competitors && competitors.payload.top_competitors.length">
+                            <h4 class="font-semibold text-slate-800 mb-2">🏆 Top Ανταγωνιστές</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                                        <tr>
+                                            <th class="text-left px-3 py-2">Ανάδοχος</th>
+                                            <th class="text-right px-3 py-2">Awards</th>
+                                            <th class="text-right px-3 py-2">Σύνολο €</th>
+                                            <th class="text-right px-3 py-2">Μ.Ο. €</th>
+                                            <th class="text-left px-3 py-2">Κατηγορίες</th>
+                                            <th class="text-center px-3 py-2">Απειλή</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="(c, i) in competitors.payload.top_competitors" :key="i">
+                                            <tr class="border-b border-slate-200 hover:bg-slate-50">
+                                                <td class="px-3 py-2">
+                                                    <div class="font-medium" x-text="c.name"></div>
+                                                    <div x-show="c.is_frequent_winner" class="text-xs text-amber-700">⚠ frequent winner</div>
+                                                    <div x-show="c.notes" class="text-xs text-slate-500 mt-1" x-text="c.notes"></div>
+                                                </td>
+                                                <td class="px-3 py-2 text-right font-semibold tabular-nums" x-text="c.awards_count"></td>
+                                                <td class="px-3 py-2 text-right tabular-nums"
+                                                    x-text="c.total_value_eur ? '€'+Math.round(c.total_value_eur).toLocaleString('el-GR') : '—'"></td>
+                                                <td class="px-3 py-2 text-right text-xs text-slate-600 tabular-nums"
+                                                    x-text="c.avg_value_eur ? '€'+Math.round(c.avg_value_eur).toLocaleString('el-GR') : '—'"></td>
+                                                <td class="px-3 py-2 text-xs">
+                                                    <template x-for="(cat, j) in (c.win_categories||[])" :key="j">
+                                                        <span class="inline-block bg-slate-100 px-2 py-0.5 rounded mr-1 mb-1" x-text="cat"></span>
+                                                    </template>
+                                                </td>
+                                                <td class="px-3 py-2 text-center">
+                                                    <span class="px-2 py-0.5 text-xs font-bold rounded"
+                                                          :class="{
+                                                              'bg-rose-100 text-rose-700': c.threat_level==='high',
+                                                              'bg-amber-100 text-amber-700': c.threat_level==='medium',
+                                                              'bg-emerald-100 text-emerald-700': c.threat_level==='low'
+                                                          }"
+                                                          x-text="c.threat_level"></span>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div x-show="!competitors.payload.top_competitors || !competitors.payload.top_competitors.length"
+                             class="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm text-slate-700">
+                            Δεν υπάρχουν ονομαστικοί ανάδοχοι στα διαθέσιμα awards του φορέα, οπότε δεν εμφανίζεται πίνακας ανταγωνιστών.
+                        </div>
+
+                        <!-- Win strategy -->
+                        <div x-show="competitors.payload.win_strategy" class="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-indigo-900 mb-2">🎯 Στρατηγική Νίκης</h4>
+                            <p class="text-sm text-indigo-900 whitespace-pre-line" x-text="competitors.payload.win_strategy"></p>
+                        </div>
+
+                        <!-- Recommendations -->
+                        <div x-show="competitors.payload.recommendations && competitors.payload.recommendations.length"
+                             class="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-emerald-900 mb-2">✅ Προτάσεις</h4>
+                            <ul class="space-y-1 text-sm text-emerald-900">
+                                <template x-for="(r, i) in competitors.payload.recommendations" :key="i">
+                                    <li class="flex items-start gap-2">
+                                        <span class="font-bold" x-text="(i+1)+'.'"></span>
+                                        <span x-text="r"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div class="text-xs text-slate-400 pt-2 border-t">
+                            Χρόνος ανάλυσης: <span x-text="(competitors.duration_seconds || 0).toFixed(1)+'s'"></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- BATTLECARD -->
+            <div x-show="aiTab==='battlecard'">
+                <div class="flex gap-2 mb-3 flex-wrap">
+                    <button @click="loadBattlecard()" :disabled="battlecardBusy"
+                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!battlecard && !battlecardBusy">▶ Υπολογισμός Battlecard</span>
+                        <span x-show="battlecard && !battlecardBusy">↻ Ανανέωση</span>
+                        <span x-show="battlecardBusy">⏳ Σε εξέλιξη…</span>
+                    </button>
+                </div>
+                <p x-show="battlecardError" class="text-rose-700 text-sm bg-rose-50 border border-rose-200 rounded p-2" x-text="battlecardError"></p>
+                <template x-if="battlecard">
+                    <div class="space-y-4">
+                        <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                            <h4 class="font-semibold text-slate-800 mb-2">💶 Τιμές αναφοράς (ΚΗΜΔΗΣ)</h4>
+                            <div class="text-sm text-slate-700" x-show="battlecard.prices && battlecard.prices.n">
+                                n=<b x-text="battlecard.prices.n"></b>
+                                · median <b x-text="'€'+Math.round(battlecard.prices.median_eur).toLocaleString('el-GR')"></b>
+                                · P25 <b x-text="'€'+Math.round(battlecard.prices.p25_eur).toLocaleString('el-GR')"></b>
+                                · P75 <b x-text="'€'+Math.round(battlecard.prices.p75_eur).toLocaleString('el-GR')"></b>
+                            </div>
+                            <div class="text-sm text-slate-500" x-show="!battlecard.prices || !battlecard.prices.n">Δεν υπάρχουν επαρκή δεδομένα τιμών για το CPV.</div>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-800 mb-2">🏢 Πιθανοί ανταγωνιστές (από ΚΗΜΔΗΣ)</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                                        <tr><th class="text-left px-3 py-2">Ανάδοχος</th><th class="text-right px-3 py-2">Συμβάσεις</th><th class="text-right px-3 py-2">Αξία</th><th class="text-left px-3 py-2">Τελευταία</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="(c, i) in battlecard.competitors" :key="i">
+                                            <tr class="border-b border-slate-200">
+                                                <td class="px-3 py-2" x-text="c.name"></td>
+                                                <td class="px-3 py-2 text-right tabular-nums" x-text="c.contracts"></td>
+                                                <td class="px-3 py-2 text-right tabular-nums" x-text="'€'+Math.round(c.value_eur||0).toLocaleString('el-GR')"></td>
+                                                <td class="px-3 py-2 text-xs" x-text="(c.last_contract||'').slice(0,10)"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div x-show="battlecard.schemes && battlecard.schemes.length">
+                            <h4 class="font-semibold text-slate-800 mb-2">🤝 Σχήματα / Συνεργασίες (γράφος)</h4>
+                            <ul class="text-sm text-slate-700 space-y-1">
+                                <template x-for="(s, i) in battlecard.schemes" :key="i">
+                                    <li><b x-text="s.company"></b> ↔ <b x-text="s.partner"></b> <span class="text-xs text-slate-500" x-text="s.relation"></span></li>
+                                </template>
+                            </ul>
+                        </div>
+                        <div class="text-xs text-slate-400 pt-2 border-t" x-text="(battlecard.notes||[]).join(' · ')"></div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- WIN INTELLIGENCE -->
+            <div x-show="aiTab==='winintel'" class="space-y-4">
+                <div class="flex gap-2 mb-3 flex-wrap items-center">
+                    <button @click="loadWinIntel()" :disabled="winIntelBusy"
+                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!winIntelBusy">▶ Υπολογισμός / Ανανέωση</span>
+                        <span x-show="winIntelBusy">⏳ Σε εξέλιξη…</span>
+                    </button>
+                    <span class="text-xs text-slate-500">Rank-only· δημόσιες συμβάσεις, όχι personal P(win).</span>
+                </div>
+                <p x-show="winIntelError" class="text-rose-700 text-sm bg-rose-50 border border-rose-200 rounded p-2" x-text="winIntelError"></p>
+                <template x-if="winIntel">
+                    <div class="space-y-4">
+                        <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                            <h4 class="font-semibold text-slate-800 mb-2">🏁 Competition</h4>
+                            <div class="text-sm text-slate-700">
+                                <span x-text="(winIntel.competition && winIntel.competition.count) || 0"></span> συμμετέχοντες ·
+                                <span x-text="(winIntel.competition && winIntel.competition.winners) || 0"></span> winners
+                                · <span x-text="(winIntel.authority_profile && winIntel.authority_profile.historical_contracts) || 0"></span> ιστορικές συμβάσεις φορέα
+                            </div>
+                            <div class="text-xs text-slate-500 mt-1" x-show="winIntel.competition && winIntel.competition.rows && winIntel.competition.rows.length">
+                                <template x-for="(r, i) in winIntel.competition.rows.slice(0, 8)" :key="i">
+                                    <span><span x-text="r.name"></span><span x-show="r.status==='winner'"> ✓</span> · </span>
+                                </template>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-800 mb-2">🏆 Πιθανοί νικητές (rank-only)</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                                        <tr><th class="text-left px-3 py-2">Εταιρεία</th><th class="text-right px-3 py-2">Συμβάσεις</th><th class="text-right px-3 py-2">Αξία</th><th class="text-left px-3 py-2">Τελευταία</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="(c, i) in winIntel.likely_winners" :key="i">
+                                            <tr class="border-b border-slate-200">
+                                                <td class="px-3 py-2" x-text="c.company_name || c.company"></td>
+                                                <td class="px-3 py-2 text-right tabular-nums" x-text="c.contracts"></td>
+                                                <td class="px-3 py-2 text-right tabular-nums" x-text="'€'+Math.round(c.value_eur||0).toLocaleString('el-GR')"></td>
+                                                <td class="px-3 py-2 text-xs" x-text="(c.last_contract||'').slice(0,10)"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-3">
+                            <div class="bg-white rounded-lg p-4 border border-slate-200">
+                                <h4 class="font-semibold text-slate-800 mb-2">🏛 Προφίλ φορέα</h4>
+                                <div class="text-sm text-slate-700">Μοναδικές εταιρείες: <b x-text="(winIntel.authority_profile && winIntel.authority_profile.unique_companies) || 0"></b></div>
+                                <div class="text-xs text-slate-500 mt-2" x-show="winIntel.authority_profile && winIntel.authority_profile.top_cpv_families">
+                                    <template x-for="(c, i) in winIntel.authority_profile.top_cpv_families" :key="i">
+                                        <span>CPV <b x-text="c.cpv"></b> (<span x-text="c.contracts"></span>) · </span>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 border border-slate-200">
+                                <h4 class="font-semibold text-slate-800 mb-2">👤 Το fit σου</h4>
+                                <template x-if="winIntel.personal">
+                                    <div class="text-sm text-slate-700">
+                                        Match: <b x-text="winIntel.personal.match_score != null ? Math.round(winIntel.personal.match_score*100)+'%' : '—'"></b>
+                                        · status: <b x-text="winIntel.personal.user_status || '—'"></b>
+                                        <div class="text-xs text-slate-500 mt-1" x-text="winIntel.personal.product || ''"></div>
+                                    </div>
+                                </template>
+                                <div class="text-sm text-slate-500" x-show="!winIntel.personal">Δεν υπάρχει match σου για αυτόν τον διαγωνισμό.</div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-500 border-t pt-2" x-text="winIntel.disclaimer || ''"></div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- WIN PLAN -->
+            <div x-show="aiTab==='winplan'">
+                <div class="flex gap-2 mb-3 flex-wrap items-center">
+                    <button @click="createWinPlan()" :disabled="winPlanBusy"
+                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!winPlanBusy">+ Δημιουργία Win Plan</span>
+                        <span x-show="winPlanBusy">⏳ Δημιουργία…</span>
+                    </button>
+                    <button @click="loadWinPlans()" :disabled="winPlanBusy"
+                            class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-sm rounded">↻ Ανανέωση</button>
+                    <span class="text-xs text-slate-500" x-show="winPlanActions.length"
+                          x-text="winPlanDone + '/' + winPlanActions.length + ' ενέργειες ολοκληρωμένες'"></span>
+                </div>
+                <p x-show="winPlanError" class="text-rose-700 text-sm bg-rose-50 border border-rose-200 rounded p-2 mb-3"
+                   x-text="winPlanError"></p>
+
+                <!-- Readiness πρόβλεψη -->
+                <div x-show="twin" class="bg-white rounded-xl border border-slate-200 p-4 mb-4">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold text-slate-700">Readiness</span>
+                        <span class="text-xs font-bold text-indigo-700">
+                            <span x-text="readinessPct + '%'"></span>
+                            <span x-show="projectedReadinessPct > readinessPct"> → <span x-text="projectedReadinessPct + '%'"></span></span>
+                        </span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                        <div class="h-2 rounded-full bg-indigo-600" :style="'width:' + readinessPct + '%'"></div>
+                    </div>
+                    <div x-show="twinBlockersText" class="mt-2 text-[11px] text-rose-700"
+                         x-text="'🚧 Blockers: ' + twinBlockersText"></div>
+                    <div x-show="twin && twin.evidence_coverage != null" class="mt-1 text-[11px] text-slate-500"
+                         x-text="'Evidence coverage: ' + Math.round(((twin && twin.evidence_coverage)||0)*100) + '%'"></div>
+                    <div x-show="winPlanActions.length" class="mt-2 text-[11px] text-emerald-700"
+                         x-text="'Με τις ενέργειες: readiness ' + readinessPct + '% → ' + projectedReadinessPct + '%'"></div>
+                </div>
+
+                <!-- Ενέργειες ανά πλάνο -->
+                <template x-if="winPlansByPlan.length">
+                    <div class="space-y-4">
+                        <template x-for="p in winPlansByPlan" :key="p.plan">
+                            <div class="bg-white rounded-xl border border-slate-200 p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-semibold text-slate-800 text-sm" x-text="p.plan"></h4>
+                                    <span class="text-xs text-slate-500" x-text="p.done + '/' + p.actions.length"></span>
+                                </div>
+                                <div class="space-y-2">
+                                    <template x-for="a in p.actions" :key="a.id">
+                                        <div class="flex items-start gap-3 border-b border-slate-100 pb-2 last:border-0">
+                                            <input type="checkbox" :checked="a.status==='done'" @change="toggleWinAction(a)"
+                                                   class="mt-1 accent-indigo-600">
+                                            <div class="flex-1 min-w-0">
+                                                <div class="text-sm"
+                                                     :class="a.status==='done' ? 'line-through text-slate-400' : 'text-slate-800'"
+                                                     x-text="a.title"></div>
+                                                <div class="text-[11px] text-slate-500 mt-0.5">
+                                                    <span x-show="a.owner" x-text="a.owner"></span>
+                                                    <span x-show="a.due_at"> · έως <span x-text="fmtDate(a.due_at)"></span></span>
+                                                </div>
+                                                <div x-show="a.effect && a.effect.detail"
+                                                     class="text-[11px] text-indigo-700 mt-0.5"
+                                                     x-text="'▸ ' + (a.effect && a.effect.kind==='readiness_delta' ? '+' + Math.round(((a.effect && a.effect.delta)||0)*100) + '% readiness — ' : 'αφαιρεί blocker — ') + ((a.effect && a.effect.detail) || '')"></div>
+                                            </div>
+                                            <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold"
+                                                  :class="a.status==='done' ? 'bg-emerald-100 text-emerald-700' : (a.status==='cancelled' ? 'bg-slate-100 text-slate-500' : 'bg-amber-100 text-amber-700')"
+                                                  x-text="a.status==='done' ? 'done' : (a.status==='cancelled' ? 'cancelled' : 'pending')"></span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <template x-if="!winPlanActions.length && !winPlanBusy">
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm text-slate-700">
+                        Δεν υπάρχει ακόμα Win Plan για αυτόν τον διαγωνισμό. Πάτησε «+ Δημιουργία Win Plan» για ενέργειες με ιδιοκτήτη, προθεσμία και μετρήσιμο αντίκτυπο στη readiness.
+                    </div>
+                </template>
+                <div x-show="twin && twin.sources && twin.sources.length" class="text-[10px] text-slate-400 mt-3"
+                     x-text="(twin && twin.sources && twin.sources.length) ? 'Πηγές: ' + twin.sources.map(s => s.view + ' (n=' + s.n + ')').join(', ') : ''"></div>
+            </div>
+
+            <!-- POST-MORTEM -->
+            <div x-show="aiTab==='postmortem'">
+                <div class="flex gap-2 mb-3 flex-wrap items-center">
+                    <button @click="loadPostMortem()" :disabled="postMortemBusy"
+                            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded disabled:opacity-50">
+                        <span x-show="!postMortemBusy">▶ Φόρτωση Post-mortem</span>
+                        <span x-show="postMortemBusy">⏳ Φόρτωση…</span>
+                    </button>
+                    <span class="text-xs text-slate-500">
+                        Από τα ΥΠΑΡΧΟΝΤΑ won/lost + thumbs — δεν δημιουργεί νέο μοντέλο.
+                    </span>
+                </div>
+                <p x-show="postMortemError" class="text-rose-700 text-sm bg-rose-50 border border-rose-200 rounded p-2 mb-3"
+                   x-text="postMortemError"></p>
+
+                <template x-if="postMortem">
+                    <div class="space-y-4">
+                        <template x-if="!postMortem.available">
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm text-slate-700">
+                                <div x-text="postMortem.summary_gr"></div>
+                                <div x-show="postMortem.next_step" class="text-xs text-slate-500 mt-1"
+                                     x-text="postMortem.next_step"></div>
+                                <a href="/matches" class="text-xs text-indigo-600 underline mt-2 inline-block">
+                                    Άνοιγμα Matches →
+                                </a>
+                            </div>
+                        </template>
+
+                        <template x-if="postMortem.available">
+                            <div class="space-y-4">
+                                <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start justify-between gap-4 flex-wrap">
+                                    <div>
+                                        <span class="px-2 py-1 text-xs font-bold rounded"
+                                              :class="postMortem.outcome.won ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
+                                              x-text="postMortem.outcome.won ? 'ΚΕΡΔΗΘΗΚΕ' : 'ΧΑΘΗΚΕ'"></span>
+                                        <div class="text-sm text-slate-700 mt-2" x-text="postMortem.outcome.note"></div>
+                                    </div>
+                                    <div class="text-sm text-right space-y-0.5">
+                                        <div>Δική μας τιμή: <b x-text="fmtMoney(postMortem.outcome.our_price_eur)"></b></div>
+                                        <div>Τιμή νικητή: <b x-text="fmtMoney(postMortem.outcome.winner_price_eur)"></b></div>
+                                        <div x-show="postMortem.outcome.gap_pct != null">
+                                            Διαφορά: <b x-text="pmGapText(postMortem.outcome)"></b>
+                                        </div>
+                                        <div class="text-[10px] text-slate-400">πηγή: <span x-text="postMortem.outcome.source"></span></div>
+                                    </div>
+                                </div>
+
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div class="bg-white rounded-xl border border-slate-200 p-4">
+                                        <div class="text-sm font-bold text-slate-900 mb-2">AI gate vs αποτέλεσμα</div>
+                                        <div class="text-sm text-slate-700" x-text="postMortem.ai_gate.label"></div>
+                                        <div class="text-xs text-slate-500 mt-1">
+                                            decision: <b x-text="postMortem.ai_gate.decision || '—'"></b>
+                                            · confidence: <b x-text="postMortem.ai_gate.confidence != null ? Number(postMortem.ai_gate.confidence).toFixed(2) : '—'"></b>
+                                            · <span class="px-1.5 py-0.5 rounded font-semibold"
+                                                    :class="pmGateClass(postMortem.ai_gate.correct)"
+                                                    x-text="pmGateLabel(postMortem.ai_gate.correct)"></span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white rounded-xl border border-slate-200 p-4">
+                                        <div class="text-sm font-bold text-slate-900 mb-2">Thumbs / feedback</div>
+                                        <div class="text-sm text-slate-700" x-text="postMortem.thumbs.verdict"></div>
+                                        <div class="text-xs text-slate-500 mt-1">
+                                            interested: <b x-text="postMortem.thumbs.interested"></b>
+                                            · dismissed: <b x-text="postMortem.thumbs.dismissed"></b>
+                                        </div>
+                                        <div class="mt-2 space-y-1">
+                                            <template x-for="(t, i) in (postMortem.thumbs.timeline || [])" :key="i">
+                                                <div class="text-[11px] text-slate-500">
+                                                    <span x-text="(t.prev || '—') + ' → ' + (t.new || '—')"></span>
+                                                    <span class="text-slate-400" x-text="t.at ? ' · ' + String(t.at).slice(0, 16).replace('T', ' ') : ''"></span>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                                    <div class="text-sm font-bold text-indigo-900 mb-2">Τι μάθαμε</div>
+                                    <ul class="list-disc ml-5 text-sm text-indigo-900 space-y-1">
+                                        <template x-for="(l, i) in postMortem.lessons" :key="i">
+                                            <li x-text="l"></li>
+                                        </template>
+                                    </ul>
+                                </div>
+
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <template x-for="scope in ['cpv', 'authority']" :key="scope">
+                                        <div class="bg-white rounded-xl border border-slate-200 p-4">
+                                            <div class="text-xs font-semibold text-slate-500 uppercase"
+                                                 x-text="scope === 'cpv' ? ('CPV ' + (postMortem.cpv6 || '—')) : ('Φορέας')"></div>
+                                            <div class="text-sm mt-1">
+                                                n=<b x-text="postMortem.aggregates[scope].n"></b>
+                                                · νίκες <b x-text="postMortem.aggregates[scope].wins"></b>
+                                                · win rate <b x-text="postMortem.aggregates[scope].win_rate != null ? Math.round(postMortem.aggregates[scope].win_rate * 100) + '%' : '—'"></b>
+                                            </div>
+                                            <div class="text-xs text-slate-500 mt-1">
+                                                median απόκλιση ήττας:
+                                                <b x-text="postMortem.aggregates[scope].median_loss_gap_pct != null ? postMortem.aggregates[scope].median_loss_gap_pct + '%' : '—'"></b>
+                                                · gate accuracy:
+                                                <b x-text="postMortem.aggregates[scope].gate_accuracy != null ? Math.round(postMortem.aggregates[scope].gate_accuracy * 100) + '%' : '—'"></b>
+                                                <span class="text-slate-400" x-text="' (n=' + (postMortem.aggregates[scope].gate_n || 0) + ')'"></span>
+                                            </div>
+                                            <ul class="list-disc ml-4 text-[11px] text-slate-600 mt-2 space-y-0.5">
+                                                <template x-for="(l, i) in (postMortem.aggregates[scope].lessons || [])" :key="i">
+                                                    <li x-text="l"></li>
+                                                </template>
+                                            </ul>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <div class="text-[11px] text-slate-400"
+                                     x-text="'Πηγές: ' + (postMortem.sources || []).map(s => s.view + ' (n=' + s.n + ')').join(' · ') + ' — ' + (postMortem.disclaimer || '')"></div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+    </div>
+    </template>
+</main>
+<!-- Οδηγός χρήστη (floating) -->
+<a href="/guide" title="Εγχειρίδιο Χρήστη"
+   class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center text-xl font-bold"
+   style="box-shadow: 0 4px 14px rgba(79,70,229,.45)">
+    ?
+</a>
+<script src="/static/js/nav.js?v=20261029-nav1"></script>
+</body>
+</html>

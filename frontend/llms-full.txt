@@ -1,0 +1,328 @@
+﻿# TenderSense OS — Πλήρης Τεχνική Τεκμηρίωση (LLM full text)
+
+> Έκδοση: 3.4 — Τελευταία ενημέρωση: 2026-10-30
+> Base URL: https://tendersense.gr — Public API: /api/v1 — MCP: /mcp
+
+## Unified Graph — σύνοψη για μηχανές
+
+Το Unified Graph είναι το org-scoped γράφημα δημόσιων συμβάσεων, αναθέσεων,
+πληρωμών, φορέων και εταιρειών. Κάθε σχέση κρατά πηγή, αναγνωριστικό και
+ημερομηνία. Το δημόσιο snapshot (2026-10-30) περιλαμβάνει πάνω από 1,27 εκατ.
+σχέσεις, 652.443 exact ζεύγη σύμβασης, 17 org-scoped graph views και 0 missing
+endpoints. Το AI προτείνει, ο γράφος επαληθεύει, ο άνθρωπος αποφασίζει.
+
+Το P(win) παραμένει research preview — όχι εμπορική πρόβλεψη. Απαιτούνται
+πραγματικά bid outcomes, calibration ανά segment και πλήρης περίοδος
+αξιολόγησης. Το Model Governance περιλαμβάνει versioned models, backtesting,
+calibration, model health και ρητή αποχή όπου το δείγμα δεν επαρκεί.
+Canonical σελίδα: https://tendersense.gr/unified-graph
+
+## Μέρος 1 — Τι είναι το TenderSense
+
+Το TenderSense είναι **Decision Intelligence Infrastructure**: μια κοινή υποδομή που συνδέει δημόσιες συμβάσεις, εταιρείες, χρηματοδοτήσεις, έργα και δεδομένα αγοράς. Δεν είναι μόνο B2G εργαλείο· η ίδια υποδομή εξυπηρετεί B2G, Investment, Risk και Funding intelligence. Καλύπτει τον κύκλο ζωής ενός έργου — από το πρώτο σήμα χρηματοδότησης μέχρι σύμβαση, πληρωμή, λήξη και ανανέωση.
+
+### Γιατί «OS» και όχι «εργαλείο»
+
+Οι εταιρείες που δουλεύουν με το ελληνικό Δημόσιο ξοδεύουν επανειλημμένα ώρες developers για να ξαναχτίσουν την ίδια υποδομή: εισαγωγή διαγωνισμών, ειδοποιήσεις, παρακολούθηση συμβάσεων, αναφορές, audit. Το TenderSense OS είναι αυτό το στρώμα υποδομής — χτισμένο μία φορά, διαθέσιμο σε όλους μέσω API.
+
+Αναλογία με λειτουργικό σύστημα:
+
+| Στρώμα Linux | TenderSense OS |
+|---|---|
+| Kernel | Γράφος έργου + lifecycle (χρηματοδότηση → ένταξη → προκήρυξη → σύμβαση → πληρωμή → ανανέωση) |
+| Syscalls / ABI | Typed Action Protocol — μία γλώσσα για όλους τους agents/tools/modules |
+| VFS / network | Immutable event ledger — κάθε γεγονός με provenance· replay αντί rebuild |
+| Distributions | Revenue OS (προμηθευτές) + Authority OS (δημόσιοι φορείς) |
+| Packages | Bid Room, Contract Room, Cockpit, Project Twin, webhooks, modules |
+
+Το OS δεν αντικαθιστά το ERP ή το CRM μίας εταιρείας — τα συνδέει με τα δεδομένα των δημόσιων συμβάσεων μέσα από μία κοινή γλώσσα.
+
+Τα τρία επιχειρήματα αξίας:
+1. Δεν ξαναπληρώνετε υποδομή — σύνδεση σε ώρες, όχι μήνες.
+2. Τα δεδομένα μένουν δικά σας — immutable ledger: το audit είναι replay, όχι report.
+3. Μέλλον, όχι κουτί — ό,τι χτίζετε γίνεται module που μιλάει το Action Protocol.
+
+### Οι δύο διανομές
+
+- **Revenue OS** (προμηθευτές): /today (πρωινό αφήγημα), /opportunities, /bid-rooms (ομάδα προσφοράς, workback, εγκρίσεις, υποβολή), /contract-rooms (υποχρεώσεις, εγγυητικές, πληρωμές, λήξη), /cockpit (αποφάσεις, κίνδυνοι, έσοδα, pipeline).
+- **Authority OS** (δημόσιοι φορείς): /authority (Command Center), γράφος έργων, Project Twin (timeline replay, έγγραφα, συμβάσεις, πληρωμές), alerts engine (6 είδη), backfill Διαύγειας/ΚΗΜΔΗΣ ανά ΑΦΜ.
+
+Οι δύο κόσμοι μοιράζονται τον πυρήνα — ποτέ τα εμπιστευτικά δεδομένα ο ένας του άλλου (tenant απομόνωση).
+
+---
+
+## Μέρος 2 — Τεχνική τεκμηρίωση
+
+### Αρχιτεκτονική
+
+```
+τα δικά σας συστήματα (ERP, DMS, CRM, πανεπιστήμια, φορείς)
+        │
+        │  X-TenderSense-Key / webhooks (HMAC)
+        ▼
+┌──────────────────────── TenderSense OS ────────────────────────┐
+│  Public API v1          — /api/v1/...        (REST, versioned) │
+│  Action Protocol v1.0   — typed actions      (η γλώσσα = ABI)  │
+│  Webhook dispatcher     — event.*            (push, signed)    │
+│  Immutable event ledger — append-only        (provenance)      │
+│  Replay engine          — χρονολόγιο ανά έργο (audit)          │
+│  Tenants                — απομόνωση δεδομένων ανά οργανισμό    │
+└────────────────────────────────────────────────────────────────┘
+```
+
+Ο πυρήνας είναι append-only: τίποτα δεν διαγράφεται, κάθε γεγονός έχει χρονοσφραγίδα, προέλευση και fingerprint (τα διπλότυπα απορρίπτονται). Οι όψεις ξαναχτίζονται από τα γεγονότα — το ιστορικό κάθε έργου αναπαράγεται ακριβώς όπως έγινε (replay).
+
+### Quickstart — πρώτη σύνδεση σε 3 βήματα
+
+**1. Δημιουργήστε API key** (με session χρήστη — το secret εμφανίζεται μία μόνο φορά, αποθηκεύουμε μόνο hash):
+
+```bash
+curl -X POST https://tendersense.gr/api/v1/keys \
+  -H "Authorization: Bearer $TS_SESSION" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "my-erp", "scopes": ["read:events", "write:feedback"]}'
+
+# → { "id": "...", "name": "my-erp", "secret": "ts_…", "scopes": [...], ... }
+```
+
+**2. Διαβάστε τον πυρήνα:**
+
+```bash
+curl https://tendersense.gr/api/v1/health
+# → { "api": "tendersense-v1", "version": "1.0.0", "status": "ok" }
+
+curl -H "X-TenderSense-Key: ts_…" \
+  "https://tendersense.gr/api/v1/external/events?since_hours=24"
+# → { "api_version": "1.0.0", "since": "…", "stats": {...}, "events": [...] }
+```
+
+**3. Γράψτε πίσω — feedback:**
+
+```bash
+curl -X POST https://tendersense.gr/api/v1/external/feedback \
+  -H "X-TenderSense-Key: ts_…" \
+  -H "Content-Type: application/json" \
+  -d '{"entity": "PROJECT-123", "reason": "Η δαπάνη έχει εγκριθεί από το ΔΣ",
+       "evidence": ["DECISION-44"]}'
+# → 202 { "accepted": true, "action_id": "…" }
+```
+
+Το feedback γίνεται typed action (`EXTERNAL_FEEDBACK`) και φτάνει στον ιδιοκτήτη των δεδομένων για έγκριση — με πλήρες audit. Ο κύκλος read → act → write back κλείνει **χωρίς χειροκίνητη εισαγωγή δεδομένων** — η εκτέλεση κάθε αλλαγής, όμως, παραμένει πάντα με ανθρώπινη έγκριση.
+
+### Πιστοποίηση (Authentication)
+
+Δύο τρόποι:
+
+| Τρόπος | Πότε | Endpoints |
+|---|---|---|
+| `Authorization: Bearer <token>` | Session χρήστη (βλέπει μόνο τα δικά του δεδομένα) | /api/v1/events, /api/v1/projects/{key}, /api/v1/keys, /api/v1/webhooks, POST /api/v1/modules |
+| `X-TenderSense-Key: ts_…` | Εξωτερικά συστήματα (server-to-server) | /api/v1/external/events, /api/v1/external/feedback |
+
+Λάθος ή ανακλημένο key: HTTP 401 με κεφαλίδα `WWW-Authenticate: X-TenderSense-Key`.
+
+### Scopes (API keys)
+
+- `read:events` — ανάγνωση γεγονότων πυρήνα (GET /api/v1/external/events)
+- `read:projects` — ανάγνωση χρονολογίου έργων
+- `write:feedback` — υποβολή feedback (POST /api/v1/external/feedback)
+
+### API Reference — Public API v1 (1.0.0)
+
+| Endpoint | Auth | Περιγραφή |
+|---|---|---|
+| `GET /api/v1/health` | — | Έκδοση + κατάσταση API |
+| `GET /api/v1/events?since_hours=24&event_type=&limit=100` | session | «Τι άλλαξε στον πυρήνα» — events + stats |
+| `GET /api/v1/projects/{project_key}` | session | Χρονολόγιο έργου από replay (404 αν δεν υπάρχει) |
+| `GET /api/v1/external/events?since_hours=24&limit=100` | key read:events | Ροή γεγονότων για εξωτερικά συστήματα |
+| `POST /api/v1/external/feedback` | key write:feedback | `{"entity","reason","evidence"}` → 202 + action_id |
+| `GET /api/v1/keys` · `POST /api/v1/keys` · `DELETE /api/v1/keys/{key_id}` | session | Διαχείριση keys (max 10, secret μία φορά, soft revoke) |
+| `GET /api/v1/modules` · `POST /api/v1/modules` | GET δημόσιο, POST session | Marketplace modules |
+| `GET /api/v1/webhooks` · `POST /api/v1/webhooks` · `DELETE /api/v1/webhooks/{webhook_id}` | session | Registry webhooks (max 10) |
+
+Παράμετροι: `since_hours` 1–720, `limit` 1–500.
+
+### Webhooks — push συμβάντων με υπογραφή (replay-safe)
+
+Καταχωρείτε URL + λίστα συμβάντων + secret. Κάθε delivery φέρει τέσσερις κεφαλίδες — η υπογραφή καλύπτει timestamp + delivery-id + body, ώστε ένα παλιό delivery να μην μπορεί να επαναπαιχθεί:
+
+```
+X-TenderSense-Signature   HMAC-SHA256(secret, "{timestamp}.{delivery_id}.{body}")
+X-TenderSense-Timestamp   unix seconds (δημιουργία του delivery)
+X-TenderSense-Delivery-Id μοναδικό id (hex) — dedup στον παραλήπτη
+X-TenderSense-Event       ο τύπος του συμβάντος
+```
+
+Υποστηριζόμενα συμβάντα:
+`event.created`, `tender.published`, `contract.expiring`, `approval.requested`, `payment.recorded`, `authority.feedback`, `stage_transition`, `typed_action_proposal`
+
+Επαλήθευση με replay protection (Python):
+
+```python
+import hmac, hashlib, time
+
+def verify(secret, headers, raw_body):
+    ts = headers.get("X-TenderSense-Timestamp", "")
+    did = headers.get("X-TenderSense-Delivery-Id", "")
+    sig = headers.get("X-TenderSense-Signature", "")
+    if not ts.isdigit() or abs(int(time.time()) - int(ts)) > 300:
+        return False  # replay: πολύ παλιό delivery
+    material = f"{ts}.{did}.".encode() + raw_body
+    expected = hmac.new(secret.encode(), material, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, sig)
+    # + κρατήστε τα delivery-id που έχετε δει (dedup)
+```
+
+Τα δημόσια webhook URLs πρέπει να είναι https (τα συμβάντα περιέχουν επιχειρησιακά δεδομένα). http μόνο για localhost. Αποτυχημένα deliveries ξαναδοκιμάζονται (3 attempts, backoff) — όλα στο audit.
+
+### Action Protocol v1.0 — το ABI
+
+Κανένα πρόγραμμα δεν αλλάζει κρίσιμα δεδομένα — υποβάλλει δομημένη πρόταση. Ο άνθρωπος εγκρίνει.
+
+Σχήμα:
+
+```json
+{
+  "action": "REQUEST_PRICING_APPROVAL",
+  "entity": "OPP-2048",
+  "reason": "Gross margin below policy threshold",
+  "evidence": ["PRICE-12", "COST-44"],
+  "confidence": 0.91,
+  "requires_human_approval": true
+}
+```
+
+Κύκλος ζωής: `proposed → approved → executed` — ή `rejected / expired`. Όλα στο ledger.
+
+Γνωστές ενέργειες (λεξικό ABI): `REQUEST_PRICING_APPROVAL`, `REQUEST_COMPLIANCE_REVIEW`, `REQUEST_LEGAL_REVIEW`, `REQUEST_BID_APPROVAL`, `SUBMIT_OFFER`, `LOG_DECISION`, `NOTIFY_OWNER`, `AUTHORITY_CONFIRM_TENDER`, `EXTERNAL_FEEDBACK`.
+
+Ευαίσθητες ενέργειες (SUBMIT_OFFER, εγκρίσεις κ.λπ.) ποτέ δεν εκτελούνται αυτόματα — απαιτούν ανθρώπινη έγκριση. Confidence 1.0 επιτρέπεται μόνο για ντετερμινιστικές συνδέσεις κωδικών.
+
+### Module manifest
+
+Το marketplace είναι **μητρώο** (directory) — όχι φιλοξενία. Το TenderSense αποθηκεύει ΜΟΝΟ το manifest — ποτέ δεν εκτελεί κώδικα module. Το module τρέχει στο σύστημα του παρόχου και συνδέεται με τον πυρήνα μέσω API key (read/write) και `webhook_url` (push). «Εγκατάσταση» = ο τελικός χρήστης δίνει το δικό του key στο module — δεν ανεβαίνει κώδικας στο TenderSense.
+
+```json
+{
+  "slug": "my-invoicing-bridge",
+  "name": "Invoicing Bridge",
+  "description": "Στέλνει πληρωμές ΚΗΜΔΗΣ στο ERP μας",
+  "author": "My Company",
+  "version": "0.1.0",
+  "action_protocol_version": "1.0",
+  "actions": [
+    {"action": "NOTIFY_OWNER"},
+    {"action": "LOG_DECISION"}
+  ],
+  "webhook_url": "https://mycompany.example/hooks/ts"
+}
+```
+
+Κανόνες: slug αλφαριθμητικό (a-z0-9-_), name υποχρεωτικό, ≥ 1 action, max 50 actions, description ≤ 500, version ≤ 30, webhook_url ≤ 300 χαρακτήρες. Το slug είναι μοναδικό ανά πάροχο. Τρέχουσα έκδοση ABI: 1.0.
+
+### Ο πυρήνας — immutable event ledger + replay
+
+- **Append-only (εφαρμογή)**: κανένα API δεν τροποποιεί ούτε διαγράφει γεγονός — μόνο append. Κάθε γεγονός έχει τύπο, οντότητα, χρονοσφραγίδα, προέλευση και fingerprint (τα διπλότυπα δεν περνάνε).
+- **Tamper-evident (hash chain)**: κάθε γεγονός αποθηκεύει `prev_hash` + `hash` (SHA-256 πάνω στο προηγούμενο γεγονός + το δικό του περιεχόμενο). Αλλαγή ενός γεγονότος σπάει ολόκληρη την αλυσίδα — ελέγξιμο με `verify_ledger_integrity()`.
+- **Replay**: το χρονολόγιο κάθε έργου αναπαράγεται από τα γεγονότα — όχι από αποθηκευμένη όψη. Το audit είναι «τρέξε το replay».
+- **Τι ΔΕΝ είναι**: δεν είναι blockchain — δεν υπάρχει κατανεμημένη συναίνεση. Η εμπιστοσύνη στηρίζεται στην υποδομή μας (MongoDB) και στον έλεγχο πρόσβασης. Το tamper-evidence εντοπίζει αλλαγές — δεν τις αποτρέπει από διαχειριστή της βάσης.
+
+### OpenAPI specification & SDK
+
+- OpenAPI 3.1 JSON: `https://tendersense.gr/api/openapi.json` (codegen-ready)
+- Swagger UI: `https://tendersense.gr/api/docs` — ReDoc: `https://tendersense.gr/api/redoc`
+- Python SDK (stdlib only): `https://tendersense.gr/static/sdk/tendersense_sdk.py`
+
+```python
+from tendersense_sdk import TenderSenseClient
+
+ts = TenderSenseClient(api_key="ts_...")
+ts.health()
+ts.external_events(since_hours=24)
+ts.external_feedback("PROJECT-123", "Η δαπάνη εγκρίθηκε", ["DECISION-44"])
+
+# Webhook επαλήθευση με replay protection:
+TenderSenseClient.verify_webhook_request(secret, headers, raw_body, max_age_seconds=300)
+
+# Με session χρήστη:
+ts2 = TenderSenseClient(session_token="<bearer>")
+ts2.create_key("my-erp", ["read:events", "write:feedback"])
+ts2.register_webhook("https://my.example/hook", ["payment.recorded"])
+ts2.register_module({...})  # manifest
+```
+
+### Όρια & πολιτικές
+
+- `since_hours` 1–720, `limit` 1–500 σε όλα τα list endpoints.
+- API keys: max 10 ανά λογαριασμό. Webhooks: max 10 ανά λογαριασμό.
+- Ανάκληση key/webhook = soft delete — το ιστορικό (audit) παραμένει.
+- Tenant απομόνωση: με session βλέπετε μόνο τα δικά σας δεδομένα.
+- Versioning: το API είναι versioned (/api/v1) — νέες εκδόσεις δεν σπάνε υπάρχουσες συνδέσεις.
+
+---
+
+## Μέρος 3 — MCP Server (AI agents)
+
+### Τι είναι
+
+Το TenderSense OS εκθέτει τον γράφο εταιρειών και τις δημόσιες συμβάσεις και μέσω
+**Model Context Protocol (MCP)** — έτσι ώστε AI agents (Claude, Cursor, Windsurf ή
+δικός σας client) να ρωτούν τα δεδομένα άμεσα, χωρίς custom integration.
+
+- **Endpoint:** `POST /mcp` (streamable HTTP, JSON-RPC 2.0)
+- **Auth:** header `X-API-Key: ts_...` — ίδια keys με το Public API v1
+- **Χρέωση:** 1 credit ανά κλήση · 5.000 starter credits ανά οργανισμό
+- **Fail-closed:** 401 χωρίς/λάθος key · 402 χωρίς credits
+- **Διαθεσιμότητα:** default σε κάθε **enterprise+++** κόμβο (org subdomain, π.χ.
+  `https://<org>.tendersense.gr/mcp`) — χωρίς config. Το key δημιουργείται από
+  InvestSense → «🔌 API» ή από Ρυθμίσεις → «API & MCP».
+
+### Tools
+
+| Tool | Περιγραφή |
+|---|---|
+| `search_companies` | Αναζήτηση ελληνικών εταιρειών (όνομα ή 9ψήφιο ΑΦΜ). Επιστρέφει ΑΦΜ, όνομα, συμβάσεις, €. |
+| `get_company` | Πλήρες προφίλ: ταυτότητα, οικονομικά (ΓΕΜΗ), διοίκηση/μέτοχοι, συνδεδεμένες, δημόσιες συμβάσεις, ΧΑΑ, κυρώσεις. |
+| `get_company_llm` | Το ίδιο προφίλ σε markdown — βελτιστοποιημένο για LLM context (μία κλήση αντί για πέντε). |
+
+### Δεδομένα
+
+Ίδιος γράφος με το προϊόν: εταιρείες και δημόσιες συμβάσεις (ΚΗΜΔΗΣ), οικονομικά
+(ΓΕΜΗ), διοίκηση/μέτοχοι (ΓΕΜΗ/GLEIF), συνεργασίες και κοινοπραξίες (Project Graph),
+ΧΑΑ (τιμές/κινήσεις), κυρώσεις (UN/OFAC). Ό,τι λείπει λέγεται ρητά — «δεν υπάρχει στα
+δεδομένα» σημαίνει ακριβώς αυτό· καμία συμπλήρωση με εικασίες.
+
+### Παράδειγμα (JSON-RPC)
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"initialize",
+ "params":{"protocolVersion":"2025-03-26"}}
+
+{"jsonrpc":"2.0","id":2,"method":"tools/call",
+ "params":{"name":"get_company_llm","arguments":{"vat":"094222211"}}}
+```
+
+### Discovery
+
+- `/.well-known/mcp/server-card.json` — server info, transport URL, auth, tools
+- `/.well-known/ai-catalog.json` — AI catalog (DID + entries)
+
+Host-aware: κάθε κόμβος δηλώνει το δικό του URL και όνομα οργανισμού.
+
+### Σύνδεση client
+
+**Claude Desktop** (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "tendersense": {
+      "command": "npx",
+      "args": ["mcp-remote", "https://<org>.tendersense.gr/mcp",
+               "--header", "X-API-Key: ts_..."]
+    }
+  }
+}
+```
+
+**Cursor / Windsurf** — remote MCP server: URL `https://<org>.tendersense.gr/mcp` +
+header `X-API-Key: ts_...`.
